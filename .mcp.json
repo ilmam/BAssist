@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "bassist": {
+      "type": "http",
+      "url": "${BASSIST_URL}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${BASSIST_TOKEN}"
+      }
+    }
+  }
+}

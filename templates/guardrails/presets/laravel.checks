@@ -1,0 +1,16 @@
+# Delivery checks for this project (see docs/delivery-guardrails.md, guardrails A and B).
+#   fast: runs before every commit (git hook) and in CI
+#   full: runs in CI only
+# Run by hand: sh scripts/spine-checks.sh fast   |   sh scripts/spine-checks.sh full
+
+# Whitespace errors in what is about to be committed.
+fast: git diff --cached --check
+
+# Every staged PHP file must at least parse.
+fast: git diff --cached --name-only --diff-filter=ACM -- '*.php' | xargs -r -n1 php -l
+
+# Turn these on once the whole codebase passes them (guardrail B2); a failing line blocks every commit.
+# fast: vendor/bin/pint --dirty --test
+# fast: vendor/bin/phpstan analyse --no-progress
+
+full: php artisan test

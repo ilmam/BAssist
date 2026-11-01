@@ -1,0 +1,13 @@
+# Delivery checks for this project (see docs/delivery-guardrails.md, guardrails A and B).
+#   fast: runs before every commit (git hook) and in CI
+#   full: runs in CI only
+# Run by hand: sh scripts/spine-checks.sh fast   |   sh scripts/spine-checks.sh full
+
+# Whitespace errors in what is about to be committed.
+fast: git diff --cached --check
+
+# Turn these on once the whole codebase passes them (guardrail B2); a failing line blocks every commit.
+# fast: npm run lint --if-present
+# fast: npx tsc --noEmit
+
+full: npm test
