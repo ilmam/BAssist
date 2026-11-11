@@ -44,6 +44,7 @@ class ProjectExportService
      *   risks: \Illuminate\Database\Eloquent\Collection,
      *   features: list<array{model: \App\Models\Feature, gherkin: string}>,
      *   screens: list<array{model: \App\Models\Screen, number: int, slug: string, file: string, salt: string, requirements: list<string>}>,
+     *   data_dictionaries: list<array{model: \App\Models\DataDictionary, entities: list<array<string, mixed>>, design: string}>,
      *   functional_requirements: \Illuminate\Database\Eloquent\Collection,
      *   non_functional_requirements: \Illuminate\Database\Eloquent\Collection,
      *   matrix: array{rows: list<array<string, mixed>>, summary: array<string, int>}
@@ -68,6 +69,7 @@ class ProjectExportService
             'swimlaneFlows.status',
             'swimlaneFlows.swimlaneFlowSteps',
             'architecture.status',
+            'dataDictionaries.status',
             'assumptions',
             'constraints',
             'businessRules',
@@ -151,6 +153,16 @@ class ProjectExportService
             // Features last among artifacts (before the matrix appendix).
             // UI designs (docs/design-layer.md): every screen with the Salt text its mockup is drawn from.
             'screens' => $this->uiDesigns->build($project)['screens'],
+            // Data dictionaries are part of the design too: entities and fields, plus both ERDs.
+            'data_dictionaries' => $project->dataDictionaries
+                ->sortBy('title')
+                ->values()
+                ->map(fn ($dictionary) => [
+                    'model' => $dictionary,
+                    'entities' => $dictionary->normalizedEntities(),
+                    'design' => app(ErdMermaidGenerator::class)->generate($dictionary->entities, 'design'),
+                ])
+                ->all(),
             'features' => $project->features
                 ->reject->isDeprecated()
                 ->sortBy('number')

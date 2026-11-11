@@ -49,7 +49,10 @@
         $hasFeatures = $features !== [];
         // UI designs are a section of their own ("Design"), shown to people who may view screens.
         $screens = $screens ?? [];
-        $hasDesign = $screens !== [] && entity_can('Screen', 'view');
+        $hasScreens = $screens !== [] && entity_can('Screen', 'view');
+        $data_dictionaries = $data_dictionaries ?? [];
+        $hasDictionaries = $data_dictionaries !== [] && entity_can('DataDictionary', 'view');
+        $hasDesign = $hasScreens || $hasDictionaries;
         $matrixRows = $matrix['rows'] ?? [];
         $hasMatrix = $matrixRows !== [];
         $readinessItems = $readiness['items'] ?? [];
@@ -719,6 +722,7 @@
 
     @if ($hasDesign)
         <h2 id="section-design" class="section-title section-title--break">{{ __('ui.design') }}</h2>
+        @if ($hasScreens)
         <p class="prose">{{ __('ui.export_design_intro') }}</p>
         @foreach ($screens as $item)
             @php $screen = $item['model']; @endphp
@@ -740,6 +744,61 @@
                 @include('pages.projects.partials.print-item-comments', ['item' => $screen])
             </article>
         @endforeach
+        @endif
+
+        @if ($hasDictionaries)
+            <p class="prose">{{ __('ui.export_data_dictionary_intro') }}</p>
+            @foreach ($data_dictionaries as $item)
+                @php $dictionary = $item['model']; @endphp
+                <article class="artifact">
+                    @include('pages.projects.partials.print-item-comments', ['item' => $dictionary])
+                    <h3 class="item-title">{{ $dictionary->title }}</h3>
+                    <div class="artifact__panel">
+                        <div class="artifact__meta">
+                            <span><strong>{{ __('ui.status') }}</strong>{{ $dictionary->status?->name ?: '—' }}</span>
+                        </div>
+                    </div>
+                    @if (filled($dictionary->description))
+                        <p class="prose">{{ $dictionary->description }}</p>
+                    @endif
+                    {{-- Only the design ERD (with fields); the conceptual one adds nothing in print. --}}
+                    {{-- A single entity has no relationships to draw; its field table below says it all. --}}
+                    @if (count($item['entities']) > 1 && trim($item['design']) !== 'erDiagram')
+                        <div class="diagram diagram--full" data-export-diagram data-mermaid="{{ base64_encode(trim($item['design'])) }}"></div>
+                    @endif
+                    @foreach ($item['entities'] as $entity)
+                        <h4 class="item-title">{{ $entity['name'] }}</h4>
+                        @if ($entity['meaning'] !== '')
+                            <p class="prose">{{ $entity['meaning'] }}</p>
+                        @endif
+                        @if ($entity['fields'] !== [])
+                            <table class="matrix">
+                                <thead>
+                                    <tr>
+                                        <th>{{ __('ui.dd_field') }}</th>
+                                        <th>{{ __('ui.dd_type') }}</th>
+                                        <th>{{ __('ui.dd_key') }}</th>
+                                        <th>{{ __('ui.dd_references') }}</th>
+                                        <th>{{ __('ui.dd_meaning') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($entity['fields'] as $field)
+                                        <tr>
+                                            <td>{{ $field['name'] }}</td>
+                                            <td>{{ $field['type'] ?? '—' }}</td>
+                                            <td>{{ $field['is_pk'] ? 'PK' : '' }}</td>
+                                            <td>{{ $field['references'] ?? '—' }}</td>
+                                            <td>{{ $field['meaning'] }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        @endif
+                    @endforeach
+                </article>
+            @endforeach
+        @endif
     @endif
 
     @if ($hasMatrix)

@@ -246,6 +246,15 @@
             margin-inline: auto;
         }
 
+        /* Entity relationship diagrams: use the full page width instead of their natural size. */
+        .diagram--full .mermaid svg,
+        .diagram--full .bassist-mermaid svg,
+        .diagram--full svg {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
         .diagram .mermaid svg,
         .diagram .bassist-mermaid svg {
             max-width: 100% !important;

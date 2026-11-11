@@ -1331,5 +1331,11 @@ return [
     'invite_gone_body' => 'It may have expired, been withdrawn or already been used. Ask the person who invited you for a new one.',
     'scenarios_count' => '{0} No scenarios yet|{1} 1 scenario|[2,*] :count scenarios',
     'design' => 'Design',
+    'export_data_dictionary_intro' => 'Data dictionaries: the entities the solution stores, their fields, and how they relate, drawn as one diagram.',
+    'dd_field' => 'Field',
+    'dd_type' => 'Type',
+    'dd_key' => 'Key',
+    'dd_references' => 'References',
+    'dd_meaning' => 'Meaning',
     'export_design_intro' => 'UI designs: a low-fidelity mockup of each screen and the functional requirements it realizes. Designs realize requirements; they are not requirements themselves.',
 ];

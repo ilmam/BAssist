@@ -8,6 +8,7 @@ use App\Models\NonFunctionalRequirement;
 use App\Models\Project;
 use App\Models\Scenario;
 use App\Models\Workspace;
+use App\Support\EntityStatus;
 use App\Support\ProjectContext;
 use App\Support\WorkspaceContext;
 use Illuminate\Database\Eloquent\Builder;
@@ -81,7 +82,7 @@ class AcceptancePlanBuilder
             ->with([
                 'status:id,name,code',
                 'stakeholderNeed:id,number,title',
-                'scenarios' => fn ($query) => $query->orderBy('id')->with('status:id,name,code'),
+                'scenarios' => fn ($query) => $this->live($query)->orderBy('id')->with('status:id,name,code'),
             ])
             ->when($featureId !== null, fn (Builder $query) => $query->whereKey($featureId))
             ->when($stakeholderNeedId !== null, fn (Builder $query) => $query->where('stakeholder_need_id', $stakeholderNeedId))
@@ -166,7 +167,7 @@ class AcceptancePlanBuilder
             $sequence = 0;
             $scenarios = $feature->relationLoaded('scenarios')
                 ? $feature->scenarios
-                : $feature->scenarios()->orderBy('id')->with('status:id,name,code')->get();
+                : $this->live($feature->scenarios())->orderBy('id')->with('status:id,name,code')->get();
 
             foreach ($scenarios as $scenario) {
                 $sequence++;
@@ -499,7 +500,7 @@ class AcceptancePlanBuilder
      */
     protected function scopedFeatureQuery(?int $projectId, ?int $workspaceId): Builder
     {
-        return $this->applyProjectScope(Feature::query(), $projectId, $workspaceId);
+        return $this->live($this->applyProjectScope(Feature::query(), $projectId, $workspaceId));
     }
 
     /**
@@ -507,7 +508,7 @@ class AcceptancePlanBuilder
      */
     protected function scopedFunctionalRequirementQuery(?int $projectId, ?int $workspaceId): Builder
     {
-        return $this->applyProjectScope(FunctionalRequirement::query(), $projectId, $workspaceId);
+        return $this->live($this->applyProjectScope(FunctionalRequirement::query(), $projectId, $workspaceId));
     }
 
     /**
@@ -515,7 +516,22 @@ class AcceptancePlanBuilder
      */
     protected function scopedNonFunctionalRequirementQuery(?int $projectId, ?int $workspaceId): Builder
     {
-        return $this->applyProjectScope(NonFunctionalRequirement::query(), $projectId, $workspaceId);
+        return $this->live($this->applyProjectScope(NonFunctionalRequirement::query(), $projectId, $workspaceId));
+    }
+
+    /**
+     * Deprecated records are retired: they are never part of what gets built or tested.
+     *
+     * @param  \Illuminate\Database\Eloquent\Relations\Relation|Builder  $query
+     * @return \Illuminate\Database\Eloquent\Relations\Relation|Builder
+     */
+    protected function live($query)
+    {
+        $deprecatedId = EntityStatus::id(EntityStatus::DEPRECATED);
+
+        return $deprecatedId === null
+            ? $query
+            : $query->where(fn ($q) => $q->whereNull('status_id')->orWhere('status_id', '!=', $deprecatedId));
     }
 
     /**

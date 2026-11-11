@@ -88,6 +88,20 @@ class EntityRecordService
             ], fn ($value) => $value !== null);
         }
 
+        // The entity list of a data dictionary is edited in a custom editor, so it is not a form field.
+        if ($model === 'DataDictionary') {
+            $fields[] = [
+                'name' => 'entities',
+                'type' => 'list',
+                'help' => 'The whole list of entities, sent in full (it replaces the stored list; read the record first and send it back with your changes). Each item: {name, meaning, fields: [{name, meaning, type, is_pk, references}]}. type is one of int, string, text, datetime, decimal, bool, or empty to guess from the name. references is the name of another entity in the same list. The ERDs are drawn from this list.',
+                'rules' => array_map(EntityValidator::describeRule(...), array_merge(...array_values(array_filter(
+                    $rules,
+                    fn ($key) => str_starts_with((string) $key, 'entities'),
+                    ARRAY_FILTER_USE_KEY,
+                )))),
+            ];
+        }
+
         return [
             'entity' => $model,
             'resource' => CrudEntityRegistry::resourceName($model),
@@ -100,7 +114,7 @@ class EntityRecordService
      * @param  array<string, mixed>  $filters  only the entity's allowed list filters are used
      * @return array{entity: string, total: int, returned: int, records: list<array<string, mixed>>}
      */
-    public function list(string $entity, array $filters = [], ?string $search = null, ?int $limit = null): array
+    public function list(string $entity, array $filters = [], ?string $search = null, ?int $limit = null, bool $includeDeprecated = false): array
     {
         $model = $this->resolve($entity);
         EntityAccess::authorize(auth()->user(), $model, EntityAccess::VIEW);
@@ -113,6 +127,12 @@ class EntityRecordService
 
         $records = collect($repository->getAll($filters))
             ->map(fn ($row) => $this->compact($this->toArray($row)));
+
+        // Deprecated records are retired, so they are left out unless asked for.
+        $deprecatedId = \App\Support\EntityStatus::id(\App\Support\EntityStatus::DEPRECATED);
+        if (! $includeDeprecated && $deprecatedId !== null) {
+            $records = $records->reject(fn (array $row) => (int) ($row['status_id'] ?? 0) === (int) $deprecatedId);
+        }
 
         if ($search !== null && trim($search) !== '') {
             $needle = Str::lower(trim($search));

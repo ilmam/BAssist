@@ -16,7 +16,7 @@ class GetGherkinTool extends BAssistTool
 
     protected string $title = 'Gherkin feature files';
 
-    protected string $description = 'Assembled Gherkin (.feature) documents with a suggested filename each. Give feature_id for one feature, or project_id for every feature of a project. Use it to write feature files or tests into a codebase.';
+    protected string $description = 'Assembled Gherkin (.feature) documents with a suggested filename each. Give feature_id for one feature, or project_id for every feature of a project. Use it to write feature files or tests into a codebase. Deprecated features are left out, and asking for one by id is refused. When a project has no live feature, the result has source "functional_requirements" and lists the live functional requirements with their acceptance criteria instead: build from those.';
 
     public function handle(Request $request, ProjectInsightsService $insights): Response|ResponseFactory
     {

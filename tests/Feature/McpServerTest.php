@@ -16,6 +16,7 @@ use App\Mcp\Tools\LinkBriefProjectTool;
 use App\Mcp\Tools\GetRecordTool;
 use App\Mcp\Tools\ListCommentsTool;
 use App\Mcp\Tools\ListProjectsTool;
+use App\Mcp\Tools\GetAcceptancePlanTool;
 use App\Mcp\Tools\ListRecordsTool;
 use App\Mcp\Tools\UpdateRecordTool;
 use App\Models\ActivityLog;
@@ -122,6 +123,41 @@ class McpServerTest extends TestCase
         BAssistServer::actingAs($this->userA)
             ->tool(GetGherkinTool::class, [])
             ->assertHasErrors();
+    }
+
+    public function test_deprecated_features_are_not_input_and_requirements_stand_in(): void
+    {
+        (new \Database\Seeders\StatusPrioritySeeder)->run();
+        $this->a['fr']->update(['acceptance_criteria' => "Ticket is created\nRequester is told"]);
+        $this->a['feature']->update(['status_id' => \App\Support\EntityStatus::id(\App\Support\EntityStatus::DEPRECATED)]);
+
+        // By id: refused.
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetGherkinTool::class, ['feature_id' => $this->a['feature']->id])
+            ->assertHasErrors();
+
+        // Whole project: no feature, so the live functional requirements stand in.
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetGherkinTool::class, ['project_id' => $this->a['project']->id])
+            ->assertOk()
+            ->assertSee(['functional_requirements', 'Ticket is created'])
+            ->assertDontSee('Alpha scenario');
+
+        // Acceptance plan has no BDD rows from the deprecated feature.
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetAcceptancePlanTool::class, ['project_id' => $this->a['project']->id])
+            ->assertOk()
+            ->assertDontSee('Alpha scenario');
+
+        // Lists leave it out unless asked.
+        BAssistServer::actingAs($this->userA)
+            ->tool(ListRecordsTool::class, ['entity' => 'Feature', 'project_id' => $this->a['project']->id])
+            ->assertOk()
+            ->assertDontSee($this->a['feature']->title);
+        BAssistServer::actingAs($this->userA)
+            ->tool(ListRecordsTool::class, ['entity' => 'Feature', 'project_id' => $this->a['project']->id, 'include_deprecated' => true])
+            ->assertOk()
+            ->assertSee($this->a['feature']->title);
     }
 
     public function test_process_flow_is_mermaid_with_step_code_ids_and_a_trace(): void
@@ -274,6 +310,14 @@ class McpServerTest extends TestCase
             ->tool(GetAttachmentTool::class, ['entity' => 'Screen', 'id' => $foreign->id, 'attachment_id' => $file->id])
             ->assertHasErrors()
             ->assertDontSee('secret');
+    }
+
+    public function test_describe_entity_advertises_the_entities_of_a_data_dictionary(): void
+    {
+        BAssistServer::actingAs($this->userA)
+            ->tool(DescribeEntityTool::class, ['entity' => 'DataDictionary'])
+            ->assertOk()
+            ->assertSee(['entities', 'is_pk', 'references']);
     }
 
     public function test_describe_entity_lists_entities_and_fields(): void

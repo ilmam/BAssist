@@ -61,6 +61,50 @@ class ScreenDesignTest extends TestCase
             ->assertSee('js/salt-wireframe.js', false);
     }
 
+    public function test_the_export_pack_design_section_includes_data_dictionaries(): void
+    {
+        $this->withoutVite();
+        \App\Models\DataDictionary::query()->create([
+            'title' => 'Vehicle data',
+            'project_id' => $this->project->id,
+            'entities' => [
+                ['name' => 'Vehicle', 'meaning' => 'One vehicle grade', 'fields' => [
+                    ['name' => 'code', 'meaning' => 'Unique grade code', 'type' => 'string', 'is_pk' => true],
+                    ['name' => 'segment_id', 'meaning' => 'Its segment', 'type' => 'int', 'references' => 'Segment'],
+                ]],
+                ['name' => 'Segment', 'meaning' => 'A vehicle segment', 'fields' => [
+                    ['name' => 'segment_id', 'meaning' => 'Segment key', 'type' => 'int', 'is_pk' => true],
+                ]],
+            ],
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('projects.export', $this->project))
+            ->assertOk()
+            ->assertSee('id="section-design"', false)
+            ->assertSee('Vehicle data')
+            ->assertSee('Unique grade code')
+            ->assertSee('data-export-diagram', false);
+    }
+
+    public function test_a_single_entity_dictionary_has_no_diagram_in_the_export_pack(): void
+    {
+        $this->withoutVite();
+        \App\Models\DataDictionary::query()->create([
+            'title' => 'Lonely data',
+            'project_id' => $this->project->id,
+            'entities' => [['name' => 'Vehicle', 'meaning' => 'One grade', 'fields' => [
+                ['name' => 'code', 'meaning' => 'Grade code', 'type' => 'string', 'is_pk' => true],
+            ]]],
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('projects.export', $this->project))
+            ->assertOk()
+            ->assertSee('Grade code')
+            ->assertDontSee('data-export-diagram', false);
+    }
+
     public function test_a_designs_comments_print_below_it_inside_its_article(): void
     {
         $this->withoutVite();

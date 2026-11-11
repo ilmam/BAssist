@@ -103,7 +103,10 @@ class ProjectInsightsService
     }
 
     /**
-     * Every feature of the project as an assembled .feature document.
+     * Every live feature of the project as an assembled .feature document. Deprecated
+     * features are left out. A project with no live feature gets its live functional
+     * requirements instead (source: functional_requirements), so there is still
+     * something to build from.
      *
      * @return array<string, mixed>
      */
@@ -114,15 +117,39 @@ class ProjectInsightsService
 
         $repository = CrudEntityRegistry::repository('Feature');
 
-        return [
+        $features = $this->notDeprecated(Feature::query()->where('project_id', $project->id))
+            ->orderBy('number')
+            ->pluck('id')
+            ->map(fn ($id) => $this->featureDocument($repository->findForDocument((int) $id)))
+            ->all();
+
+        $result = [
             'project' => $this->projectSummary($project),
-            'features' => Feature::query()
-                ->where('project_id', $project->id)
-                ->orderBy('number')
-                ->pluck('id')
-                ->map(fn ($id) => $this->featureDocument($repository->findForDocument((int) $id)))
-                ->all(),
+            'source' => 'features',
+            'features' => $features,
         ];
+
+        if ($features === [] && EntityAccess::can(auth()->user(), 'FunctionalRequirement', EntityAccess::VIEW)) {
+            $result['source'] = 'functional_requirements';
+            $result['note'] = 'This project has no live feature (none, or all deprecated). Build from these functional requirements and their acceptance criteria instead.';
+            $result['functional_requirements'] = $this->notDeprecated(FunctionalRequirement::query()->where('project_id', $project->id))
+                ->orderBy('number')
+                ->get()
+                ->map(fn (FunctionalRequirement $requirement): array => [
+                    'id' => (int) $requirement->id,
+                    'code' => $requirement->getAttribute('code'),
+                    'title' => $requirement->title,
+                    'status' => EntityStatus::code($requirement->status_id) ?? EntityStatus::DRAFT,
+                    'stakeholder_need_id' => $requirement->stakeholder_need_id !== null ? (int) $requirement->stakeholder_need_id : null,
+                    'statement' => $requirement->statement,
+                    'trigger' => $requirement->trigger,
+                    'acceptance_criteria' => $requirement->acceptance_criteria,
+                ])
+                ->values()
+                ->all();
+        }
+
+        return $result;
     }
 
     /**
@@ -134,7 +161,13 @@ class ProjectInsightsService
     {
         EntityAccess::authorize(auth()->user(), 'Feature', EntityAccess::VIEW);
 
-        return $this->featureDocument(CrudEntityRegistry::repository('Feature')->findForDocument($featureId));
+        $feature = CrudEntityRegistry::repository('Feature')->findForDocument($featureId);
+
+        if ($feature->isDeprecated()) {
+            throw new NotFoundHttpException('This feature is deprecated and is not to be built. Use its stakeholder need and the live features or functional requirements instead.');
+        }
+
+        return $this->featureDocument($feature);
     }
 
     /**
@@ -264,6 +297,20 @@ class ProjectInsightsService
             'name' => $project->name,
             'workspace_id' => (int) $project->workspace_id,
         ];
+    }
+
+    /**
+     * Keep only records that are not deprecated (no status counts as live).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
+    protected function notDeprecated($query)
+    {
+        $deprecatedId = EntityStatus::id(EntityStatus::DEPRECATED);
+
+        return $deprecatedId === null
+            ? $query
+            : $query->where(fn ($q) => $q->whereNull('status_id')->orWhere('status_id', '!=', $deprecatedId));
     }
 
     /**
