@@ -142,5 +142,3 @@ Route::middleware('auth')->group(function (): void {
         CrudRouteRegistrar::registerWebRoutes();
     });
 });
-
-Route::view('theme-test', 'pages.theme-test')->middleware('auth')->name('theme.test');

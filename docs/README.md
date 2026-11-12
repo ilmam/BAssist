@@ -19,6 +19,10 @@ Then only as needed:
 | Why dropdowns appear on create/edit | [entity-form-builder.md](entity-form-builder.md) |
 | Forms look stale after a DTO change (production cache) | [dto-metadata.md](dto-metadata.md) |
 | Datatable JSON shape | [collection-flattener.md](collection-flattener.md) |
+| How a list is paged (database or in memory), sortable columns | [lists.md](lists.md) |
+| Adding another way to save records (import, API): the one write path | [write-path.md](write-path.md) |
+| Editing the layout's modal, quick-create or help script | [layout-scripts.md](layout-scripts.md) |
+| What the November 2026 code review changed and what is still open | [review-2026-11.md](review-2026-11.md) |
 | Who can see which records (tenants), adding a tenant-owned entity | [tenancy.md](tenancy.md) |
 | How saves are validated, declaring special validation rules | [validation.md](validation.md) |
 | Fast menu (cached tree, lazy projects), menu clicks without reloads, rules for page scripts, light / dark appearance | [navigation.md](navigation.md) |

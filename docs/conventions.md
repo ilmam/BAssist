@@ -106,7 +106,8 @@ Keep those ids `null` on the edit DTO so the trait can set them. Use `hideQuick:
 - Default: `CrudController` (web) and `Api\CrudController` (table JSON).
 - The model is inferred from the route name (`{resource}.index` → `{Model}`).
 - Extra web class: `'controller' => …` in `config/crud.php`. Prefer overriding `buildEditForm()` or `show()`, not copying `create`/`edit`.
-- New actions need an entry in `EntityAccess::abilityForControllerMethod` (otherwise they count as **view**).
+- The ability an action needs comes from one table, `EntityAccess::ACTION_ABILITIES` (read by `EntityAccess::abilityFor()`). An action that is not listed needs **view** when it is a GET and **update** for any other HTTP method. Add an entry when that default is wrong for your action (for example a POST that only previews).
+- Saves go through `createFromInput()` / `updateFromInput()` on the repository: see [write-path.md](write-path.md).
 - In Blade: `entity_can('{Model}', 'update')`. Super-admin skips checks.
 
 Useful `config/crud.php` keys (the model must still be discovered): `nav`, `nav_label`, `nav_icon`, `home`, `use_modals`, `controller`, `api_controller`.

@@ -2,6 +2,8 @@
 
 namespace App\Models\Concerns;
 
+use App\Support\EntityAccess;
+use App\Support\EntityFeatures;
 use App\Support\EntityStatus;
 use Illuminate\Validation\ValidationException;
 
@@ -29,7 +31,19 @@ trait HasEntityStatus
         });
 
         static::saving(function (self $model): void {
-            if (! $model->exists || ! $model->isDirty('status_id') || ! $model->isAgreed()) {
+            if (! $model->isDirty('status_id') || ! $model->isAgreed()) {
+                return;
+            }
+
+            // Agreed is a sign-off. On a reviewable entity it needs the approve
+            // permission whichever way the status is set (form, quick edit, API,
+            // MCP), not only through the review bar. Nobody signed in (console,
+            // seeders) is not checked.
+            if (auth()->check() && EntityFeatures::approvable(static::class)) {
+                EntityAccess::authorize(auth()->user(), class_basename(static::class), EntityAccess::APPROVE);
+            }
+
+            if (! $model->exists) {
                 return;
             }
 

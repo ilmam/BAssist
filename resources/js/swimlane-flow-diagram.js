@@ -647,7 +647,7 @@ async function renderMermaidPreview(preview, mermaidText, dataAttr = 'data-merma
         const mermaid = (await import('mermaid')).default;
         mermaid.initialize({
             startOnLoad: false,
-            securityLevel: 'loose',
+            securityLevel: 'strict',
             theme: 'base',
             themeVariables: {
                 primaryColor: '#f5f3ff',

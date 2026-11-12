@@ -13,8 +13,6 @@ use App\Support\AttachableSupport;
 use App\Support\DtoMetadata;
 use App\Support\EntityFormBuilder;
 use App\Support\ProjectContext;
-use App\Support\RepositoryResolver;
-use App\Support\Validation\EntityValidator;
 use App\Support\WorkspaceContext;
 
 class BaseController extends Controller
@@ -98,10 +96,7 @@ class BaseController extends Controller
     public function store(Request $request)
     {
         $this->mergeStickyContextIntoRequest($request);
-        $data = $this->getData($request);
-        $payload = $data->toArray();
-        $this->modelRepository->assertPayloadInTenant($payload);
-        $created = $this->modelRepository->create($payload);
+        $created = $this->modelRepository->createFromInput($this->formInput($request));
         $this->syncAttachments($request, $created);
 
         return $this->respondAfterMutation($request, $created);
@@ -233,15 +228,7 @@ class BaseController extends Controller
     public function update(Request $request, $id)
     {
         $this->mergeStickyContextIntoRequest($request);
-        $data = $this->getData($request);
-        $payload = $data->toArray();
-        $this->modelRepository->assertPayloadInTenant($payload);
-        $updated = $this->modelRepository->update($id, $payload);
-
-        // BaseRepository::update returns affected row count; some repos return the model.
-        if (! is_object($updated)) {
-            $updated = $this->modelRepository->editById($id);
-        }
+        $updated = $this->modelRepository->updateFromInput($id, $this->formInput($request));
 
         $this->syncAttachments($request, $updated, (int) $id);
 
@@ -397,15 +384,14 @@ class BaseController extends Controller
     }
 
     /**
-     * Validate the submitted form against the entity's edit DTO and build it.
-     * All levels of validation live on the DTO (docs/validation.md).
+     * The submitted form without the upload fields. Validation and the tenant
+     * guard happen in the repository (createFromInput / updateFromInput).
+     *
+     * @return array<string, mixed>
      */
-    protected function getData(Request $request)
+    protected function formInput(Request $request): array
     {
-        return EntityValidator::validate(
-            $this->modelRepository->editDto,
-            $request->except($this->attachmentRequestKeys())
-        );
+        return $request->except($this->attachmentRequestKeys());
     }
 
     /**
@@ -549,10 +535,5 @@ class BaseController extends Controller
     protected function formBuilder(): EntityFormBuilder
     {
         return app(EntityFormBuilder::class);
-    }
-
-    protected function initiateModelRepository($modelName)
-    {
-        return RepositoryResolver::make($modelName);
     }
 }

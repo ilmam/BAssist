@@ -99,7 +99,7 @@ class SwimlaneFlowRepository extends BaseRepository
     public function getById($Id)
     {
         /** @var SwimlaneFlow $flow */
-        $flow = $this->getCollectionWithBelongsTo(false, $Id);
+        $flow = $this->findWithRelations($Id);
         $flow->loadMissing('swimlaneFlowSteps');
 
         return $this->viewDto::from([

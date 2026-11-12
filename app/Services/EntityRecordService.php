@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Attachment;
-use App\Repositories\BaseRepository;
 use App\Support\AttachableSupport;
 use App\Support\CrudEntityRegistry;
 use App\Support\DtoMetadata;
@@ -125,11 +124,33 @@ class EntityRecordService
             fn ($value) => $value !== null && $value !== '',
         );
 
+        $limit = max(1, min($limit ?? self::DEFAULT_LIMIT, self::MAX_LIMIT));
+        $deprecatedId = \App\Support\EntityStatus::id(\App\Support\EntityStatus::DEPRECATED);
+
+        // Without a search text the database cuts the list, so only the rows
+        // that are returned get loaded. A search looks at computed values
+        // (the code), so it still reads every row.
+        if ($search === null || trim($search) === '') {
+            $hideDeprecated = ! $includeDeprecated && $deprecatedId !== null && $repository->sortableColumn('status_id') !== null;
+            $page = $repository->getPage($filters, 0, $limit, null, 'asc', $hideDeprecated
+                ? fn ($query) => $query->where(fn ($w) => $w
+                    ->whereNull($query->getModel()->qualifyColumn('status_id'))
+                    ->orWhere($query->getModel()->qualifyColumn('status_id'), '!=', $deprecatedId))
+                : null);
+            $records = collect($page['rows'])->map(fn ($row) => $this->compact($this->toArray($row)));
+
+            return [
+                'entity' => $model,
+                'total' => $page['total'],
+                'returned' => $records->count(),
+                'records' => $records->values()->all(),
+            ];
+        }
+
         $records = collect($repository->getAll($filters))
             ->map(fn ($row) => $this->compact($this->toArray($row)));
 
         // Deprecated records are retired, so they are left out unless asked for.
-        $deprecatedId = \App\Support\EntityStatus::id(\App\Support\EntityStatus::DEPRECATED);
         if (! $includeDeprecated && $deprecatedId !== null) {
             $records = $records->reject(fn (array $row) => (int) ($row['status_id'] ?? 0) === (int) $deprecatedId);
         }
@@ -146,8 +167,6 @@ class EntityRecordService
                 return false;
             });
         }
-
-        $limit = max(1, min($limit ?? self::DEFAULT_LIMIT, self::MAX_LIMIT));
 
         return [
             'entity' => $model,
@@ -205,8 +224,7 @@ class EntityRecordService
         EntityAccess::authorize(auth()->user(), $model, EntityAccess::CREATE);
 
         $repository = CrudEntityRegistry::repository($model);
-        $payload = $this->validated($repository, $data);
-        $created = $repository->create($payload);
+        $created = $repository->createFromInput($data);
 
         return $this->reference($model, $created);
     }
@@ -226,7 +244,7 @@ class EntityRecordService
         $current = $this->toArray($repository->editById($id));
         unset($data['id']);
 
-        $repository->update($id, $this->validated($repository, array_merge($current, $data)));
+        $repository->updateFromInput($id, array_merge($current, $data));
 
         return $this->reference($model, $repository->findModel($id));
     }
@@ -261,18 +279,6 @@ class EntityRecordService
         }
 
         return $model;
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    protected function validated(BaseRepository $repository, array $data): array
-    {
-        $payload = EntityValidator::validate($repository->editDto, $data)->toArray();
-        $repository->assertPayloadInTenant($payload);
-
-        return $payload;
     }
 
     /**

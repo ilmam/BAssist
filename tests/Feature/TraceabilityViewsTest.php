@@ -67,6 +67,21 @@ class TraceabilityViewsTest extends TestCase
         $this->assertLessThan(100, $coverage['stakeholder_need']['pct']);
     }
 
+    public function test_matrix_follows_the_sticky_project_when_the_url_has_no_project(): void
+    {
+        $other = Project::query()->create(['workspace_id' => $this->project->workspace_id, 'name' => 'Second', 'code' => 'SEC']);
+        BusinessNeed::query()->create(['project_id' => $other->id, 'title' => 'Need of the second project']);
+
+        $this->withSession([\App\Support\ProjectContext::SESSION_KEY => $this->project->id])
+            ->get(route('traceability.index'))
+            ->assertOk()->assertSee('Orphan FR')->assertDontSee('Need of the second project');
+
+        // Same URL, same data version, another sticky project: not the cached matrix of the first.
+        $this->withSession([\App\Support\ProjectContext::SESSION_KEY => $other->id])
+            ->get(route('traceability.index'))
+            ->assertOk()->assertSee('Need of the second project')->assertDontSee('Orphan FR');
+    }
+
     public function test_table_and_graph_views_render(): void
     {
         $this->get(route('traceability.index', ['project_id' => $this->project->id]))

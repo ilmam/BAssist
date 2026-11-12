@@ -58,7 +58,8 @@ class ProjectReadinessService
     /** Bumped whenever a record in the project changes, so cached scores are never stale. */
     public static function forget(int $projectId): void
     {
-        Cache::forever('readiness.version.'.$projectId, self::version($projectId) + 1);
+        Cache::add('readiness.version.'.$projectId, 0);
+        Cache::increment('readiness.version.'.$projectId);
     }
 
     protected static function version(int $projectId): int
@@ -76,6 +77,50 @@ class ProjectReadinessService
             'project_id' => (int) $project->id,
         ];
 
+        // Every check, passing or not, in the order the dashboard lists them.
+        // Each group of checks is its own method below.
+        $items = array_merge(
+            $this->lineageChecks($project, $scopeQuery),
+            $this->changeRequestChecks($project, $scopeQuery),
+            $this->requirementChecks($project, $scopeQuery),
+            $this->assumptionChecks($project, $scopeQuery),
+            $this->discussionChecks($project, $scopeQuery),
+            $this->riskChecks($project, $scopeQuery),
+            $this->guardrailChecks($project, $scopeQuery),
+            $this->baselineChecks($project, $scopeQuery),
+            $this->scopeChecks($project, $scopeQuery),
+        );
+
+        $items = array_map(fn (array $item) => $this->decorate($item), $items);
+        $gapItems = array_values(array_filter($items, fn (array $item) => $item['count'] > 0));
+        $spine = $this->spineCoverage($project, $scopeQuery);
+
+        $severity = ['critical' => 0, 'warn' => 0, 'info' => 0];
+        foreach ($gapItems as $item) {
+            $tone = $item['severity'];
+            if (isset($severity[$tone])) {
+                $severity[$tone] += (int) $item['count'];
+            }
+        }
+
+        return [
+            'total_gaps' => array_sum(array_column($gapItems, 'count')),
+            'items' => $gapItems,
+            'severity' => $severity,
+            'spine' => $spine,
+            'score' => $this->coverageScore($spine),
+            'folders' => $this->folderHealth($items),
+        ];
+    }
+
+    /**
+     * Needs, objectives and stakeholder needs that are not linked up or down the spine.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function lineageChecks(Project $project, array $scopeQuery): array
+    {
         $items = [];
 
         if (entity_can('BusinessNeed', EntityAccess::VIEW)) {
@@ -149,6 +194,19 @@ class ProjectReadinessService
             );
         }
 
+        return $items;
+    }
+
+    /**
+     * Change requests still waiting for a decision or missing their stakeholder need.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function changeRequestChecks(Project $project, array $scopeQuery): array
+    {
+        $items = [];
+
         if (entity_can('ChangeRequest', EntityAccess::VIEW)) {
             $count = ChangeRequest::query()
                 ->where('project_id', $project->id)
@@ -175,6 +233,19 @@ class ProjectReadinessService
                 url: model_route('ChangeRequest', 'index').'?'.http_build_query($scopeQuery),
             );
         }
+
+        return $items;
+    }
+
+    /**
+     * Requirements and features: orphans, missing acceptance, items sent back for revision.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function requirementChecks(Project $project, array $scopeQuery): array
+    {
+        $items = [];
 
         if (entity_can('FunctionalRequirement', EntityAccess::VIEW)) {
             $count = FunctionalRequirement::query()
@@ -296,6 +367,19 @@ class ProjectReadinessService
             );
         }
 
+        return $items;
+    }
+
+    /**
+     * Assumptions nobody has confirmed yet.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function assumptionChecks(Project $project, array $scopeQuery): array
+    {
+        $items = [];
+
         if (entity_can('Assumption', EntityAccess::VIEW)) {
             $count = Assumption::query()
                 ->where('project_id', $project->id)
@@ -309,6 +393,19 @@ class ProjectReadinessService
                 url: model_route('Assumption', 'index').'?'.http_build_query($scopeQuery),
             );
         }
+
+        return $items;
+    }
+
+    /**
+     * Comment threads that still wait on someone, one line per status.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function discussionChecks(Project $project, array $scopeQuery): array
+    {
+        $items = [];
 
         // Unresolved discussion: review remarks and findings raised during delivery.
         // One line per status, because each waits on someone different.
@@ -334,6 +431,19 @@ class ProjectReadinessService
             severity: 'warn',
             url: route('projects.comments', ['project' => $project, 'status' => \App\Support\CommentStatus::IMPLEMENTED]),
         );
+
+        return $items;
+    }
+
+    /**
+     * High risks without a response or treatment, and whether risks were captured at all.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function riskChecks(Project $project, array $scopeQuery): array
+    {
+        $items = [];
 
         if (entity_can('Risk', EntityAccess::VIEW)) {
             $risksUrl = model_route('Risk', 'index').'?'.http_build_query($scopeQuery);
@@ -409,6 +519,19 @@ class ProjectReadinessService
             );
         }
 
+        return $items;
+    }
+
+    /**
+     * Whether constraints and business rules were captured.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function guardrailChecks(Project $project, array $scopeQuery): array
+    {
+        $items = [];
+
         if (entity_can('Constraint', EntityAccess::VIEW)) {
             $hasConstraints = Constraint::query()
                 ->where('project_id', $project->id)
@@ -435,6 +558,19 @@ class ProjectReadinessService
             );
         }
 
+        return $items;
+    }
+
+    /**
+     * The strategic baseline: missing or still a draft.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function baselineChecks(Project $project, array $scopeQuery): array
+    {
+        $items = [];
+
         if (entity_can('StrategicBaseline', EntityAccess::VIEW)) {
             $baseline = StrategicBaseline::query()
                 ->where('project_id', $project->id)
@@ -460,6 +596,19 @@ class ProjectReadinessService
             }
         }
 
+        return $items;
+    }
+
+    /**
+     * Whether scope items were captured.
+     *
+     * @param  array{workspace_id: int, project_id: int}  $scopeQuery
+     * @return list<array{key: string, label: string, count: int, severity: string, url: string|null}>
+     */
+    protected function scopeChecks(Project $project, array $scopeQuery): array
+    {
+        $items = [];
+
         if (entity_can('ScopeItem', EntityAccess::VIEW)) {
             $hasScopeItems = ScopeItem::query()
                 ->where('project_id', $project->id)
@@ -473,26 +622,7 @@ class ProjectReadinessService
             );
         }
 
-        $items = array_map(fn (array $item) => $this->decorate($item), $items);
-        $gapItems = array_values(array_filter($items, fn (array $item) => $item['count'] > 0));
-        $spine = $this->spineCoverage($project, $scopeQuery);
-
-        $severity = ['critical' => 0, 'warn' => 0, 'info' => 0];
-        foreach ($gapItems as $item) {
-            $tone = $item['severity'];
-            if (isset($severity[$tone])) {
-                $severity[$tone] += (int) $item['count'];
-            }
-        }
-
-        return [
-            'total_gaps' => array_sum(array_column($gapItems, 'count')),
-            'items' => $gapItems,
-            'severity' => $severity,
-            'spine' => $spine,
-            'score' => $this->coverageScore($spine),
-            'folders' => $this->folderHealth($items),
-        ];
+        return $items;
     }
 
     /**

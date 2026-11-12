@@ -162,7 +162,7 @@ In Blade: `entity_can('{Model}', 'update')`.
 
 A user marked super-admin skips these checks.
 
-If you add a **new** controller method (`export`, `approve`, …), register it in `EntityAccess::abilityForControllerMethod`. Otherwise it is treated as **view**.
+If you add a **new** controller method (`export`, `approve`, …), it needs **view** when the route is a GET and **update** otherwise. Register it in `EntityAccess::ACTION_ABILITIES` when it needs something else.
 
 ---
 

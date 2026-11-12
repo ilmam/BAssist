@@ -9,9 +9,24 @@ use ReflectionClass;
 
 class CrudEntityRegistry
 {
+    /**
+     * Result of the repository scan. The files on disk do not change while a
+     * process runs, so the scan (glob + reflection) is done once; config is
+     * still applied on every call because it can change at runtime.
+     *
+     * @var array<string, array<string, mixed>>|null
+     */
+    protected static ?array $discovered = null;
+
     public static function all(): array
     {
-        return self::applyConfig(self::discover());
+        return self::applyConfig(self::$discovered ??= self::discover());
+    }
+
+    /** Forget the scan (after generating or removing an entity in the same process). */
+    public static function flush(): void
+    {
+        self::$discovered = null;
     }
 
     public static function resourceName(string $model): string

@@ -129,16 +129,14 @@ class EntityForm extends Component
 
         $creating = $this->recordId === null;
         $repository = $this->repository();
-        $payload = EntityValidator::validate($this->dtoClass(), array_merge($this->withStickyContext($values), ['id' => $this->recordId]))->toArray();
-
-        // Same tenant guard as BaseController::store() / update().
-        $repository->assertPayloadInTenant($payload);
+        // Validation and the tenant guard: the shared write path (docs/write-path.md).
+        $input = array_merge($this->withStickyContext($values), ['id' => $this->recordId]);
 
         if ($this->recordId !== null) {
-            $repository->update($this->recordId, $payload);
+            $repository->updateFromInput($this->recordId, $input);
             $record = $repository->editById($this->recordId);
         } else {
-            $record = $repository->create($payload);
+            $record = $repository->createFromInput($input);
             $this->recordId = $this->recordIdOf($record);
         }
 

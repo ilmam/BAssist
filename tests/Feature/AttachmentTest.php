@@ -146,6 +146,23 @@ class AttachmentTest extends TestCase
         $this->assertSame(0, Attachment::query()->count());
     }
 
+    public function test_rejects_content_that_does_not_match_the_extension(): void
+    {
+        Storage::fake('local');
+        $user = $this->actingSuperAdmin();
+        $requirement = $this->seedFunctionalRequirement();
+
+        $this->actingAs($user)
+            ->from(route('functional_requirements.show', $requirement->id))
+            ->post(route('functional_requirements.attachments.store', $requirement->id), [
+                'file' => UploadedFile::fake()->create('photo.png', 20, 'application/x-dosexec'),
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors('file');
+
+        $this->assertSame(0, Attachment::query()->count());
+    }
+
     public function test_store_on_non_attachable_entity_is_not_found(): void
     {
         Storage::fake('local');

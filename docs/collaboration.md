@@ -52,6 +52,7 @@ To add an entity: put its model name in the list(s). It must have `project_id`; 
 ## Rules worth knowing
 
 - **Approve** → `status_id` = Agreed. **Request changes** (reason required) → Need Revision + an open comment with the reason.
+- **Agreed needs the approve permission, however it is set.** The status field on the form, the quick edit in the list, the API and the MCP tools all refuse to set a reviewable item to Agreed for a user who may only update (`HasEntityStatus`). Other statuses stay open to anyone who may update.
 - A new decision supersedes the previous one (`invalidated_reason = superseded`).
 - **Re-approval:** on `updated`, if any column outside `ApprovalService::NON_CONTENT` changed and the current decision is *approved*, the approval is invalidated, status goes back to Draft, and an `approval_reset` history entry lists the fields.
   Status/priority changes (quick edits, bulk edits, CR taint) do not reset approvals.

@@ -4,10 +4,12 @@ namespace App\Repositories;
 
 use App\Helpers\ListUi;
 use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\HasEntityNumber;
 use App\Models\Project;
 use App\Models\Workspace;
 use App\Support\ProjectContext;
 use App\Support\TenantPayloadGuard;
+use App\Support\Validation\EntityValidator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -19,6 +21,9 @@ use Illuminate\Support\Collection;
 class BaseRepository
 {
     public Model $model;
+
+    /** @var array<string, list<string>> column names per table, read once per process */
+    protected static array $tableColumns = [];
     public $editDto;
     public $viewDto;
 
@@ -119,9 +124,70 @@ class BaseRepository
      */
     public function getAll(?array $filters = null)
     {
-        return $this->viewDto::collect(
-            $this->getCollectionWithBelongsTo(true, null, $filters)
-        );
+        return $this->toViewCollection($this->listModels($filters));
+    }
+
+    /**
+     * One page of a list, filtered, ordered and cut in the database, so only
+     * the rows of that page are loaded and turned into DTOs. getAll() loads
+     * every row; use this whenever the caller shows a page. See docs/lists.md.
+     *
+     * @param  array<string, mixed>|null  $filters
+     * @param  string|null  $orderBy  a column from sortableColumn(), or null for the default order
+     * @param  \Closure(Builder): void|null  $constrain  extra conditions (counted in the total)
+     * @return array{total: int, rows: mixed}
+     */
+    public function getPage(?array $filters, int $offset, int $limit, ?string $orderBy = null, string $direction = 'asc', ?\Closure $constrain = null): array
+    {
+        $query = $this->newListQuery($filters);
+
+        if ($constrain !== null) {
+            $constrain($query);
+        }
+
+        $total = (clone $query)->count();
+
+        if ($orderBy !== null) {
+            $query->orderBy($this->model->qualifyColumn($orderBy), strtolower($direction) === 'desc' ? 'desc' : 'asc');
+        }
+
+        $models = $query
+            ->orderBy($this->model->getQualifiedKeyName())
+            ->skip(max(0, $offset))
+            ->take(max(1, $limit))
+            ->get();
+
+        return ['total' => $total, 'rows' => $this->toViewCollection($this->prepareListModels($models))];
+    }
+
+    /**
+     * The database column a list field can be ordered by, or null when the
+     * field is computed (a relation label, an HTML cell, a DTO value) and can
+     * only be sorted in memory. `code` (BN-3) sorts by its stored number.
+     */
+    public function sortableColumn(string $field): ?string
+    {
+        $table = $this->model->getTable();
+        self::$tableColumns[$table] ??= $this->model->getConnection()->getSchemaBuilder()->getColumnListing($table);
+        $columns = self::$tableColumns[$table];
+
+        if ($field === 'code' && ! in_array('code', $columns, true)
+            && in_array(HasEntityNumber::class, class_uses_recursive($this->model), true)) {
+            $field = 'number';
+        }
+
+        return in_array($field, $columns, true) ? $field : null;
+    }
+
+    /**
+     * List models as the view DTO collection. A repository with its own
+     * mapping overrides this, so getAll() and getPage() stay in step.
+     *
+     * @param  Collection<int, Model>  $models
+     */
+    protected function toViewCollection(Collection $models): mixed
+    {
+        return $this->viewDto::collect($models);
     }
 
     public function getFirst()
@@ -132,7 +198,7 @@ class BaseRepository
     public function getById($Id)
     {
         return $this->viewDto::from(
-            $this->getCollectionWithBelongsTo(false, $Id)
+            $this->findWithRelations($Id)
         );
     }
 
@@ -183,6 +249,45 @@ class BaseRepository
         $this->findModel($id)->update($this->filterFillable($newData));
 
         return 1;
+    }
+
+    /**
+     * The one write path for input that comes from outside (web form, Livewire
+     * form, API, MCP): validate against the edit DTO, refuse references to
+     * another tenant, then create. Callers pass raw input and never repeat
+     * these steps themselves. See docs/write-path.md.
+     *
+     * @param  array<string, mixed>  $input
+     * @return mixed what create() returns (the new model)
+     */
+    public function createFromInput(array $input): mixed
+    {
+        return $this->create($this->validatedPayload($input));
+    }
+
+    /**
+     * Same as createFromInput() for an existing record. Returns the record
+     * after the change: the model when update() hands one back, else the edit DTO.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function updateFromInput($id, array $input): mixed
+    {
+        $updated = $this->update($id, $this->validatedPayload($input));
+
+        return is_object($updated) ? $updated : $this->editById($id);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    protected function validatedPayload(array $input): array
+    {
+        $payload = EntityValidator::validate($this->editDto, $input)->toArray();
+        $this->assertPayloadInTenant($payload);
+
+        return $payload;
     }
 
     /**
@@ -238,37 +343,58 @@ class BaseRepository
     }
 
     /**
+     * Rows for a list: filtered, with BelongsTo relations loaded and the list
+     * extras (parent ids, orphan flag) attached.
+     *
      * @param  array<string, mixed>|null  $filters
+     * @return Collection<int, Model>
      */
-    protected function getCollectionWithBelongsTo(bool $all = true, $id = null, ?array $filters = null)
+    protected function listModels(?array $filters = null): Collection
     {
-        $relations = $this->model->getAllRelations();
+        return $this->prepareListModels($this->newListQuery($filters)->get());
+    }
 
-        if ($all) {
-            $query = $this->newListQuery($filters);
-            $dataCollection = $query->get();
-        } elseif ($id === null) {
-            $dataCollection = $this->model::first();
-        } else {
-            $dataCollection = $this->model::findOrFail($id);
-        }
-
-        $belongsTo = $relations['BelongsTo'] ?? [];
-        $eager = array_values(array_unique(array_merge($belongsTo, $this->listContextRelations)));
-
+    /**
+     * Load the relations a list row shows and attach the list extras.
+     *
+     * @param  Collection<int, Model>  $models
+     * @return Collection<int, Model>
+     */
+    protected function prepareListModels(Collection $models): Collection
+    {
+        $eager = $this->eagerRelations();
         if ($eager !== []) {
-            if ($dataCollection instanceof Model) {
-                $dataCollection->load($eager);
-            } elseif ($dataCollection instanceof Collection) {
-                $dataCollection->load($eager);
-            }
+            $models->load($eager);
         }
 
-        if ($all && $dataCollection instanceof Collection) {
-            $this->enrichListCollection($dataCollection);
+        $this->enrichListCollection($models);
+
+        return $models;
+    }
+
+    /**
+     * One record with its BelongsTo relations loaded (details page).
+     */
+    protected function findWithRelations($id): Model
+    {
+        $model = $this->model::findOrFail($id);
+
+        $eager = $this->eagerRelations();
+        if ($eager !== []) {
+            $model->load($eager);
         }
 
-        return $dataCollection;
+        return $model;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function eagerRelations(): array
+    {
+        $belongsTo = $this->model->getAllRelations()['BelongsTo'] ?? [];
+
+        return array_values(array_unique(array_merge($belongsTo, $this->listContextRelations)));
     }
 
     /**

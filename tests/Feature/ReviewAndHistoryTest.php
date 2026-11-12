@@ -103,6 +103,33 @@ class ReviewAndHistoryTest extends TestCase
         $this->postJson($this->url('review.approve'))->assertForbidden();
     }
 
+    public function test_update_permission_alone_cannot_set_agreed_by_hand(): void
+    {
+        $this->actingAs($this->user('editor', false));
+        $agreed = EntityStatus::id(EntityStatus::AGREED);
+
+        // Quick edit (list badge) and a plain save both go through the model.
+        $this->patchJson(route('quick.update', ['model' => 'functional_requirement', 'id' => $this->fr->id]), [
+            'field' => 'status_id', 'value' => $agreed,
+        ])->assertForbidden();
+        $this->assertNotSame($agreed, (int) $this->fr->fresh()->status_id);
+
+        // Other status changes stay open to anyone who may update.
+        $this->patchJson(route('quick.update', ['model' => 'functional_requirement', 'id' => $this->fr->id]), [
+            'field' => 'status_id', 'value' => EntityStatus::id(EntityStatus::NEED_REVISION),
+        ])->assertOk();
+    }
+
+    public function test_approver_can_still_set_agreed_by_hand(): void
+    {
+        $agreed = EntityStatus::id(EntityStatus::AGREED);
+
+        $this->patchJson(route('quick.update', ['model' => 'functional_requirement', 'id' => $this->fr->id]), [
+            'field' => 'status_id', 'value' => $agreed,
+        ])->assertOk();
+        $this->assertSame($agreed, (int) $this->fr->fresh()->status_id);
+    }
+
     public function test_history_records_field_changes_and_details_show_review_and_history(): void
     {
         $this->fr->update(['title' => 'Create support ticket']);

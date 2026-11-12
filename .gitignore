@@ -21,3 +21,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Reference material kept on disk only (copyrighted PDFs).
+/REFERENCE

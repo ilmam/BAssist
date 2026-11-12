@@ -101,7 +101,8 @@ class CrudRouteRegistrar
         $resource = CrudEntityRegistry::resourceName($model);
         $controller = $options['api_controller'] ?? ApiCrudController::class;
 
-        Route::resource($resource, $controller)->names(Str::snake($model));
+        // apiResource: no create/edit form routes, the API controllers have no such actions.
+        Route::apiResource($resource, $controller)->names(Str::snake($model));
     }
 
     protected static function modalMethod(string $action): ?string

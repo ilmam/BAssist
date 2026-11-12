@@ -32,6 +32,11 @@ class ModalStackScriptTest extends TestCase
         foreach (['metronic9', 'metronic8'] as $theme) {
             $contents = file_get_contents(resource_path("views/themes/{$theme}/template.blade.php"));
 
+            // metronic9 keeps the layout script in partials (docs/layout-scripts.md).
+            foreach (glob(resource_path("views/themes/{$theme}/partials/scripts/*.blade.php")) ?: [] as $part) {
+                $contents .= file_get_contents($part);
+            }
+
             $this->assertNotFalse($contents, "Missing theme template: {$theme}");
             $this->assertStringContainsString(
                 "@include('pages.partials.modal-stack-script')",

@@ -545,26 +545,7 @@ class TraceabilityMatrixService
      */
     protected function orphanFeatureRows(?int $projectId, ?int $workspaceId): array
     {
-        $features = $this->live($this->scopedQuery(Feature::query(), $projectId, $workspaceId))
-            ->whereNull('stakeholder_need_id')
-            ->whereNull('change_request_id')
-            ->withCount(['scenarios' => fn ($q) => $this->live($q)])
-            ->with(['project:id,name,code', 'swimlaneFlowStep.swimlaneFlow:id,title', 'swimlaneFlowStep.project:id,name,code'])
-            ->orderBy('number')
-            ->orderBy('title')
-            ->get();
-
-        return $features->map(fn (Feature $feature) => $this->makeRow(
-            project: $feature->project,
-            objective: null,
-            need: null,
-            stakeholderNeed: null,
-            feature: $feature,
-            functionalRequirement: null,
-            nonFunctionalRequirement: null,
-            processStep: $feature->swimlaneFlowStep,
-            gapType: 'orphan_feature',
-        ))->all();
+        return $this->orphanSolutionRows(Feature::class, 'feature', 'orphan_feature', $projectId, $workspaceId);
     }
 
     /**
@@ -572,25 +553,7 @@ class TraceabilityMatrixService
      */
     protected function orphanFunctionalRequirementRows(?int $projectId, ?int $workspaceId): array
     {
-        $requirements = $this->live($this->scopedQuery(FunctionalRequirement::query(), $projectId, $workspaceId))
-            ->whereNull('stakeholder_need_id')
-            ->whereNull('change_request_id')
-            ->with(['project:id,name,code', 'swimlaneFlowStep.swimlaneFlow:id,title', 'swimlaneFlowStep.project:id,name,code'])
-            ->orderBy('number')
-            ->orderBy('title')
-            ->get();
-
-        return $requirements->map(fn (FunctionalRequirement $requirement) => $this->makeRow(
-            project: $requirement->project,
-            objective: null,
-            need: null,
-            stakeholderNeed: null,
-            feature: null,
-            functionalRequirement: $requirement,
-            nonFunctionalRequirement: null,
-            processStep: $requirement->swimlaneFlowStep,
-            gapType: 'orphan_functional_requirement',
-        ))->all();
+        return $this->orphanSolutionRows(FunctionalRequirement::class, 'functionalRequirement', 'orphan_functional_requirement', $projectId, $workspaceId);
     }
 
     /**
@@ -598,25 +561,45 @@ class TraceabilityMatrixService
      */
     protected function orphanNonFunctionalRequirementRows(?int $projectId, ?int $workspaceId): array
     {
-        $requirements = $this->live($this->scopedQuery(NonFunctionalRequirement::query(), $projectId, $workspaceId))
+        return $this->orphanSolutionRows(NonFunctionalRequirement::class, 'nonFunctionalRequirement', 'orphan_non_functional_requirement', $projectId, $workspaceId);
+    }
+
+    /**
+     * Solution items (feature, functional or non-functional requirement) that
+     * hang on nothing: no stakeholder need and no change request. One row each.
+     *
+     * @param  class-string<Feature|FunctionalRequirement|NonFunctionalRequirement>  $class
+     * @param  string  $slot  the makeRow() argument the item goes in
+     * @return list<array<string, mixed>>
+     */
+    protected function orphanSolutionRows(string $class, string $slot, string $gapType, ?int $projectId, ?int $workspaceId): array
+    {
+        // Non-functional requirements are not placed on a process step.
+        $hasStep = method_exists($class, 'swimlaneFlowStep');
+
+        $items = $this->live($this->scopedQuery($class::query(), $projectId, $workspaceId))
             ->whereNull('stakeholder_need_id')
             ->whereNull('change_request_id')
-            ->with(['project:id,name,code'])
+            ->when($class === Feature::class, fn ($query) => $query->withCount(['scenarios' => fn ($q) => $this->live($q)]))
+            ->with($hasStep
+                ? ['project:id,name,code', 'swimlaneFlowStep.swimlaneFlow:id,title', 'swimlaneFlowStep.project:id,name,code']
+                : ['project:id,name,code'])
             ->orderBy('number')
             ->orderBy('title')
             ->get();
 
-        return $requirements->map(fn (NonFunctionalRequirement $requirement) => $this->makeRow(
-            project: $requirement->project,
-            objective: null,
-            need: null,
-            stakeholderNeed: null,
-            feature: null,
-            functionalRequirement: null,
-            nonFunctionalRequirement: $requirement,
-            processStep: null,
-            gapType: 'orphan_non_functional_requirement',
-        ))->all();
+        return $items->map(fn ($item) => $this->makeRow(...[
+            'project' => $item->project,
+            'objective' => null,
+            'need' => null,
+            'stakeholderNeed' => null,
+            'feature' => null,
+            'functionalRequirement' => null,
+            'nonFunctionalRequirement' => null,
+            'processStep' => $hasStep ? $item->swimlaneFlowStep : null,
+            'gapType' => $gapType,
+            $slot => $item,
+        ]))->all();
     }
 
     /**

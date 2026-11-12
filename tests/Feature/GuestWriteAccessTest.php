@@ -145,7 +145,9 @@ class GuestWriteAccessTest extends TestCase
         $guest = $this->guestWith(ProjectAccessLevel::Edit);
         $this->grant($guest, $this->a2['project'], ProjectAccessLevel::View);
         $this->actingAs($guest);
-        $agreed = EntityStatus::id(EntityStatus::AGREED);
+        // Any status but Agreed: Agreed is a sign-off, which a guest never has (docs/project-access.md).
+        $agreed = EntityStatus::id(EntityStatus::NEED_REVISION);
+        $this->patchJson(route('quick.update', ['model' => 'FunctionalRequirement', 'id' => $this->a['fr']->id]), ['field' => 'status_id', 'value' => EntityStatus::id(EntityStatus::AGREED)])->assertForbidden();
 
         $this->patchJson(route('quick.update', ['model' => 'FunctionalRequirement', 'id' => $this->a['fr']->id]), ['field' => 'status_id', 'value' => $agreed])->assertOk();
         $this->patchJson(route('quick.update', ['model' => 'FunctionalRequirement', 'id' => $this->a2['fr']->id]), ['field' => 'status_id', 'value' => $agreed])->assertForbidden();

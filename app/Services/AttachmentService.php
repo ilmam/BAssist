@@ -13,6 +13,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AttachmentService
 {
+    protected const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
+
+    /** Detected content types never stored, whatever the file is called. */
+    protected const REFUSED_MIMES = [
+        'application/x-dosexec', 'application/x-msdownload', 'application/x-executable',
+        'application/x-sharedlib', 'application/x-php', 'text/x-php',
+        'application/x-sh', 'text/x-shellscript',
+    ];
+
     /**
      * @return list<Attachment>
      */
@@ -168,6 +177,20 @@ class AttachmentService
         $extension = strtolower((string) $file->getClientOriginalExtension());
         $allowed = array_map('strtolower', config('attachments.extensions', []));
         if ($extension === '' || ! in_array($extension, $allowed, true)) {
+            throw ValidationException::withMessages([
+                $errorKey => __('ui.attachments_invalid'),
+            ]);
+        }
+
+        // The extension is what the client says; the content must agree with it.
+        // An image or PDF name on other content, or an executable or script under
+        // any allowed name, is refused.
+        $mime = strtolower((string) $file->getMimeType());
+        $mismatch = (in_array($extension, self::IMAGE_EXTENSIONS, true) && ! str_starts_with($mime, 'image/'))
+            || ($extension === 'pdf' && $mime !== 'application/pdf')
+            || in_array($mime, self::REFUSED_MIMES, true);
+
+        if ($mismatch) {
             throw ValidationException::withMessages([
                 $errorKey => __('ui.attachments_invalid'),
             ]);

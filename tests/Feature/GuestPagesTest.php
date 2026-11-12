@@ -32,9 +32,7 @@ class GuestPagesTest extends TestCase
         $this->actingAs($this->guest);
     }
 
-    /**
-     * @dataProvider pages
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('pages')]
     public function test_report_page_shows_only_the_granted_project(string $route): void
     {
         $response = $this->get(route($route))->assertOk();

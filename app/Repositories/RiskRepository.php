@@ -49,12 +49,10 @@ class RiskRepository extends BaseRepository
         return $this->toViewData($model);
     }
 
-    public function getAll(?array $filters = null)
+    protected function toViewCollection(\Illuminate\Support\Collection $models): mixed
     {
-        $collection = $this->getCollectionWithBelongsTo(true, null, $filters);
-
         return RiskViewData::collect(
-            $collection->map(fn (Risk $model) => $this->toViewData($model))->all()
+            $models->map(fn (Risk $model) => $this->toViewData($model))->all()
         );
     }
 

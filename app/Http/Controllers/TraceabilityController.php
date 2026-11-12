@@ -110,10 +110,13 @@ class TraceabilityController extends Controller
     protected function cachedMatrix(Request $request): array
     {
         $filters = $request->only(['project_id', 'orphans_only', 'gap']);
+        // The matrix falls back to the sticky project and workspace, so they are part of the key.
+        $filters['_sticky_project'] = app(\App\Support\ProjectContext::class)->id();
+        $filters['_sticky_workspace'] = app(\App\Support\WorkspaceContext::class)->id();
         ksort($filters);
         $key = 'traceability.matrix.u'.(auth()->id() ?? 0).'.v'.DataVersion::current().'.'.md5(json_encode($filters));
 
-        return Cache::remember($key, 300, fn () => $this->matrix->build($filters));
+        return Cache::remember($key, 300, fn () => $this->matrix->build($request->only(['project_id', 'orphans_only', 'gap'])));
     }
 
     protected function authorizeView(): void

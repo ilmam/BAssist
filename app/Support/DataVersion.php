@@ -19,6 +19,8 @@ class DataVersion
 
     public static function bump(): void
     {
-        Cache::forever(self::KEY, self::current() + 1);
+        // add() only writes when the key is missing; increment() is atomic, so no bump is lost.
+        Cache::add(self::KEY, 0);
+        Cache::increment(self::KEY);
     }
 }

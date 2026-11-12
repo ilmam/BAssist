@@ -140,40 +140,68 @@ class EntityAccess
         ];
     }
 
-    public static function abilityForRouteAction(string $action): string
-    {
-        $action = strtolower($action);
+    /**
+     * The one table that says which ability an action needs. Keys are action
+     * names in lower case without separators, so a route action
+     * ("approve-taint.store", "attachments.destroy") and a controller method
+     * ("approveTaintStore", "destroyAttachment") are looked up the same way.
+     */
+    protected const ACTION_ABILITIES = [
+        'create' => self::CREATE,
+        'store' => self::CREATE,
+        'modalcreate' => self::CREATE,
+        'modalquickcreate' => self::CREATE,
 
-        if (str_starts_with($action, 'import')) {
+        'edit' => self::UPDATE,
+        'update' => self::UPDATE,
+        'modaledit' => self::UPDATE,
+        'approvetaint' => self::UPDATE,
+        'approvetaintform' => self::UPDATE,
+        'approvetaintstore' => self::UPDATE,
+        'attachmentsstore' => self::UPDATE,
+        'storeattachment' => self::UPDATE,
+        'attachmentsdestroy' => self::UPDATE,
+        'destroyattachment' => self::UPDATE,
+
+        'destroy' => self::DELETE,
+        'modaldelete' => self::DELETE,
+        'modalshow' => self::DELETE,
+
+        // A POST that changes nothing (the screen editor's live preview).
+        'preview' => self::VIEW,
+    ];
+
+    /**
+     * Ability for a route action or controller method. An action that is not
+     * in the table is judged by the HTTP method: reading (GET, HEAD) needs
+     * view, anything else needs update. So a new write action is never open
+     * to people who may only view, even when nobody adds it to the table.
+     */
+    public static function abilityFor(string $action, ?string $httpMethod = null): string
+    {
+        $key = str_replace(['.', '-', '_'], '', strtolower($action));
+
+        if (str_starts_with($key, 'import')) {
             return self::UPDATE;
         }
 
-        if (str_starts_with($action, 'attachments.')) {
-            return $action === 'attachments.show' ? self::VIEW : self::UPDATE;
+        if (isset(self::ACTION_ABILITIES[$key])) {
+            return self::ACTION_ABILITIES[$key];
         }
 
-        return match ($action) {
-            'create', 'store', 'modalcreate', 'modalquickcreate' => self::CREATE,
-            'edit', 'update', 'modaledit' => self::UPDATE,
-            'destroy', 'modaldelete', 'modalshow' => self::DELETE,
-            default => self::VIEW,
-        };
+        $httpMethod = strtoupper($httpMethod ?? request()->method());
+
+        return in_array($httpMethod, ['GET', 'HEAD', 'OPTIONS'], true) ? self::VIEW : self::UPDATE;
     }
 
-    public static function abilityForControllerMethod(string $method): string
+    public static function abilityForRouteAction(string $action, ?string $httpMethod = null): string
     {
-        $method = strtolower($method);
+        return self::abilityFor($action, $httpMethod);
+    }
 
-        if (str_starts_with($method, 'import')) {
-            return self::UPDATE;
-        }
-
-        return match ($method) {
-            'create', 'store', 'modalcreate', 'modalquickcreate' => self::CREATE,
-            'edit', 'update', 'modaledit', 'approvetaintform', 'approvetaintstore', 'storeattachment', 'destroyattachment' => self::UPDATE,
-            'destroy', 'modaldelete', 'modalshow' => self::DELETE,
-            default => self::VIEW,
-        };
+    public static function abilityForControllerMethod(string $method, ?string $httpMethod = null): string
+    {
+        return self::abilityFor($method, $httpMethod);
     }
 
     public static function abilityForTableAction(string $action): string
