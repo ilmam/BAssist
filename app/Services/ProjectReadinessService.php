@@ -179,9 +179,9 @@ class ProjectReadinessService
 
             $count = StakeholderNeed::query()
                 ->where('project_id', $project->id)
-                ->whereDoesntHave('features')
-                ->whereDoesntHave('functionalRequirements')
-                ->whereDoesntHave('nonFunctionalRequirements')
+                ->whereDoesntHave('features', fn ($q) => $this->live($q))
+                ->whereDoesntHave('functionalRequirements', fn ($q) => $this->live($q))
+                ->whereDoesntHave('nonFunctionalRequirements', fn ($q) => $this->live($q))
                 ->whereDoesntHave('coveringScenarios')
                 ->tap(fn ($query) => $this->excludeOutOfReleaseNeeds($query))
                 ->count();
@@ -248,7 +248,7 @@ class ProjectReadinessService
         $items = [];
 
         if (entity_can('FunctionalRequirement', EntityAccess::VIEW)) {
-            $count = FunctionalRequirement::query()
+            $count = $this->live(FunctionalRequirement::query())
                 ->where('project_id', $project->id)
                 ->whereNull('stakeholder_need_id')
                 ->whereNull('change_request_id')
@@ -261,7 +261,7 @@ class ProjectReadinessService
                 url: route('traceability.index', $scopeQuery + ['orphans_only' => 1]),
             );
 
-            $count = FunctionalRequirement::query()
+            $count = $this->live(FunctionalRequirement::query())
                 ->where('project_id', $project->id)
                 ->where(function ($query) {
                     $query->whereNull('acceptance_criteria')
@@ -278,7 +278,7 @@ class ProjectReadinessService
         }
 
         if (entity_can('NonFunctionalRequirement', EntityAccess::VIEW)) {
-            $count = NonFunctionalRequirement::query()
+            $count = $this->live(NonFunctionalRequirement::query())
                 ->where('project_id', $project->id)
                 ->whereNull('stakeholder_need_id')
                 ->whereNull('change_request_id')
@@ -291,7 +291,7 @@ class ProjectReadinessService
                 url: route('traceability.index', $scopeQuery + ['orphans_only' => 1]),
             );
 
-            $count = NonFunctionalRequirement::query()
+            $count = $this->live(NonFunctionalRequirement::query())
                 ->where('project_id', $project->id)
                 ->where(function ($query) {
                     $query->whereNull('acceptance_criteria')
@@ -314,19 +314,19 @@ class ProjectReadinessService
             || entity_can('Feature', EntityAccess::VIEW)
         )) {
             $frCount = entity_can('FunctionalRequirement', EntityAccess::VIEW)
-                ? FunctionalRequirement::query()
+                ? $this->live(FunctionalRequirement::query())
                     ->where('project_id', $project->id)
                     ->where('status_id', $needRevisionId)
                     ->count()
                 : 0;
             $nfrCount = entity_can('NonFunctionalRequirement', EntityAccess::VIEW)
-                ? NonFunctionalRequirement::query()
+                ? $this->live(NonFunctionalRequirement::query())
                     ->where('project_id', $project->id)
                     ->where('status_id', $needRevisionId)
                     ->count()
                 : 0;
             $feCount = entity_can('Feature', EntityAccess::VIEW)
-                ? Feature::query()
+                ? $this->live(Feature::query())
                     ->where('project_id', $project->id)
                     ->where('status_id', $needRevisionId)
                     ->count()
@@ -341,7 +341,7 @@ class ProjectReadinessService
         }
 
         if (entity_can('Feature', EntityAccess::VIEW)) {
-            $count = Feature::query()
+            $count = $this->live(Feature::query())
                 ->where('project_id', $project->id)
                 ->whereNull('stakeholder_need_id')
                 ->whereNull('change_request_id')
@@ -354,7 +354,7 @@ class ProjectReadinessService
                 url: route('traceability.index', $scopeQuery + ['orphans_only' => 1]),
             );
 
-            $count = Feature::query()
+            $count = $this->live(Feature::query())
                 ->where('project_id', $project->id)
                 ->whereDoesntHave('scenarios')
                 ->count();
@@ -788,9 +788,9 @@ class ProjectReadinessService
             $packaged = StakeholderNeed::query()
                 ->where('project_id', $projectId)
                 ->where(function ($query): void {
-                    $query->whereHas('features')
-                        ->orWhereHas('functionalRequirements')
-                        ->orWhereHas('nonFunctionalRequirements')
+                    $query->whereHas('features', fn ($q) => $this->live($q))
+                        ->orWhereHas('functionalRequirements', fn ($q) => $this->live($q))
+                        ->orWhereHas('nonFunctionalRequirements', fn ($q) => $this->live($q))
                         ->orWhereHas('coveringScenarios');
                     $this->orOutOfReleaseNeeds($query);
                 })
@@ -805,8 +805,8 @@ class ProjectReadinessService
         }
 
         if (entity_can('Feature', EntityAccess::VIEW)) {
-            $total = Feature::query()->where('project_id', $projectId)->count();
-            $ready = Feature::query()
+            $total = $this->live(Feature::query())->where('project_id', $projectId)->count();
+            $ready = $this->live(Feature::query())
                 ->where('project_id', $projectId)
                 ->whereHas('scenarios')
                 ->count();
@@ -872,6 +872,21 @@ class ProjectReadinessService
             'severity' => $severity,
             'url' => $url,
         ];
+    }
+
+    /**
+     * Deprecated records are retired: they are not part of the project, so no gap or coverage figure counts them
+     * (no status counts as live).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Relations\Relation  $query
+     */
+    protected function live($query)
+    {
+        $deprecatedId = EntityStatus::id(EntityStatus::DEPRECATED);
+
+        return $deprecatedId === null
+            ? $query
+            : $query->where(fn ($q) => $q->whereNull('status_id')->orWhere('status_id', '!=', $deprecatedId));
     }
 
     /**

@@ -167,6 +167,52 @@ GHERKIN;
         $this->assertFalse($inReleaseNeed->isOutOfThisRelease());
     }
 
+    public function test_readiness_leaves_deprecated_features_out_of_the_gaps_and_the_spine(): void
+    {
+        (new SuperAdminSeeder)->run();
+        $this->actingAs(User::query()->where('email', config('auth.super_admin.email'))->firstOrFail());
+        (new StatusPrioritySeeder)->run();
+
+        [$project, $ownerNeed] = $this->seedCoveringExample();
+        $retired = Feature::query()->create([
+            'project_id' => $project->id,
+            'stakeholder_need_id' => $ownerNeed->id,
+            'title' => 'Retired idea',
+            'body' => "Feature: Retired idea\n",
+        ]);
+
+        $readiness = fn () => app(ProjectReadinessService::class)->forProject($project);
+        $items = fn () => collect($readiness()['items'])->keyBy('key');
+
+        // Live, a feature without scenarios is a gap, and the scenarios stage counts both features.
+        $this->assertSame(1, $items()['features_without_scenarios']['count']);
+        $this->assertSame(2, collect($readiness()['spine'])->firstWhere('key', 'scenarios')['total']);
+
+        $retired->update(['status_id' => EntityStatus::id(EntityStatus::DEPRECATED)]);
+        ProjectReadinessService::forget($project->id);
+
+        // Deprecated, it is no longer part of the project: no gap, and it is not in the spine totals.
+        $this->assertArrayNotHasKey('features_without_scenarios', $items()->all());
+        $this->assertSame(1, collect($readiness()['spine'])->firstWhere('key', 'scenarios')['total']);
+    }
+
+    public function test_a_need_whose_only_feature_is_deprecated_is_not_packaged(): void
+    {
+        (new SuperAdminSeeder)->run();
+        $this->actingAs(User::query()->where('email', config('auth.super_admin.email'))->firstOrFail());
+        (new StatusPrioritySeeder)->run();
+
+        [$project, $ownerNeed, , $feature] = $this->seedCoveringExample();
+        $count = fn () => collect(app(ProjectReadinessService::class)->forProject($project)['items'])->firstWhere('key', 'stories_without_features')['count'] ?? 0;
+
+        $this->assertSame(0, $count());
+
+        $feature->update(['status_id' => EntityStatus::id(EntityStatus::DEPRECATED)]);
+        ProjectReadinessService::forget($project->id);
+
+        $this->assertSame(1, $count(), 'the need that only had a deprecated feature has nothing live packaged');
+    }
+
     public function test_covering_need_must_share_the_feature_project(): void
     {
         [, , , $feature] = $this->seedCoveringExample();

@@ -229,9 +229,9 @@ class ProjectInsightsService
         $needs = StakeholderNeed::query()
             ->whereIn('id', array_filter(array_column($elements, 'stakeholder_need_id')))
             ->get()->keyBy('id');
-        $requirements = FunctionalRequirement::query()
+        $requirements = $this->notDeprecated(FunctionalRequirement::query())
             ->whereIn('swimlane_flow_step_id', $stepIds)->get()->groupBy('swimlane_flow_step_id');
-        $features = Feature::query()
+        $features = $this->notDeprecated(Feature::query())
             ->whereIn('swimlane_flow_step_id', $stepIds)->get()->groupBy('swimlane_flow_step_id');
 
         $trace = [];

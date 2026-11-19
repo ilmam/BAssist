@@ -119,9 +119,9 @@ class SpineCascadeService
         // Stakeholder need with no solution packaging yet.
         if ($modelName === 'StakeholderNeed'
             && ! in_array('no_packaging', array_column($gaps, 'key'), true)
-            && $record->functionalRequirements->isEmpty()
-            && $record->nonFunctionalRequirements->isEmpty()
-            && $record->features->isEmpty()) {
+            && $record->functionalRequirements->reject->isDeprecated()->isEmpty()
+            && $record->nonFunctionalRequirements->reject->isDeprecated()->isEmpty()
+            && $record->features->reject->isDeprecated()->isEmpty()) {
             $gaps[] = $this->gap(
                 'no_packaging',
                 __('ui.cascade_gap_no_packaging'),
