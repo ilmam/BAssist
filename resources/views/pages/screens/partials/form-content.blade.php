@@ -58,6 +58,7 @@
         @include('pages.screens.partials.elements-designer', [
             'elements' => $elements,
             'projectId' => (int) ($dto->project_id ?? 0),
+            'screenId' => (int) ($dto->id ?? 0),
             'previewUrl' => route('screens.preview'),
         ])
     </x-section>

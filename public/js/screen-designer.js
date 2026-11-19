@@ -229,6 +229,7 @@
         var cfg = {
             initial: JSON.parse(host.dataset.initial || '[]'),
             requirements: JSON.parse(host.dataset.requirements || '[]'),
+            screens: JSON.parse(host.dataset.screens || '[]'),
             kinds: JSON.parse(host.dataset.kinds || '{}')
         };
 
@@ -263,7 +264,8 @@
                 byKey[key] = {
                     key: key, id: row.id || null, kind: row.kind || 'label', label: row.label || '',
                     row: row.row === null || row.row === '' || row.row === undefined ? null : Number(row.row),
-                    fr: row.functional_requirement_id || '', children: []
+                    fr: row.functional_requirement_id || '',
+                    ts: row.target_screen_id || '', tc: row.target_condition || '', children: []
                 };
             });
             flat.forEach(function (row) {
@@ -294,7 +296,7 @@
         }
 
         function newNode(kind, label, row) {
-            return { key: uid(), id: null, kind: kind, label: label || '', row: row === undefined ? null : row, fr: '', children: [] };
+            return { key: uid(), id: null, kind: kind, label: label || '', row: row === undefined ? null : row, fr: '', ts: '', tc: '', children: [] };
         }
 
         function flatten() {
@@ -303,7 +305,8 @@
                 out.push({
                     id: n.id, key: n.key, parent_key: parent ? parent.key : '',
                     row: n.row === null ? '' : n.row, kind: n.kind, label: n.label,
-                    functional_requirement_id: n.fr
+                    functional_requirement_id: n.fr,
+                    target_screen_id: n.ts, target_condition: n.tc
                 });
             });
             return out;
@@ -555,7 +558,7 @@
             wrap.appendChild(btn('↓', 'Move down (Alt+↓)', function () { move(node, 1); }));
             wrap.appendChild(btn('←', 'Move out of its container (Shift+Tab)', function () { outdent(node); }));
             wrap.appendChild(btn('→', 'Move into the container above (Tab)', function () { indent(node); }));
-            wrap.appendChild(btn('⋯', 'More: line group, own requirement', function () { moreOpen[node.key] = !moreOpen[node.key]; render(node.key); }, moreOpen[node.key] ? 'is-on' : ''));
+            wrap.appendChild(btn('⋯', 'More: line group, own requirement, leads to', function () { moreOpen[node.key] = !moreOpen[node.key]; render(node.key); }, moreOpen[node.key] ? 'is-on' : ''));
             wrap.appendChild(btn('✕', 'Delete', function () { remove(node); }, 'sb-danger'));
             return wrap;
         }
@@ -575,6 +578,18 @@
             });
             req.addEventListener('change', function () { node.fr = req.value; changed(false); });
             row.appendChild(h('label', { 'class': 'sb-more-field' }, [h('span', { text: 'Own requirement' }), req]));
+
+            // The click: where this element leads (docs/screen-flow.md). Any element can lead somewhere.
+            var target = h('select', { 'class': 'sb-req' }, [h('option', { value: '', text: '—' })]);
+            (cfg.screens || []).forEach(function (s) {
+                target.appendChild(h('option', { value: s.id, text: s.label, selected: String(node.ts) === String(s.id) }));
+            });
+            target.addEventListener('change', function () { node.ts = target.value; changed(false); });
+            row.appendChild(h('label', { 'class': 'sb-more-field', title: 'The screen this element opens when it is tapped or pressed' }, [h('span', { text: 'Leads to' }), target]));
+
+            var when = h('input', { type: 'text', 'class': 'sb-req', value: node.tc || '', placeholder: 'always', maxlength: 255 });
+            when.addEventListener('input', function () { node.tc = when.value; changed(false); });
+            row.appendChild(h('label', { 'class': 'sb-more-field', title: 'Only when this holds, for example: official Toyota' }, [h('span', { text: 'Only when' }), when]));
 
             return row;
         }
@@ -641,7 +656,7 @@
         function serialize() {
             hiddenEl.textContent = '';
             flatten().forEach(function (row, i) {
-                ['id', 'key', 'parent_key', 'row', 'kind', 'label', 'functional_requirement_id'].forEach(function (field) {
+                ['id', 'key', 'parent_key', 'row', 'kind', 'label', 'functional_requirement_id', 'target_screen_id', 'target_condition'].forEach(function (field) {
                     var value = row[field];
                     if (field === 'id' && !value) return;
                     hiddenEl.appendChild(h('input', { type: 'hidden', name: 'elements[' + i + '][' + field + ']', value: value === null || value === undefined ? '' : value }));
@@ -772,6 +787,8 @@
                 n.id = match.id;
                 n.key = String(match.id);
                 n.fr = match.fr;
+                n.ts = match.ts;
+                n.tc = match.tc;
             });
 
             roots = fresh;

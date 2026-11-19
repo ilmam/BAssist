@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/form-safety.js',
                 'resources/js/state-flow-diagram.js',
                 'resources/js/swimlane-flow-diagram.js',
+                'resources/js/journey-diagram.js',
                 'resources/js/architecture-c4-diagram.js',
                 'resources/js/data-dictionary-diagram.js',
                 'resources/js/code-editor.js',

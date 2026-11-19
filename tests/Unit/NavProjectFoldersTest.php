@@ -44,7 +44,7 @@ class NavProjectFoldersTest extends TestCase
             ['Assumption', 'Constraint', 'BusinessRule'],
             $guardrails['entities'] ?? []
         );
-        $this->assertSame(['Screen', 'DataDictionary'], $this->childKeys($folders['design']['children']));
+        $this->assertSame(['Screen', 'Journey', 'DataDictionary'], $this->childKeys($folders['design']['children']));
         $this->assertSame(
             ['change_requests.index', 'traceability.index'],
             $this->childKeys($folders['governance']['children'])

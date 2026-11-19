@@ -48,6 +48,8 @@ class ProjectExportController extends Controller
         ));
         $pack['includeComments'] = $includeComments;
         $pack['commentsMode'] = $commentsMode;
+        // ?version=short leaves out the screen descriptions, the screen-flow charts and the traceability matrix.
+        $pack['version'] = request()->query('version') === 'short' ? 'short' : 'long';
 
         return view('pages.projects.export', $pack);
     }

@@ -54,6 +54,8 @@ return [
         // Design
         'Screen' => 'screen',
         'ScreenElement' => 'element-8',
+        'Journey' => 'route',
+        'JourneyStep' => 'element-8',
 
         // Governance
         'ChangeRequest' => 'arrow-mix',

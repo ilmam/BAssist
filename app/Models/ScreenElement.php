@@ -31,12 +31,21 @@ class ScreenElement extends BaseModel
         'kind',
         'label',
         'functional_requirement_id',
+        'target_screen_id',
+        'target_condition',
     ];
 
     #[Relation('BelongsTo')]
     public function screen(): BelongsTo
     {
         return $this->belongsTo(Screen::class);
+    }
+
+    /** The click: the screen this element leads to (docs/screen-flow.md). */
+    #[Relation('BelongsTo')]
+    public function targetScreen(): BelongsTo
+    {
+        return $this->belongsTo(Screen::class, 'target_screen_id');
     }
 
     protected static function booted(): void

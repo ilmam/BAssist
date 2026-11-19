@@ -34,6 +34,12 @@ class ScreenElementData extends BaseData
 
         #[Form('select', 'FunctionalRequirement', help: 'Only for an element that maps to its own requirement (e.g. a field tied to a validation rule).', hideQuick: true, section: 'traceability')]
         public ?int $functional_requirement_id = null,
+
+        #[Form('select', 'Screen', help: 'The click: the screen this element leads to when it is tapped or pressed.', hideQuick: true)]
+        public ?int $target_screen_id = null,
+
+        #[Form('text', help: 'When the click only applies to some users or data, for example "official Toyota".', hideQuick: true)]
+        public ?string $target_condition = null,
     ) {
     }
 }

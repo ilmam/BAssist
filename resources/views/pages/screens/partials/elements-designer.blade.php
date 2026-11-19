@@ -26,9 +26,23 @@
             'kind' => $row['kind'] ?? 'label',
             'label' => $row['label'] ?? '',
             'functional_requirement_id' => $row['functional_requirement_id'] ?? null,
+            'target_screen_id' => $row['target_screen_id'] ?? null,
+            'target_condition' => $row['target_condition'] ?? null,
         ])
         ->values()
         ->all();
+    // The other screens of the project: what a click can lead to.
+    $screenId = (int) ($screenId ?? 0);
+    $targetScreens = $projectId > 0
+        ? \App\Models\Screen::query()
+            ->where('project_id', $projectId)
+            ->when($screenId > 0, fn ($q) => $q->whereKeyNot($screenId))
+            ->orderBy('id')
+            ->get(['id', 'title'])
+            ->map(fn ($s) => ['id' => $s->id, 'label' => $s->title])
+            ->values()
+            ->all()
+        : [];
     $designerId = 'screen-designer-'.uniqid();
 @endphp
 
@@ -41,6 +55,7 @@
     data-preview-url="{{ $previewUrl }}"
     data-initial="{{ json_encode($initial, JSON_HEX_APOS | JSON_HEX_QUOT) }}"
     data-requirements="{{ json_encode($requirements, JSON_HEX_APOS | JSON_HEX_QUOT) }}"
+    data-screens="{{ json_encode($targetScreens, JSON_HEX_APOS | JSON_HEX_QUOT) }}"
     data-kinds="{{ json_encode($kinds, JSON_HEX_APOS | JSON_HEX_QUOT) }}"
     data-empty-text="{{ __('ui.screen_builder_empty') }}"
     data-text-preview-ok="{{ __('ui.screen_preview_ok') }}"

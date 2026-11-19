@@ -110,7 +110,22 @@ function applyPrintFit() {
     exportDiagramSvgs().forEach((svg) => fitExportSvg(svg, true));
 }
 
+/** Mermaid keeps journey task labels on one line (white-space: pre); let them wrap inside their box. */
+function allowJourneyTextToWrap() {
+    if (document.getElementById('journey-wrap-style')) {
+        return;
+    }
+
+    const style = document.createElement('style');
+    style.id = 'journey-wrap-style';
+    style.textContent =
+        'svg[aria-roledescription="journey"] foreignObject .label{white-space:normal !important;line-height:1.25;padding:0 6px;box-sizing:border-box}';
+    document.head.appendChild(style);
+}
+
 async function renderExportDiagrams() {
+    allowJourneyTextToWrap();
+
     const diagrams = Array.from(document.querySelectorAll('[data-export-diagram]'));
     if (diagrams.length === 0) {
         return;
@@ -129,6 +144,15 @@ async function renderExportDiagrams() {
             },
             state: {
                 useMaxWidth: true,
+            },
+            journey: {
+                // Task text wraps inside its box (an HTML label) instead of being cut off; boxes are wider and taller for it.
+                textPlacement: 'fo',
+                width: 190,
+                height: 76,
+                taskMargin: 18,
+                // No legend column on the left: the chart uses the full width (the actor is shown under it).
+                leftMargin: 20,
             },
             class: {
                 useMaxWidth: true,

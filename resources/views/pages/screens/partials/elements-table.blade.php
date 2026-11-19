@@ -55,6 +55,7 @@
                     <th class="min-w-32">{{ __('ui.screen_element_kind') }}</th>
                     <th class="min-w-56">{{ __('ui.screen_element_label') }}</th>
                     <th class="min-w-48">{{ __('ui.screen_element_requirement') }}</th>
+                    <th class="min-w-48">{{ __('ui.screen_element_leads_to') }}</th>
                 </tr>
             </thead>
             <tbody data-elements-body>
@@ -65,6 +66,7 @@
                         'row' => $row,
                         'kinds' => $kinds,
                         'requirements' => $requirements,
+                        'screenTitles' => $screenTitles ?? [],
                     ])
                 @endforeach
             </tbody>

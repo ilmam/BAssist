@@ -71,6 +71,8 @@ class ScreenRepository extends BaseRepository
                     'kind' => $e->kind,
                     'label' => $e->label,
                     'functional_requirement_id' => $e->functional_requirement_id,
+                    'target_screen_id' => $e->target_screen_id,
+                    'target_condition' => $e->target_condition,
                 ])
                 ->values()
                 ->all(),
@@ -166,6 +168,18 @@ class ScreenRepository extends BaseRepository
                 'label' => $row['label'],
                 'functional_requirement_id' => $row['functional_requirement_id'],
             ];
+
+            // A click is a link to another screen of the same project; anything else is dropped.
+            foreach (['target_screen_id', 'target_condition'] as $field) {
+                if (array_key_exists($field, $row)) {
+                    $attributes[$field] = $row[$field];
+                }
+            }
+
+            if (isset($attributes['target_screen_id'])
+                && ! Screen::query()->whereKey($attributes['target_screen_id'])->where('project_id', $screen->project_id)->exists()) {
+                $attributes['target_screen_id'] = null;
+            }
 
             if ($element !== null) {
                 $element->update($attributes);

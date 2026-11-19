@@ -27,6 +27,8 @@ class ScreenElementViewData extends BaseData
         #[InList]
         public string $label = '',
         public ?int $functional_requirement_id = null,
+        public ?int $target_screen_id = null,
+        public ?string $target_condition = null,
     ) {
     }
 }

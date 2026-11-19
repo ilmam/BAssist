@@ -54,6 +54,10 @@
             </ol>
         </nav>
 
+        @if (! empty($journeys) && entity_can('Journey', 'view'))
+            @include('pages.projects.partials.journeys-pack', ['journeys' => $journeys, 'diagrams' => false])
+        @endif
+
         @foreach ($screens as $item)
             @php $screen = $item['model']; @endphp
             <section class="ui-screen" id="screen-{{ $screen->id }}">

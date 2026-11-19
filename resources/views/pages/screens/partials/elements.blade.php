@@ -18,7 +18,13 @@
         'kind' => $e->kind,
         'label' => $e->label,
         'functional_requirement_id' => $e->functional_requirement_id,
+        'target_screen_id' => $e->target_screen_id,
+        'target_condition' => $e->target_condition,
     ])->all();
+    $screenTitles = \App\Models\Screen::query()
+        ->whereIn('id', $screen->screenElements->pluck('target_screen_id')->filter()->unique())
+        ->pluck('title', 'id')
+        ->all();
     $listId = 'screen-elements-'.uniqid();
 @endphp
 
@@ -31,6 +37,7 @@
     @include('pages.screens.partials.elements-table', [
         'elements' => $rows,
         'requirements' => $requirements,
+        'screenTitles' => $screenTitles,
     ])
 </section>
 

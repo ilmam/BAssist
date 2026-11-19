@@ -17,6 +17,14 @@
                        aria-pressed="{{ ($commentsMode ?? 'replied') === $mode ? 'true' : 'false' }}">{{ __('ui.'.$label) }}</a>
                 @endforeach
             </div>
+            <span class="print-switch__label">{{ __('ui.export_version_switch') }}:</span>
+            <div class="print-switch" role="group" aria-label="{{ __('ui.export_version_switch') }}" title="{{ __('ui.export_version_help') }}">
+                @foreach (['long' => 'export_version_long', 'short' => 'export_version_short'] as $mode => $label)
+                    <a class="print-btn {{ ($version ?? 'long') === $mode ? 'print-btn--on' : '' }}"
+                       href="{{ request()->fullUrlWithQuery(['version' => $mode]) }}"
+                       aria-pressed="{{ ($version ?? 'long') === $mode ? 'true' : 'false' }}">{{ __('ui.'.$label) }}</a>
+                @endforeach
+            </div>
             <button type="button" class="print-btn print-btn--primary" data-print-pack>
                 {{ __('ui.print_to_pdf') }}
             </button>
@@ -26,6 +34,8 @@
 
 @section('content')
     @php
+        // Short version: no screen descriptions, no screen-flow charts, no traceability matrix.
+        $short = ($version ?? 'long') === 'short';
         $briefs = $briefs ?? collect();
         $hasBriefs = $briefs->isNotEmpty();
         $hasObjectives = $objectives->isNotEmpty();
@@ -50,11 +60,13 @@
         // UI designs are a section of their own ("Design"), shown to people who may view screens.
         $screens = $screens ?? [];
         $hasScreens = $screens !== [] && entity_can('Screen', 'view');
+        $journeys = $journeys ?? [];
+        $hasJourneys = $hasScreens && $journeys !== [] && entity_can('Journey', 'view');
         $data_dictionaries = $data_dictionaries ?? [];
         $hasDictionaries = $data_dictionaries !== [] && entity_can('DataDictionary', 'view');
         $hasDesign = $hasScreens || $hasDictionaries;
         $matrixRows = $matrix['rows'] ?? [];
-        $hasMatrix = $matrixRows !== [];
+        $hasMatrix = $matrixRows !== [] && ! $short;
         $readinessItems = $readiness['items'] ?? [];
         $readinessTotal = (int) ($readiness['total_gaps'] ?? 0);
         $hasAnyArtifacts = $hasBriefs
@@ -724,26 +736,23 @@
         <h2 id="section-design" class="section-title section-title--break">{{ __('ui.design') }}</h2>
         @if ($hasScreens)
         <p class="prose">{{ __('ui.export_design_intro') }}</p>
-        @foreach ($screens as $item)
-            @php $screen = $item['model']; @endphp
-            <article class="artifact artifact--screen">
-                <h3 class="item-title">{{ $item['number'] }}. {{ $screen->title }}</h3>
-                <div class="artifact__panel">
-                    <div class="artifact__meta">
-                        <span><strong>{{ __('ui.status') }}</strong>{{ $screen->status?->name ?: '—' }}</span>
-                        <span><strong>{{ __('ui.screen_realizes') }}</strong>{{ $item['requirements'] === [] ? __('ui.screen_realizes_none') : implode('; ', $item['requirements']) }}</span>
-                    </div>
-                </div>
-                @if (filled($screen->description))
-                    <p class="prose">{{ $screen->description }}</p>
-                @endif
-                {{-- Drawn in the browser from the Salt text, like the UI designs pack. --}}
-                <div class="ui-screen__draw" data-salt-draw></div>
-                <pre hidden data-salt-source>{{ $item['salt'] }}</pre>
-                {{-- Comments of a design sit below it, never beside it: the design uses the whole page width. --}}
-                @include('pages.projects.partials.print-item-comments', ['item' => $screen])
-            </article>
-        @endforeach
+        @php
+            $screensById = collect($screens)->keyBy(fn ($item) => $item['model']->id)->all();
+            $visited = collect($journeys)->flatMap(fn ($j) => collect($j['steps'])->pluck('screen_id'))->unique()->all();
+            $otherScreens = $hasJourneys ? array_filter($screens, fn ($item) => ! in_array($item['model']->id, $visited, true)) : $screens;
+        @endphp
+        @if ($hasJourneys)
+            {{-- Each journey, then its steps in order: the first step that points at a screen shows the screen in full. --}}
+            @include('pages.projects.partials.journeys-pack', ['journeys' => $journeys, 'diagrams' => true, 'flow' => ! $short, 'screensById' => $screensById, 'short' => $short])
+        @endif
+        @if ($otherScreens !== [])
+            @if ($hasJourneys)
+                <h3 class="item-title">{{ __('ui.export_other_screens') }}</h3>
+            @endif
+            @foreach ($otherScreens as $item)
+                @include('pages.projects.partials.screen-artifact', ['item' => $item, 'short' => $short])
+            @endforeach
+        @endif
         @endif
 
         @if ($hasDictionaries)

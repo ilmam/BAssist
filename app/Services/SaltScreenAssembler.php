@@ -56,7 +56,7 @@ class SaltScreenAssembler
      * parent must be a container that comes earlier (anything else sits at the top).
      *
      * @param  list<array<string, mixed>>  $rows
-     * @return list<array{id: int|null, key: string, parent_key: string|null, position: int, row: int|null, kind: string, label: string, functional_requirement_id: int|null}>
+     * @return list<array{id: int|null, key: string, parent_key: string|null, position: int, row: int|null, kind: string, label: string, functional_requirement_id: int|null, target_screen_id?: int|null, target_condition?: string|null}>
      */
     public function normalizeRows(array $rows): array
     {
@@ -84,7 +84,7 @@ class SaltScreenAssembler
             $hint = $row['row'] ?? null;
             $requirement = $row['functional_requirement_id'] ?? null;
 
-            $result[] = [
+            $normalized = [
                 'id' => isset($row['id']) && is_numeric($row['id']) ? (int) $row['id'] : null,
                 'key' => $key,
                 'parent_key' => $parent,
@@ -94,6 +94,20 @@ class SaltScreenAssembler
                 'label' => $label,
                 'functional_requirement_id' => $requirement !== null && $requirement !== '' && is_numeric($requirement) ? (int) $requirement : null,
             ];
+
+            // The click (docs/screen-flow.md). Carried only when the payload has it, so a client that
+            // does not know about clicks (an older form, a Salt re-apply) leaves the stored ones alone.
+            if (array_key_exists('target_screen_id', $row)) {
+                $target = $row['target_screen_id'];
+                $normalized['target_screen_id'] = $target !== null && $target !== '' && is_numeric($target) ? (int) $target : null;
+            }
+
+            if (array_key_exists('target_condition', $row)) {
+                $condition = trim((string) $row['target_condition']);
+                $normalized['target_condition'] = $condition !== '' ? $condition : null;
+            }
+
+            $result[] = $normalized;
 
             if (in_array($kind, self::CONTAINER_KINDS, true)) {
                 $containers[$key] = true;

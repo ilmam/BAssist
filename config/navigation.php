@@ -133,6 +133,9 @@ return [
                         'entity' => 'Screen',
                     ],
                     [
+                        'entity' => 'Journey',
+                    ],
+                    [
                         'entity' => 'DataDictionary',
                     ],
                 ],

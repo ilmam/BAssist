@@ -4,6 +4,7 @@ use App\Http\Controllers\ArchitectureController;
 use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\DataDictionaryController;
 use App\Http\Controllers\FeatureController;
+use App\Http\Controllers\JourneyController;
 use App\Http\Controllers\ScenarioController;
 use App\Http\Controllers\ScreenController;
 use App\Http\Controllers\StrategicBaselineController;
@@ -285,6 +286,25 @@ return [
             'home' => false,
             'nav' => false,
             'nav_label' => 'Screen Elements',
+            'nav_icon' => 'element-8',
+            'nav_icon_v8' => 'element-8',
+        ],
+
+        // Screen flow (docs/screen-flow.md): a journey is an ordered list of steps, each pointing at a screen.
+        'Journey' => [
+            'home' => false,
+            'nav' => false,
+            'nav_label' => 'Journeys',
+            'nav_icon' => 'route',
+            'nav_icon_v8' => 'route',
+            'controller' => JourneyController::class,
+            'use_modals' => false,
+        ],
+
+        'JourneyStep' => [
+            'home' => false,
+            'nav' => false,
+            'nav_label' => 'Journey Steps',
             'nav_icon' => 'element-8',
             'nav_icon_v8' => 'element-8',
         ],

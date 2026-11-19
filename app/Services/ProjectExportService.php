@@ -100,6 +100,9 @@ class ProjectExportService
             ->sortBy('name')
             ->values();
 
+        // Screens in journey order, and the journeys they follow (docs/screen-flow.md).
+        $uiDesigns = $this->uiDesigns->build($project);
+
         return [
             'project' => $project,
             'generated_at' => now(),
@@ -152,7 +155,8 @@ class ProjectExportService
             'non_functional_requirements' => $project->nonFunctionalRequirements->reject->isDeprecated()->sortBy('number')->values(),
             // Features last among artifacts (before the matrix appendix).
             // UI designs (docs/design-layer.md): every screen with the Salt text its mockup is drawn from.
-            'screens' => $this->uiDesigns->build($project)['screens'],
+            'screens' => $uiDesigns['screens'],
+            'journeys' => $uiDesigns['journeys'] ?? [],
             // Data dictionaries are part of the design too: entities and fields, plus both ERDs.
             'data_dictionaries' => $project->dataDictionaries
                 ->sortBy('title')

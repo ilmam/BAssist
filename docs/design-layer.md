@@ -104,6 +104,10 @@ Proper layout metadata (grids, groups, tabs, trees) comes later.
 - **Details page** (`ScreenController@show`, `pages/screens/details`) is view-only: metadata, the mockup, and the element rows in the same filter bar + table, read-only. Edit goes through the usual Edit action.
 - `ScreenElement` is a registered entity (so Claude can list and read rows with the MCP tools) but is not in the menu; people edit rows through the screen's form. `use_modals` is off for `Screen`: its pages are full pages.
 
+## Screen flow
+
+How screens connect (clicks on elements, journeys through screens) is data, drawn as a journey map and a screen flow. See `docs/screen-flow.md`.
+
 ## Reference attachment and conversion to Salt
 
 A screen takes **attachments** (the edit form's *Attachments* panel, the same upload as other entities; `png`, `jpg`, `pdf`, `puml`, `salt`, `txt` and more, see `config/attachments.php`). They are a **reference for the whole screen**, usually a screenshot of a wireframe, or an HTML export of it (the best source for exact labels and field types); elements carry no attachments.

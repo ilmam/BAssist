@@ -14,4 +14,14 @@
     <td>{{ \App\Support\ScreenElementKind::label($kind) }}</td>
     <td style="padding-inline-start: {{ 0.75 + $depth * 1.25 }}rem">@if ($depth > 0)<span class="text-muted-foreground">↳ </span>@endif{{ $label }}</td>
     <td>{{ $requirementLabel }}</td>
+    @php
+        $targetId = $row['target_screen_id'] ?? null;
+        $condition = (string) ($row['target_condition'] ?? '');
+    @endphp
+    <td>
+        @if ($targetId)
+            <a class="kt-link" href="{{ route('screens.show', $targetId) }}">{{ ($screenTitles ?? [])[$targetId] ?? '#'.$targetId }}</a>
+            @if ($condition !== '')<span class="text-muted-foreground"> · {{ $condition }}</span>@endif
+        @endif
+    </td>
 </tr>

@@ -5,6 +5,7 @@ namespace App\Data;
 use App\Attributes\Form;
 use App\Attributes\ListForm;
 use App\Models\FunctionalRequirement;
+use App\Models\Screen;
 use App\Rules\RecordExists;
 use App\Support\ScreenElementKind;
 use Illuminate\Validation\Rule;
@@ -36,7 +37,7 @@ class ScreenData extends BaseData
          * The element rows, in order. null leaves the stored rows alone; an array
          * (even empty) replaces them. See ScreenRepository::syncElements().
          *
-         * @var list<array{id?: int|null, key?: string|null, parent_key?: string|null, row?: int|null, kind?: string, label?: string, functional_requirement_id?: int|null}>|null
+         * @var list<array{id?: int|null, key?: string|null, parent_key?: string|null, row?: int|null, kind?: string, label?: string, functional_requirement_id?: int|null, target_screen_id?: int|null, target_condition?: string|null}>|null
          */
         public ?array $elements = null,
     ) {
@@ -53,6 +54,8 @@ class ScreenData extends BaseData
             'elements.*.kind' => ['nullable', 'string', Rule::in(['', ...ScreenElementKind::values()])],
             'elements.*.label' => ['nullable', 'string', 'max:255'],
             'elements.*.functional_requirement_id' => ['nullable', 'integer', new RecordExists(FunctionalRequirement::class)],
+            'elements.*.target_screen_id' => ['nullable', 'integer', new RecordExists(Screen::class)],
+            'elements.*.target_condition' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
