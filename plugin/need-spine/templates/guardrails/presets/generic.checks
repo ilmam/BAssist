@@ -1,0 +1,12 @@
+# Delivery checks for this project (see docs/delivery-guardrails.md, guardrails A and B).
+#   fast: runs before every commit (git hook) and in CI
+#   full: runs in CI only
+# Run by hand: sh scripts/spine-checks.sh fast   |   sh scripts/spine-checks.sh full
+
+# Whitespace errors in what is about to be committed.
+fast: git diff --cached --check
+
+# The installer could not tell the stack. Add the project's own commands, one per line:
+# fast: <formatter or linter in check mode>
+# full: <the command that runs every test>
+# The tier "full" needs at least one line before CI can use it.

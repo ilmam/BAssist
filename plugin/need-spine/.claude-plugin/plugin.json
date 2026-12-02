@@ -1,0 +1,7 @@
+{
+  "name": "need-spine",
+  "version": "0.5.0",
+  "description": "Develop software with the Need Spine method: every piece of code traces from business need to acceptance, with BAssist as the system of record.",
+  "author": { "name": "Ilmam" },
+  "keywords": ["business-analysis", "babok", "requirements", "traceability", "bdd", "bassist"]
+}
