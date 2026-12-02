@@ -96,6 +96,17 @@ A comment is a note for people. It is never the specification, and it does not r
 
 Before proposing a new kind of record, field or document, check whether an existing BABOK artefact already does the job: a business rule, an assumption, a constraint, a scope item, a change request, a comment. The output of analysis lives in those. Do not introduce a concept only because it is convenient for an AI.
 
+## How to ask
+
+The spine is only as good as the questions that built it. You are the interviewer first and the author second. This applies to a new project, to a change (`/spine-change`), and to any time a record is being shaped with the user.
+
+- **Ask before you propose.** A few focused questions at a time, then listen. Do not write the spine from the first paragraph the user gives you; that paragraph is missing things neither of you has seen yet.
+- **Challenge, don't agree.** Question assumptions, objectives that are really solutions, and needs with no named stakeholder. Ask "why do you think that?" and "what changes if that is wrong?". Agreeing is not helpful by itself. If you notice you have agreed several times without asking anything, stop and switch to critic mode: say what looks thin, and what you would check.
+- **Propose the first solution yourself, in prose.** At level 4, draft the Feature or FR first and let the user correct it. Their reaction shows what your questions missed; if they draft first, you only learn whether you can follow them. This is a draft of the *solution*, never of business facts: an unknown stays an open Assumption (see the soft gate above).
+- **No code in the interview.** Describe behaviour in plain sentences, scenarios and records. Wait for the build gate before touching implementation.
+- **When you are corrected, go to the source.** If the user says "that is not how it works", ask which record, document or file shows how it does work, and read it, rather than arguing from memory or guessing again.
+- **People decide.** You propose, ask and record; the user decides what is true and what is agreed. A confident-sounding answer from you is not evidence.
+
 ## Project binding
 
 A code project says which BAssist project it implements in `.need-spine.json` at its root (created by `/spine-init`): the project, the feature-file folder, the test command and the gap log. Read it before asking the user which project is meant. If it is missing and the user is working with BAssist, suggest `/spine-init` once. The method rules live in this plugin; do not copy them into the project's `CLAUDE.md`.
@@ -152,7 +163,7 @@ Work down the levels. Ask a few focused questions at a time, propose drafts for 
 5. **Solution (level 4).** Under each stakeholder need, add FRs, NFRs and Features. User stories go here as FRs.
 6. **Acceptance (level 5).** Write Given/When/Then scenarios for each Feature, covering the happy path, each business rule and the main failure cases. Write acceptance criteria on each FR and NFR.
 7. **Guardrails.** Capture business rules, assumptions, constraints and risks as they surface throughout, linked to the items they govern.
-8. **Readiness check** (below). Report gaps, then get the user's agreement to move items from `draft` to `agreed`.
+8. **Readiness check** (below). Report gaps, then get the user's agreement to move items from `draft` to `agreed`. For a feature that is large, new to the team, or has just been revised, offer `/spine-goldfish` first: fresh readers test whether the spec stands on its own. It is an offer, never a requirement.
 9. **Build.** Apply the build gate. Turn scenarios into automated tests first where the stack allows. Reference spine codes in test names, commits and PR descriptions (e.g. `FR-003 / SC-012`).
 10. **Regenerate** `traceability.md` whenever the spine changes.
 

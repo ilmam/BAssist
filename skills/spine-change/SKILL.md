@@ -14,8 +14,8 @@ Take a requested change through the spine before any code is touched.
 4. Once the user agrees, in BAssist:
    - create a `ChangeRequest` linked to the stakeholder need;
    - set the affected items to need revision;
-   - revise the requirements, scenarios and acceptance criteria with the user.
-5. Get the user's agreement to return the items to agreed. Do not approve on their behalf.
+   - revise the requirements, scenarios and acceptance criteria with the user, interviewing as the need-spine skill describes ("How to ask"): question the change before drafting it, and propose the revised behaviour yourself for the user to correct.
+5. If the revision was substantial, offer `/spine-goldfish` on the changed feature before the items go back to agreed. Get the user's agreement to return the items to agreed. Do not approve on their behalf.
 6. Only then pull the updated feature files (spine-pull), update the tests, and change the code.
 7. Mark replaced items deprecated rather than deleting them.
 

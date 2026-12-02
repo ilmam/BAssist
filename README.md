@@ -12,6 +12,7 @@ Develop software with the Need Spine method: every piece of code traces back thr
 | **/spine-ready** | Checks whether one feature or requirement may be built |
 | **/spine-pull** | Brings the Gherkin feature files from BAssist into the code project |
 | **/spine-change** | Takes a requested change through BAssist before tests and code |
+| **/spine-goldfish** | Optional. Gives only the exported spec of one feature to fresh reader agents with no memory of the conversation; what they had to guess goes to the gap log. Shown as an information line in `/spine-ready`, never a gate |
 | **/spine-feedback** | Files the findings logged in `docs/requirements-gaps.md` as comments on the records they concern, each exactly once |
 | **/spine-apply** | Does what your answers on those comments say (requirements, then tests and code), reports on each thread and marks it implemented |
 | **/spine-guardrails** | Installs or updates the delivery guardrails (checks, commit hook, CI template, gap log, document) at any stage, including a project already under way: existing gaps are frozen in a baseline so only new ones block. Files you changed are never overwritten. Templates and tests are in `templates/guardrails/` |
@@ -112,6 +113,7 @@ Without the connector the method still works: Claude keeps the spine as files in
 
 ## Versions
 
+- **0.5.0** `/spine-goldfish` (spec-only check by fresh readers), "How to ask" interview stance in the need-spine skill, a Goldfish status line in `/spine-ready`.
 - **0.3.0** `/spine-apply`, `/spine-init`, the session reminder, thread statuses (needs the BAssist migration `add_status_to_comments`).
 - **0.2.x** `/spine-feedback`: findings as comments.
 - **0.1.0** The method, status, ready, pull, change.
