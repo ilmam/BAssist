@@ -62,7 +62,7 @@ Commit this file with the code. It holds no secrets. Start a new session afterwa
 
 The method lives in this plugin, so it is the same in every project and is updated in one place. A project needs only the binding file above. From then on, each session in that project starts with the working rules already in context: requirements first, log gaps as you work, never close threads or approve records.
 
-That reminder is a small script run at session start (`hooks/session-start.js`). It needs Node.js on the computer, and it prints nothing in projects that have no `.need-spine.json`. If Node.js is not installed the commands still work; only the automatic reminder is missing, and the need-spine skill still loads whenever you plan, build or change something.
+That reminder is a small script run at session start (`hooks/session-start.cjs`). It needs Node.js on the computer, and it prints nothing in projects that have no `.need-spine.json`. If Node.js is not installed the commands still work; only the automatic reminder is missing, and the need-spine skill still loads whenever you plan, build or change something.
 
 Keep `CLAUDE.md` for what is particular to one codebase, which the plugin cannot know:
 
