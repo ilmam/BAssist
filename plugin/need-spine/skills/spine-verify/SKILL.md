@@ -15,7 +15,7 @@ Never "done" while a scenario is untraced or a gap is unfiled.
 1. **Fresh export.** Call `get-gherkin` for the project (or feature) and save the JSON as-is to a scratch file (for example `spine-verify-report/export.json`). Run `/spine-pull` first if the feature files are missing or stale.
 2. **Trace.** Run:
    ```
-   python .claude/skills/spine-verify/trace_check.py --export spine-verify-report/export.json --features <features_dir> --tests <test dir> [--run-summary <test output file>]
+   python <the folder this SKILL.md is in>/trace_check.py --export spine-verify-report/export.json --features <features_dir> --tests <test dir> [--run-summary <test output file>]
    ```
    It blocks on: scenario not pulled, stale `@rev` (spec changed since the test was written), scenario with no test mentioning its `SC-n`, orphan or duplicate tags, untagged scenarios, open gaps not yet filed. A test must carry its scenario code (a tag, trait, attribute or comment such as `// SC-12`).
 3. **Edge-case pass (judgement, not the script).** For each rule in the feature, walk: boundaries; null or empty input; duplicates and idempotency; permissions and data-level access; illegal state transitions; concurrency; time and time zones; failure of a dependency. A case the scenarios do not cover is a gap. Do not choose the behaviour: add a row to `docs/requirements-gaps.md` (next free `G-nn`, `Filed` empty) with what the app does today and a suggested default. Also list behaviour in the code that no scenario or business rule describes.

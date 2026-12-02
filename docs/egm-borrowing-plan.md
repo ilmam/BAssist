@@ -43,7 +43,7 @@ Success: a fresh agent restates a feature correctly, and the guesses it lists ar
 
 **B2. Plan file goes through a Goldfish too.** Reuse A1's implementation-readiness prompt against the plan file plus the files it names.
 
-**B3. `spine-verify` checks plan against diff.** Extend `.claude/skills/spine-verify/trace_check.py`: files changed but not in the plan, and planned files not touched, are warnings in `report.md`. Warnings, not blockers.
+**B3. `spine-verify` checks plan against diff.** Extend `plugin/need-spine/skills/spine-verify/trace_check.py`: files changed but not in the plan, and planned files not touched, are warnings in `report.md`. Warnings, not blockers.
 
 ## Phase C: record alternatives in BAssist (about 3 to 4 days)
 
@@ -90,5 +90,5 @@ The Phase A skills live in the `need-spine` plugin and `.claude/skills/`. Check 
 
 1. Alternatives: text field now, or go straight to a `SolutionOption` entity? (Recommend: start with the text field only if Phase C must ship before the Risk linking slice; otherwise wait for the structured version.)
 2. Should the Goldfish run on a different model from the one that wrote the spec? `spine-verify` already asks for an independent reviewer; reuse that rule.
-3. ~~Where does the `need-spine` plugin source live?~~ Answered 2026-12-02: `ILMAM/need-spine-plugin` (its own git repo, sibling of BAssist). Phase A was written there as plugin 0.5.0, uncommitted.
+3. ~~Where does the `need-spine` plugin source live?~~ Answered 2026-12-02: it was `ILMAM/need-spine-plugin` (its own repo). Phase A was written there as plugin 0.5.0 and committed. It now lives in this repo at `plugin/need-spine/` (branch `plugin-in-repo`), history kept; see [`mcp.md`](mcp.md#the-need-spine-plugin-lives-in-this-repository).
 4. Do we want the Goldfish result visible to stakeholders in the export, or only to the BA?

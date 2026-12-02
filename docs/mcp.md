@@ -181,6 +181,16 @@ php artisan mcp:inspector mcp
 4. **Register it** in `BAssistServer::$tools`.
 5. **Test it** in `tests/Feature/McpServerTest.php`: as a user, against another tenant's record, with a role that lacks the permission, and (write tools) over HTTP with a read-only token.
 6. **Document it** in the table above.
+7. **Update the plugin skills** that name the tool or the fields it returns (see below). A tool change and its skill change go in one commit.
+
+## The need-spine plugin lives in this repository
+
+BAssist and the method are one unit: the app holds the spine, and the plugin teaches Claude to work from it in a code project. The plugin source is in [`plugin/need-spine/`](../plugin/need-spine/) (skills, hooks, templates, and its own README and version).
+
+- The skills call the tools above by name (`get-lineage`, `get-gherkin`, `add-comment`...). Renaming a tool or changing what it returns means editing the skills in the same change.
+- `spine-verify` and `spine-recover` (with their Python scripts and tests) are in `plugin/need-spine/skills/`, with the others. Run the recover tests with `python -m unittest discover -s plugin/need-spine/skills/spine-recover/tests`.
+- Claude loads the plugin from a local folder: point it at `plugin/need-spine` (the folder that holds `.claude-plugin/`), then start a new session. A plugin version bump goes in `plugin/need-spine/.claude-plugin/plugin.json` and its README.
+- The plugin was first developed in a separate repository (`need-spine-plugin`). Its history was brought in with `git subtree`, so `git log -- plugin/need-spine` shows it.
 
 ## Testing
 
