@@ -8,11 +8,18 @@ Inputs
   --gaps      gap log (default: docs/requirements-gaps.md)
   --out       folder for report.json and report.md (default: spine-verify-report)
   --run-summary  optional text file with the test run output, embedded as evidence
+  --plan      optional design plan written by /spine-plan (docs/design/<CODE>.md); its "Files" table
+              is compared with what changed. Needs --base to compare files; without it only the
+              scenario references are checked
+  --base      git ref the work branched from (for example main); the fork point is used, so work
+              that main did afterwards is not counted as ours
+  --repo      the code project's git root (default: current folder)
 
 Exit code 1 when any blocking finding exists. A scenario "traced" means a test source
 mentions its code. It does NOT mean the test passes or is any good; the report says so.
+Plan findings are warnings only: they never change the verdict.
 """
-import argparse, datetime, hashlib, json, re, sys
+import argparse, datetime, hashlib, json, re, subprocess, sys
 from pathlib import Path
 
 TAG_SC = re.compile(r"@(SC-\d+)\b")
@@ -82,6 +89,95 @@ def gap_rows(path: Path):
     return rows
 
 
+# Files that /spine-* commands write themselves; never "unplanned" work.
+DEFAULT_EXEMPT = ("spine-verify-report/", "spine-goldfish-report/", "spine-recover-work/", ".need-spine.json")
+PLAN_ACTIONS = {"create", "change", "delete"}
+PLAN_ITEM = re.compile(r"^\s*\*{0,2}Item\*{0,2}:?\*{0,2}\s*([A-Za-z]+-\d+)", re.M)
+SC_CODE = re.compile(r"\bSC-\d+\b")
+
+
+def _norm_path(p: str) -> str:
+    p = p.strip().strip("`").strip().replace("\\", "/")
+    return p[2:] if p.startswith("./") else p
+
+
+def parse_plan(text: str):
+    """Read a /spine-plan file: the **Item:** line and the rows of its Files table
+    (| Action | Path | Why | Scenarios |). Rows with an action other than create/change/delete are
+    kept apart in bad_actions (by path) so they can be reported."""
+    m = PLAN_ITEM.search(text)
+    files, bad = [], []
+    for line in text.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or set("".join(cells)) <= set("-: "):
+            continue
+        action = cells[0].strip("`").strip().lower()
+        if action == "action":
+            continue
+        path = _norm_path(cells[1])
+        if action not in PLAN_ACTIONS:
+            bad.append(path)
+            continue
+        files.append({"action": action, "path": path, "why": cells[2] if len(cells) > 2 else "",
+                      "scenarios": SC_CODE.findall(cells[3]) if len(cells) > 3 else []})
+    return {"item": m.group(1) if m else None, "files": files, "bad_actions": bad}
+
+
+def _git(repo, *args):
+    try:
+        r = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=repo, capture_output=True,
+                           text=True, encoding="utf-8")
+    except (OSError, ValueError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def changed_files(base: str, repo):
+    """Paths changed since the fork point with `base`: committed, staged, unstaged, deleted and
+    untracked (not ignored). None when git or the ref is unavailable."""
+    mb = _git(repo, "merge-base", "HEAD", base)
+    if not mb or not mb.strip():
+        return None
+    diff = _git(repo, "diff", "--name-only", "--no-renames", "--relative", mb.strip())
+    new = _git(repo, "ls-files", "--others", "--exclude-standard")
+    if diff is None or new is None:
+        return None
+    return {_norm_path(p) for p in (diff + new).splitlines() if p.strip()}
+
+
+def plan_findings(plan, changed, spec, plan_path, exempt=DEFAULT_EXEMPT):
+    """Warnings comparing a plan with the change and with the spec. `changed` is a set of paths or
+    None (no comparison). `spec` maps feature code -> its scenario codes. Never blocking."""
+    out = []
+
+    def warn(check, ref, msg):
+        out.append({"severity": "warn", "check": check, "ref": ref, "message": msg})
+
+    plan_path = _norm_path(plan_path)
+    planned = {f["path"] for f in plan["files"]}
+    if not plan["files"]:
+        warn("plan-no-files", plan_path, "The plan has no rows in its Files table, so nothing can be compared.")
+    for p in plan["bad_actions"]:
+        warn("plan-bad-action", p, f"{p}: action must be create, change or delete.")
+    if changed is not None:
+        for p in sorted(changed):
+            if p in planned or p == plan_path or p.startswith(tuple(exempt)):
+                continue
+            warn("unplanned-change", p, f"{p} changed but is not in the plan. Add it to the plan with a reason, or undo the change.")
+        for p in sorted(planned - changed - {plan_path}):
+            warn("planned-untouched", p, f"{p} is in the plan but has not changed. Not done yet, or the plan is wrong.")
+    known = {c for codes in spec.values() for c in codes}
+    referenced = {c for f in plan["files"] for c in f["scenarios"]}
+    for c in sorted(referenced - known):
+        warn("plan-unknown-scenario", c, f"The plan cites {c}, which is not in BAssist.")
+    for c in spec.get(plan["item"], []):
+        if c not in referenced:
+            warn("scenario-not-in-plan", c, f"{c} of {plan['item']} is not cited by any file in the plan: no planned file proves it.")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--export", required=True)
@@ -90,6 +186,9 @@ def main():
     ap.add_argument("--gaps", default="docs/requirements-gaps.md")
     ap.add_argument("--out", default="spine-verify-report")
     ap.add_argument("--run-summary")
+    ap.add_argument("--plan")
+    ap.add_argument("--base")
+    ap.add_argument("--repo", default=".")
     a = ap.parse_args()
 
     export_text = Path(a.export).read_text(encoding="utf-8")
@@ -147,6 +246,26 @@ def main():
     for g in unfiled:
         add("block", "gap-unfiled", g["ref"], f"{g['ref']} is open and not filed in BAssist. Run /spine-feedback.")
 
+    plan_info = None
+    if a.plan:
+        spec = {ft["code"]: [sc["code"] for sc in ft["scenarios"]] for ft in export["features"]}
+        plan_file = Path(a.plan)
+        if not plan_file.exists():
+            add("warn", "plan-missing", a.plan, f"{a.plan} does not exist. Run /spine-plan, or leave --plan out.")
+        else:
+            plan = parse_plan(plan_file.read_text(encoding="utf-8"))
+            changed = None
+            if a.base:
+                changed = changed_files(a.base, Path(a.repo))
+                if changed is None:
+                    add("warn", "plan-base-unknown", a.base,
+                        f"Could not compare with git ref '{a.base}' (not a git repository, or no such ref). Files were not compared.")
+            exempt = DEFAULT_EXEMPT + (Path(a.features).as_posix().rstrip("/") + "/", Path(a.gaps).as_posix())
+            findings.extend(plan_findings(plan, changed, spec, a.plan, exempt))
+            plan_info = {"file": a.plan, "item": plan["item"], "base": a.base,
+                         "files_compared": changed is not None, "planned_files": len(plan["files"]),
+                         "changed_files": len(changed) if changed is not None else None}
+
     run_summary = Path(a.run_summary).read_text(encoding="utf-8") if a.run_summary else None
     blocking = [f for f in findings if f["severity"] == "block"]
     report = {
@@ -162,7 +281,7 @@ def main():
                     "blocking": len(blocking), "warnings": len(findings) - len(blocking),
                     "open_gaps": sum(1 for g in gaps if g["status"] == "open")},
         "findings": findings, "features": features, "scenarios": scenarios, "gaps": gaps,
-        "test_run_summary": run_summary,
+        "plan": plan_info, "test_run_summary": run_summary,
     }
     report["report_sha"] = sha(json.dumps({k: v for k, v in report.items() if k != "generated_utc"}, sort_keys=True))
 
@@ -183,7 +302,7 @@ You are a second, independent reviewer. You did not write this code or these tes
 
 1. For every scenario below, open the listed test file(s) and confirm the test really exercises the Given/When/Then of the scenario with a meaningful assertion. A test that only mentions the code does not count.
 2. For every feature, apply the edge-case checklist to each rule: boundaries, null/empty input, duplicates and idempotency, permissions and data-level access, illegal state transitions, concurrency, time and time zones, failure of dependencies. List cases the scenarios do not cover.
-3. Look for behaviour in the code that no scenario or business rule describes (drift).
+3. Look for behaviour in the code that no scenario or business rule describes (drift). If the report has a plan section, also open each file the plan names and each `unplanned-change` file: does the change match the plan's stated reason, and is anything changed that the plan does not account for?
 4. Cite evidence for every finding: file path and line, or scenario code. A finding without evidence is discarded.
 5. Mark each finding `verified` (you checked it in the code) or `unverified` (inference).
 6. Do not invent business facts. When the spec is silent, write the question; do not choose the answer.
@@ -205,6 +324,14 @@ def render_md(r):
     for x in r["scenarios"]:
         L.append(f"| {x['code']} {x['title']} | {x['feature']} | {'yes' if x['edge_case'] else ''} | {x['bassist_rev']} | "
                  f"{x['local_rev'] or ''} | {', '.join(x['test_files']) or '**none**'} |")
+    p = r.get("plan")
+    if p:
+        L += ["", "## Plan vs change (warnings only)", "",
+              f"Plan `{p['file']}` for {p['item'] or 'no item named'}: {p['planned_files']} planned file(s)."]
+        L.append(f"Compared with git base `{p['base']}`: {p['changed_files']} changed file(s). See the `plan-*`, "
+                 "`unplanned-change`, `planned-untouched` and `scenario-not-in-plan` findings above."
+                 if p["files_compared"] else
+                 "Files were not compared with the change (no usable `--base`); only the scenario references were checked.")
     L += ["", "## Gap log", ""] + ([f"- {g['ref']} [{g['status']}] {g['gap']} (filed: {g['filed'] or 'no'})" for g in r["gaps"]] or ["- none"])
     if r["test_run_summary"]:
         L += ["", "## Test run output", "```", r["test_run_summary"].strip(), "```"]

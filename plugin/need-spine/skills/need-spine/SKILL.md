@@ -164,7 +164,7 @@ Work down the levels. Ask a few focused questions at a time, propose drafts for 
 6. **Acceptance (level 5).** Write Given/When/Then scenarios for each Feature, covering the happy path, each business rule and the main failure cases. Write acceptance criteria on each FR and NFR.
 7. **Guardrails.** Capture business rules, assumptions, constraints and risks as they surface throughout, linked to the items they govern.
 8. **Readiness check** (below). Report gaps, then get the user's agreement to move items from `draft` to `agreed`. For a feature that is large, new to the team, or has just been revised, offer `/spine-goldfish` first: fresh readers test whether the spec stands on its own. It is an offer, never a requirement.
-9. **Build.** Apply the build gate. Turn scenarios into automated tests first where the stack allows. Reference spine codes in test names, commits and PR descriptions (e.g. `FR-003 / SC-012`).
+9. **Build.** Apply the build gate. For anything larger than a small fix, offer `/spine-plan` first: a written plan listing every file to touch, checked against the spec, so the build follows a design and a crashed session can resume from it. Turn scenarios into automated tests first where the stack allows. Reference spine codes in test names, commits and PR descriptions (e.g. `FR-003 / SC-012`).
 10. **Regenerate** `traceability.md` whenever the spine changes.
 
 ## Readiness check

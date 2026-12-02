@@ -21,5 +21,5 @@ Decide whether one solution item may be built, using the build gate from the nee
    - no file: `Goldfish check: not run (optional, /spine-goldfish)`;
    - file present: compare its `scenarios` (code → `@rev`) with the scenarios from `get-gherkin` for the item. If a scenario was added, removed or has a different `@rev`: `Goldfish check: stale, the spec changed since <date>`. If they match and `status` is `clear`: `Goldfish check: clear at the current scenarios (<date>, run <n>)`. If `status` is `findings filed`: `Goldfish check: findings filed, not yet confirmed clear (<date>)`.
    - for an FR or NFR with no scenarios there is nothing to compare: report the `status` and date and say the check cannot detect later edits to the requirement.
-5. If not ready, list exactly what is missing and offer to close each gap now. Do not write implementation code.
+5. If **Ready** and the item is more than a small fix, suggest `/spine-plan <CODE>` as the next step (it is optional). If not ready, list exactly what is missing and offer to close each gap now. Do not write implementation code.
 6. If the user chooses to waive the gate, require them to name the item, then record the waiver as an open `Assumption` ("Waived: <what was skipped>, by <who>, <date>") before continuing.

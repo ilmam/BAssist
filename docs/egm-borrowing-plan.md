@@ -39,6 +39,8 @@ Success: a fresh agent restates a feature correctly, and the guesses it lists ar
 
 ## Phase B: build-side plan file (about 2 days, skills + `spine-verify` script)
 
+**Built 2026-12-02 (plugin 0.6.0), not yet tried on a real feature.** B1 is `plugin/need-spine/skills/spine-plan/`. B2 is `/spine-goldfish --plan` (a section in the goldfish skill, not a separate skill). B3 is `--plan` and `--base` on `trace_check.py`, with 11 tests in `skills/spine-verify/tests/`. Differences from the sketch below: the plan's Files table has a fourth column, the scenarios each file serves, so a scenario with no planned file is also a warning; and the comparison uses the git fork point with `--base`, so work merged to main later is not counted. "Alternatives considered" is written by hand in the plan for now; it will be fed from records if Phase C is built.
+
 **B1. `/spine-plan` skill (new), runs in the code project.** After `/spine-ready` passes, writes `docs/design/<FE-code>.md` with: problem (from the need), technical plan, **alternatives considered** (pulled from Phase C records once they exist), and the detailed list of every file to create or change with a reason. This is the article's section order, but the first two sections are generated from the spine, so we do not restate them.
 
 **B2. Plan file goes through a Goldfish too.** Reuse A1's implementation-readiness prompt against the plan file plus the files it names.

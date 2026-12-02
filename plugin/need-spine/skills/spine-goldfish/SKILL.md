@@ -57,6 +57,17 @@ This skill only reads BAssist and writes local files. It never changes a require
 
 8. **Say what comes next.** If findings were filed: they go to the analyst through `/spine-feedback`, get answered in BAssist, and `/spine-apply` updates the spec. **Run this check again after the answers are applied**; a second `clear` is the goal, not a first one.
 
+## Checking a plan (`--plan <file>`)
+
+`/spine-plan` calls this with `/spine-goldfish <CODE> --plan docs/design/<CODE>.md` before a plan is called ready. The steps change as follows:
+
+- **Bundle (step 2).** Add the plan file, and the **current contents of every file the plan's `Files` table lists as `change` or `delete`**, and of one existing file the plan says it follows as a model, if it names one. `create` rows have no contents yet; the readers see only the row. If the files are large, include the relevant part and say which part. Keep the spec in the bundle: the plan is judged against it.
+- **Readers (step 3).** Run only readers 2 and 3, with their prompts changed to say *specification and plan*. Reader 3 is the one that matters: *Could you implement this in one pass from the plan and the files given? List every question you would have to ask, and every file you think the plan leaves out or lists wrongly.* Also ask reader 2 to check that every scenario has at least one file against it and that nothing in the plan contradicts a business rule. Reader 1 (comprehension of the spec) is skipped; run it separately if the spec itself has not been checked.
+- **Findings (steps 5 and 6).** Questions about the plan go straight back into the plan, not the gap log: that is yours to fix with the user. Only what needs a *business* answer (the spec is silent or conflicts) becomes a gap row.
+- **Report (step 7).** Write `spine-goldfish-report/<CODE>-plan.md` and `<CODE>-plan.json` (same fields, plus `"plan": "<path>"`), so the plan check does not overwrite the spec check. `/spine-ready` reads only the spec report.
+
+Run it again until what the readers raise is a nit. Three rounds without that means the plan is too big: split the item.
+
 ## When to use it
 
 - Before moving a feature's records from `draft` to `agreed`.
