@@ -101,6 +101,20 @@ class EntityRecordService
             ];
         }
 
+        // The lists of a sequence diagram are edited in a custom editor, so they are not form fields.
+        if ($model === 'SequenceDiagram') {
+            $fields[] = [
+                'name' => 'participants',
+                'type' => 'list',
+                'help' => 'The participants, left to right: a list of names (at least two, none blank, none repeated), for example ["Dealer app", "Payment gateway"].',
+            ];
+            $fields[] = [
+                'name' => 'messages',
+                'type' => 'list',
+                'help' => 'The messages in the order they happen, sent in full (it replaces the stored list; read the record first and send it back with your changes; at least one). A message: {from, to, text, kind, note}: from and to must each be one of the participants; kind is call (default), reply or async; note is optional. A group wraps the messages between its markers: {group: {type: alt|opt|loop, label}} opens one, {else: label} starts the second branch of an alt, {end: true} closes it. No groups inside groups; an empty group is refused.',
+            ];
+        }
+
         // The grid of a decision table is edited in a custom editor, so these are not form fields.
         if ($model === 'DecisionTable') {
             $fields[] = [
@@ -220,6 +234,11 @@ class EntityRecordService
         if ($model === 'DecisionTable') {
             // The grid as a Markdown table, the form an assistant reads best.
             $record['markdown'] = \App\Models\DecisionTable::query()->find($id)?->markdown();
+        }
+
+        if ($model === 'SequenceDiagram') {
+            // The diagram as Mermaid text, the form an assistant reads best.
+            $record['mermaid'] = \App\Models\SequenceDiagram::query()->find($id)?->mermaid();
         }
 
         if ($model === 'Brief') {

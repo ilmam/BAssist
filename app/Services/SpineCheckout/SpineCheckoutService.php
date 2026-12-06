@@ -21,6 +21,7 @@ use App\Models\NonFunctionalRequirement;
 use App\Models\Project;
 use App\Models\RaciAssignment;
 use App\Models\RaciItem;
+use App\Models\SequenceDiagram;
 use App\Models\Risk;
 use App\Models\Scenario;
 use App\Models\ScopeItem;
@@ -36,6 +37,7 @@ use App\Services\CommentService;
 use App\Services\ProjectExportService;
 use App\Support\BusinessRuleStatus;
 use App\Support\EntityAccess;
+use App\Support\EntityStatus;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +70,7 @@ class SpineCheckoutService
         'business_rules' => 'BusinessRule',
         'glossary' => 'GlossaryTerm',
         'decision_tables' => 'DecisionTable',
+        'sequence_diagrams' => 'SequenceDiagram',
         'risks' => 'Risk',
         'functional_requirements' => 'FunctionalRequirement',
         'non_functional_requirements' => 'NonFunctionalRequirement',
@@ -196,7 +199,7 @@ class SpineCheckoutService
         foreach ([
             BusinessNeed::class, BusinessObjective::class, StakeholderNeed::class, Stakeholder::class, RaciItem::class,
             RaciAssignment::class, Feature::class, FunctionalRequirement::class, NonFunctionalRequirement::class,
-            ScopeItem::class, BusinessRule::class, GlossaryTerm::class, DecisionTable::class, Constraint::class, Assumption::class, Risk::class, Screen::class,
+            ScopeItem::class, BusinessRule::class, GlossaryTerm::class, DecisionTable::class, SequenceDiagram::class, Constraint::class, Assumption::class, Risk::class, Screen::class,
             Journey::class, SwimlaneFlow::class, SwimlaneFlowStep::class, StateFlow::class, DataDictionary::class,
             Architecture::class, StrategicBaseline::class, Comment::class, ActivityLog::class,
         ] as $model) {
@@ -278,6 +281,15 @@ class SpineCheckoutService
             }
         }
 
+        // Deprecated sequence diagrams are left out the same way.
+        $deprecatedId = EntityStatus::id(EntityStatus::DEPRECATED);
+        if ($deprecatedId !== null && isset($pack['sequence_diagrams'])) {
+            $pack['sequence_diagrams'] = array_values(array_filter(
+                $pack['sequence_diagrams'],
+                fn (array $item): bool => (int) $item['model']->status_id !== $deprecatedId
+            ));
+        }
+
         return $pack;
     }
 
@@ -308,6 +320,7 @@ class SpineCheckoutService
             new FeatureFileRenderer,
             new RequirementsRenderer,
             new DesignRenderer,
+            new SequencesRenderer,
             new OpenItemsRenderer(app(CommentService::class)),
             new RetiredRenderer,
         ];

@@ -88,6 +88,12 @@ class Feature extends BaseModel
     }
 
     #[Relation('HasMany')]
+    public function sequenceDiagrams(): HasMany
+    {
+        return $this->hasMany(SequenceDiagram::class);
+    }
+
+    #[Relation('HasMany')]
     public function scenarios(): HasMany
     {
         return $this->hasMany(Scenario::class);

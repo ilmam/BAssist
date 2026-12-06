@@ -1388,6 +1388,56 @@ class McpServerTest extends TestCase
             ->assertDontSee('Bravo term');
     }
 
+    // --- sequence diagrams --------------------------------------------------
+
+    protected function sequenceInput(array $override = []): array
+    {
+        return array_merge([
+            'project_id' => $this->a['project']->id,
+            'title' => 'Hold funds on bid',
+            'participants' => ['Dealer app', 'Gateway'],
+            'messages' => [
+                ['from' => 'Dealer app', 'to' => 'Gateway', 'text' => 'Hold funds', 'kind' => 'call', 'note' => ''],
+                ['from' => 'Gateway', 'to' => 'Dealer app', 'text' => 'Held', 'kind' => 'reply', 'note' => ''],
+            ],
+        ], $override);
+    }
+
+    public function test_describe_entity_and_create_record_work_for_sequence_diagrams(): void
+    {
+        BAssistServer::actingAs($this->userA)
+            ->tool(DescribeEntityTool::class, ['entity' => 'SequenceDiagram'])
+            ->assertOk()
+            ->assertSee(['participants', 'messages', 'feature_id']);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(CreateRecordTool::class, ['entity' => 'SequenceDiagram', 'data' => $this->sequenceInput()])
+            ->assertOk()
+            ->assertSee('Hold funds on bid');
+    }
+
+    public function test_a_sequence_diagram_with_an_unknown_participant_is_refused(): void
+    {
+        BAssistServer::actingAs($this->userA)
+            ->tool(CreateRecordTool::class, ['entity' => 'SequenceDiagram', 'data' => $this->sequenceInput([
+                'title' => 'Broken',
+                'messages' => [['from' => 'Dealer app', 'to' => 'Ghost', 'text' => 'Hi']],
+            ])])
+            ->assertHasErrors();
+
+        $this->assertSame(0, \App\Models\SequenceDiagram::query()->where('title', 'Broken')->count());
+    }
+
+    public function test_get_record_on_a_sequence_diagram_returns_its_mermaid(): void
+    {
+        $diagram = \App\Models\SequenceDiagram::query()->create($this->sequenceInput());
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetRecordTool::class, ['entity' => 'SequenceDiagram', 'id' => $diagram->id])
+            ->assertOk()
+            ->assertSee(['mermaid', 'sequenceDiagram', 'P1->>P2: Hold funds']);
+    }
+
     protected function seedTenant(string $name): array
     {
         $tenant = Tenant::query()->create(['name' => $name, 'slug' => strtolower($name)]);

@@ -125,6 +125,12 @@ class Project extends BaseModel
     }
 
     #[Relation('HasMany')]
+    public function sequenceDiagrams(): HasMany
+    {
+        return $this->hasMany(SequenceDiagram::class);
+    }
+
+    #[Relation('HasMany')]
     public function stateFlows(): HasMany
     {
         return $this->hasMany(StateFlow::class);

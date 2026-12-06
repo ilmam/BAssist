@@ -37,6 +37,9 @@ final class IndexRenderer
         if ($has('decision-tables.md')) {
             $guide[] = '- decision-tables.md holds rules made exact as tables: one row per case. Implement and test every row.';
         }
+        if ($has('design/sequences.md')) {
+            $guide[] = '- design/sequences.md holds the order of calls between systems. Follow it for integrations and messages.';
+        }
         if ($has('need-chain.md')) {
             $guide[] = '- need-chain.md holds the lineage: business need -> objective -> stakeholder need, with stakeholders and RACI.';
         }
@@ -82,6 +85,7 @@ final class IndexRenderer
             $this->group('Screens', collect($pack['screens'] ?? [])->map(fn (array $item) => $item['model']->setAttribute('code', 'S'.$item['number'])), 'design/screens.md'),
             $this->group('Process flows', collect($pack['swimlane_flows'] ?? [])->pluck('model'), 'design/flows.md'),
             $this->group('State flows', collect($pack['state_flows'] ?? [])->pluck('model'), 'design/flows.md'),
+            $this->group('Sequence diagrams', collect($pack['sequence_diagrams'] ?? [])->pluck('model'), 'design/sequences.md'),
             $this->group('Data dictionaries', collect($pack['data_dictionaries'] ?? [])->pluck('model'), 'design/data-dictionary.md'),
         ]);
 

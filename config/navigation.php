@@ -119,7 +119,7 @@ return [
                         'route' => 'diagrams.index',
                         'icon' => 'share',
                         'icon_v8' => 'share',
-                        'entities' => ['Architecture', 'StateFlow', 'SwimlaneFlow'],
+                        'entities' => ['StateFlow', 'SwimlaneFlow'],
                     ],
                 ],
             ],
@@ -128,7 +128,7 @@ return [
                 'label' => 'Design',
                 'short' => 'Design',
                 'babok' => 'KA 7 — Requirements Analysis & Design Definition (design options)',
-                'purpose' => 'How the solution is realized: UI designs and the data dictionary. Designs realize functional requirements; they are not requirements themselves.',
+                'purpose' => 'How the solution is realized: UI designs, architecture, calls between systems and the data dictionary. Designs realize functional requirements; they are not requirements themselves.',
                 'icon' => 'screen',
                 'icon_v8' => 'screen',
                 'children' => [
@@ -140,6 +140,17 @@ return [
                     ],
                     [
                         'entity' => 'DataDictionary',
+                    ],
+                    [
+                        'label' => 'Architecture',
+                        'route' => 'architectures.for-project',
+                        'route_project_param' => 'project',
+                        'icon' => 'abstract-26',
+                        'icon_v8' => 'abstract-26',
+                        'entities' => ['Architecture'],
+                    ],
+                    [
+                        'entity' => 'SequenceDiagram',
                     ],
                 ],
             ],
@@ -227,6 +238,7 @@ return [
         'architectures',
         'data_dictionaries',
         'state_flows',
+        'sequence_diagrams',
         'swimlane_flows',
         'screens',
         'traceability',

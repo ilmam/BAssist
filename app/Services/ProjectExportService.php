@@ -36,6 +36,7 @@ class ProjectExportService
      *   raci_items: \Illuminate\Database\Eloquent\Collection,
      *   stakeholder_needs: \Illuminate\Database\Eloquent\Collection,
      *   state_flows: list<array{model: \App\Models\StateFlow, mermaid: string}>,
+     *   sequence_diagrams: list<array{model: \App\Models\SequenceDiagram, mermaid: string}>,
      *   swimlane_flows: list<array{model: \App\Models\SwimlaneFlow, mermaid: string}>,
      *   architecture: array{model: Architecture, views: list<array{level: string, title: string, mermaid: string}>}|null,
      *   assumptions: \Illuminate\Database\Eloquent\Collection,
@@ -68,6 +69,8 @@ class ProjectExportService
             'stakeholderNeeds.stakeholders',
             'stakeholderNeeds.businessObjectives',
             'stateFlows.status',
+            'sequenceDiagrams.feature',
+            'sequenceDiagrams.status',
             'swimlaneFlows.status',
             'swimlaneFlows.swimlaneFlowSteps',
             'architecture.status',
@@ -136,6 +139,11 @@ class ProjectExportService
                         $flow->normalizedTransitions()
                     ),
                 ])
+                ->all(),
+            'sequence_diagrams' => $project->sequenceDiagrams
+                ->sortBy(fn ($diagram) => mb_strtolower((string) $diagram->title))
+                ->values()
+                ->map(fn ($diagram) => ['model' => $diagram, 'mermaid' => $diagram->mermaid()])
                 ->all(),
             'swimlane_flows' => $project->swimlaneFlows
                 ->sortBy('title')

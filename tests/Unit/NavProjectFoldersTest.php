@@ -45,7 +45,14 @@ class NavProjectFoldersTest extends TestCase
             ['Assumption', 'Constraint', 'BusinessRule'],
             $guardrails['entities'] ?? []
         );
-        $this->assertSame(['Screen', 'Journey', 'DataDictionary'], $this->childKeys($folders['design']['children']));
+        $this->assertSame(
+            ['Screen', 'Journey', 'DataDictionary', 'architectures.for-project', 'SequenceDiagram'],
+            $this->childKeys($folders['design']['children'])
+        );
+
+        $diagrams = collect($folders['radd']['children'])
+            ->first(fn (array $child): bool => ($child['route'] ?? null) === 'diagrams.index');
+        $this->assertSame(['StateFlow', 'SwimlaneFlow'], $diagrams['entities'] ?? []);
         $this->assertSame(
             ['change_requests.index', 'traceability.index'],
             $this->childKeys($folders['governance']['children'])

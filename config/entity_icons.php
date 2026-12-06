@@ -50,6 +50,7 @@ return [
         // Diagrams (entity-level; hub uses surfaces.diagrams)
         'Architecture' => 'abstract-26',
         'StateFlow' => 'abstract-39',
+        'SequenceDiagram' => 'abstract-27',
         'SwimlaneFlow' => 'row-horizontal',
         'DataDictionary' => 'tablet-text-down',
 

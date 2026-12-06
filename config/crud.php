@@ -328,6 +328,17 @@ return [
             'use_modals' => false,
         ],
 
+        'SequenceDiagram' => [
+            'home' => false,
+            'nav' => false,
+            'nav_label' => 'Sequence Diagrams',
+            'nav_icon' => 'abstract-27',
+            'nav_icon_v8' => 'abstract-27',
+            'controller' => \App\Http\Controllers\SequenceDiagramController::class,
+            // The editor needs the full page; never open create/edit/view in a modal.
+            'use_modals' => false,
+        ],
+
         // 'LegacyThing' => ['disabled' => true],
     ],
 

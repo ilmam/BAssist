@@ -831,4 +831,104 @@ class SpineCheckoutTest extends TestCase
         $table->forceDelete();
         $this->assertSame($without, $this->checkout()['index.md']);
     }
+
+    // --- sequence diagrams --------------------------------------------------
+
+    protected function sequence(string $title, array $more = []): \App\Models\SequenceDiagram
+    {
+        return \App\Models\SequenceDiagram::query()->create(array_merge([
+            'project_id' => $this->a['project']->id,
+            'title' => $title,
+            'participants' => ['Dealer app', 'Gateway'],
+            'messages' => [
+                ['from' => 'Dealer app', 'to' => 'Gateway', 'text' => 'Hold funds', 'kind' => 'call', 'note' => ''],
+                ['from' => 'Gateway', 'to' => 'Dealer app', 'text' => 'Held', 'kind' => 'reply', 'note' => ''],
+            ],
+        ], $more));
+    }
+
+    public function test_no_sequences_file_when_there_are_none(): void
+    {
+        $this->assertArrayNotHasKey('design/sequences.md', $this->checkout());
+    }
+
+    public function test_sequences_md_holds_the_mermaid_and_the_feature_code(): void
+    {
+        $diagram = $this->sequence('Hold funds', ['feature_id' => $this->a['feature']->id, 'description' => 'When a bid is placed']);
+
+        $file = $this->checkout()['design/sequences.md'];
+        $section = $this->section($file, '#'.$diagram->id.' Hold funds');
+
+        $this->assertStringContainsString('feature: '.$this->a['feature']->code, $section);
+        $this->assertStringContainsString('description: When a bid is placed', $section);
+        $this->assertStringContainsString("```mermaid\n".$diagram->mermaid()."\n```", $section);
+    }
+
+    public function test_a_deprecated_diagram_is_left_out_and_deprecating_moves_the_token(): void
+    {
+        (new \Database\Seeders\StatusPrioritySeeder)->run();
+        $service = app(SpineCheckoutService::class);
+        $old = $this->sequence('Old sequence');
+        $this->sequence('Kept sequence');
+        $token = fn (): string => $service->changeState($this->a['project']->fresh())['token'];
+
+        $before = $token();
+        \Illuminate\Support\Carbon::setTestNow(now()->startOfSecond()->addSeconds(10));
+        $old->update(['status_id' => EntityStatus::id(EntityStatus::DEPRECATED)]);
+        $this->assertNotSame($before, $token());
+        \Illuminate\Support\Carbon::setTestNow();
+
+        $files = $this->checkout();
+        $this->assertStringNotContainsString('Old sequence', $files['design/sequences.md']);
+        $this->assertStringContainsString('Kept sequence', $files['design/sequences.md']);
+        $this->assertStringNotContainsString('Old sequence', $files['index.md']);
+    }
+
+    public function test_editing_one_message_changes_only_sequences_md(): void
+    {
+        $diagram = $this->sequence('Hold funds');
+        $before = array_map(fn ($c) => SpineCheckoutService::hash($c), $this->checkout());
+
+        $messages = $diagram->messages;
+        $messages[0]['text'] = 'Hold the funds';
+        $diagram->update(['messages' => $messages]);
+        $after = array_map(fn ($c) => SpineCheckoutService::hash($c), $this->checkout());
+
+        $changed = array_keys(array_filter($after, fn ($hash, $path) => ($before[$path] ?? null) !== $hash, ARRAY_FILTER_USE_BOTH));
+        $this->assertSame(['design/sequences.md'], $changed);
+    }
+
+    public function test_user_without_view_permission_gets_no_sequences_file(): void
+    {
+        $this->sequence('Hold funds');
+        BusinessRule::query()->create(['project_id' => $this->a['project']->id, 'title' => 'Pricing rule']);
+
+        $role = \App\Models\Role::query()->create(['name' => 'Rules reader', 'slug' => 'rules-reader']);
+        \App\Models\RoleEntityPermission::query()->create([
+            'role_id' => $role->id, 'entity' => 'BusinessRule',
+            'can_view' => true, 'can_create' => false, 'can_update' => false, 'can_delete' => false,
+        ]);
+        $this->actingAs(\App\Models\User::factory()->create([
+            'role_id' => $role->id, 'tenant_id' => $this->a['tenant']->id, 'workspace_id' => $this->a['workspace']->id,
+        ]));
+
+        $files = $this->checkout();
+
+        $this->assertArrayNotHasKey('design/sequences.md', $files);
+        $this->assertStringNotContainsString('sequences.md', $files['index.md']);
+    }
+
+    public function test_index_lists_sequence_diagrams_when_present_and_is_unchanged_when_absent(): void
+    {
+        $without = $this->checkout()['index.md'];
+        $diagram = $this->sequence('Hold funds');
+
+        $index = $this->checkout()['index.md'];
+
+        $this->assertMatchesRegularExpression('/^- #'.$diagram->id.' \| Hold funds \| [^|]* \| design\/sequences\.md$/m', $index);
+        $this->assertStringContainsString('design/sequences.md', $index);
+
+        $diagram->forceDelete();
+        $this->assertSame($without, $this->checkout()['index.md']);
+    }
 }
