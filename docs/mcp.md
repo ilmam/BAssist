@@ -61,6 +61,8 @@ The rules from the API platform apply unchanged:
 | `app/Support/CommentStatus.php` | The four thread statuses |
 | `database/migrations/2026_10_05_140000_add_status_to_comments.php` | Adds `comments.status`, `implemented_at`, `implemented_by` |
 | `tests/Feature/McpServerTest.php` | Tests |
+| `app/Services/SpineCheckout/` | The spine checkout (below): `SpineCheckoutService` and one renderer per file group |
+| `tests/Feature/SpineCheckoutTest.php`, `tests/Unit/SpineMarkdownTest.php` | Tests of the checkout files |
 
 The package is `laravel/mcp` (Laravel's own). It implements the protocol: handshake, tool listing, message format, errors. Only `routes/ai.php` and `app/Mcp/` depend on it. Without the package installed the rest of the application runs normally and `/mcp` simply does not exist.
 
@@ -79,6 +81,9 @@ The package is `laravel/mcp` (Laravel's own). It implements the protocol: handsh
 | `list-records` | read | Records of an entity; `project_id`, `filters`, `search`, `limit` |
 | `get-record` | read | One full record; for an attachable entity (Screen, Feature, ...) also its `attachments` (id, name, mime, size) |
 | `get-attachment` | read | One attached file: images come back as an image, a PDF as images of its first 4 pages, an HTML file as cleaned markup (scripts, style blocks, inline styles, comments and embedded images removed; cut at 150,000 characters), text files (`txt`, `md`, `csv`, `puml`, `salt`, `feature`) as text. Used to convert a Screen's reference screenshot into its elements. PDF pages need Imagick, `pdftoppm` or Ghostscript on the server; without one the reply is the PDF's text layer (needs `pdftotext`) or a message asking for a screenshot |
+| `get-checkout-status` | read | The fast freshness check for a spine checkout: `server_time`, `latest_change_at` and `change_token`. Equal to the token saved in the checkout's `MANIFEST.json` means current; different means possibly stale (a comment alone changes it) |
+| `get-checkout-manifest` | read | Every file of a project's spine checkout with a hash, plus `server_time` and `change_token` to save locally. The exact check, and the plan for `/spine-checkout` |
+| `get-checkout-file` | read | One file of the checkout by `path`, with its hash. An unknown path is an error listing the valid ones |
 
 ### Prompts (commands)
 
@@ -214,3 +219,12 @@ Two styles are used. Tool behaviour is tested directly (`BAssistServer::actingAs
 | OAuth sign-in | Needed before a public multi-tenant launch, so users can connect without pasting a token. `laravel/mcp` supports it through Laravel Passport (`Mcp::oauthRoutes()`); personal tokens keep working alongside |
 | Review tools (approve / request changes) | Not exposed; approvals stay a human action in the web UI |
 | MCP resources and prompts | Tools only |
+
+## Spine checkout
+
+A snapshot of a project's requirements as AI-readable Markdown, written into the code project (default `docs/spine/`) by the need-spine plugin's `/spine-checkout`. It is a read-only shortcut: BAssist stays the source of truth, comments and every write still go through the tools above, and nothing in the files is ever pushed back. Design: `docs/superpowers/specs/2026-12-06-spine-checkout-design.md`.
+
+- **Files:** `index.md` (the router), `need-chain.md`, `guardrails.md`, `features/FE-<n>.md` (one self-contained file per live feature), `requirements.md` (requirements no feature file carries), `design/screens.md`, `design/flows.md`, `design/data-dictionary.md`, `design/architecture.md`, `open-items.md`, `retired.md`. A file with nothing to say is not produced.
+- **Deterministic:** the same data renders to the same bytes and no file holds a time, so a checkout rewrites only files whose records changed. `open-items.md` is the one volatile file; the index leaves comment-driven readiness items out so it does not change with comments.
+- **Freshness:** `get-checkout-status` is the fast check (one cheap call, no rendering). Its token combines the latest timestamps and the row counts of every table the checkout reads, so a removed link or a bulk import without history is seen too. A different token only means possibly stale; `get-checkout-manifest` hashes decide which files differ. Two edits of one record within the same second after a token was read are not seen by the fast check; the exact check is.
+- **Access:** `Project` view is required, and a section is left out when the user may not view its entity. A foreign tenant's project is not found.

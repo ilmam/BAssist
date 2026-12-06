@@ -15,7 +15,8 @@ The method rules live in this plugin, not in the project. A project only needs t
 3. Look at the repository to propose the rest. Do not guess silently; show what you found:
    - `features_dir`: where `.feature` files live, or should live;
    - `test_command`: how the tests are run (for example `dotnet test`, `php artisan test`, `npm test`);
-   - `gap_log`: `docs/requirements-gaps.md` unless the project already uses another file.
+   - `gap_log`: `docs/requirements-gaps.md` unless the project already uses another file;
+   - `spine_dir`: `docs/spine` unless the project keeps generated documents elsewhere (where `/spine-checkout` writes the requirements as files).
 4. Show the proposed file and write it once the user agrees:
 
    ```json
@@ -24,12 +25,14 @@ The method rules live in this plugin, not in the project. A project only needs t
      "bassist_project_id": 6,
      "features_dir": "tests/Features",
      "test_command": "dotnet test",
-     "gap_log": "docs/requirements-gaps.md"
+     "gap_log": "docs/requirements-gaps.md",
+     "spine_dir": "docs/spine"
    }
    ```
 
    The id belongs to one BAssist installation. If `list-projects` later shows a different id for the same name (for example after moving to another server), trust the name and correct the file.
 5. Create the gap log with its header row if it does not exist (layout in the spine-feedback skill).
+   Offer the first requirements checkout: say in one line that `/spine-checkout` writes the requirements into `spine_dir` as files Claude can read without querying BAssist, and run it on a yes (follow the spine-checkout skill).
 6. If the project's `CLAUDE.md` contains Need Spine method rules copied in earlier (gates, gap logging, feedback rules), show those lines and offer to remove them: the plugin supplies them now, and two copies drift apart. Leave everything else in `CLAUDE.md` alone, and do not create one.
 7. Offer the delivery guardrails: say in one line what they are (tests for every scenario, a commit-time check, a CI template, the gap log) and that they can go in now or later with `/spine-guardrails`, at any stage of the project. On a yes, follow the spine-guardrails skill. On a no, move on; do not ask again in this session.
 8. Say that the binding takes effect in the next session, and that the file holds no secrets and should be committed with the code.
@@ -39,7 +42,7 @@ The method rules live in this plugin, not in the project. A project only needs t
 | Where | What |
 |---|---|
 | This plugin | The method: lineage, gates, gap logging, feedback, applying decisions |
-| `.need-spine.json` | Which BAssist project, feature-file folder, test command, gap log |
+| `.need-spine.json` | Which BAssist project, feature-file folder, test command, gap log, checkout folder |
 | `CLAUDE.md` | Only what is particular to this codebase: framework conventions, folder layout, naming, things to avoid |
 | BAssist | The requirements |
 

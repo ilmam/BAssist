@@ -22,6 +22,8 @@ This skill only reads BAssist and writes local files. It never changes a require
    - the business rules, assumptions, constraints and scope items that govern it (find them through `get-lineage`, `get-traceability` or `list-records`; call `describe-entity` first if unsure of a filter). Open assumptions go in **as they are**: the goldfish must see what is still unknown;
    - screens and process flows linked to it, if any (`get-record` on a Screen gives the Salt wireframe; `get-process-flow` gives the Mermaid diagram).
 
+   If the project has a current spine checkout (see "Reading the requirements" in the need-spine skill), `features/FE-<n>.md` already holds the item, its chain, the requirement criteria and the Gherkin with its tags: use it as the base of the bundle, so the fresh readers see exactly what the builder reads, add the items of `guardrails.md` that govern it, and apply the same "Leave out" rules below. The feature file has no comments or deprecated records.
+
    Leave out: comments and threads (a comment is a note for people, never the specification, so a spec that only makes sense with its comments has failed this check), deprecated records, your own summaries, and anything you know that is not written down. Do not add context to be helpful: that is the point of the test.
 
    Strip secrets, tokens and customer data from the bundle.

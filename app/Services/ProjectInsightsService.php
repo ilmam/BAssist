@@ -7,6 +7,7 @@ use App\Models\FunctionalRequirement;
 use App\Models\Project;
 use App\Models\StakeholderNeed;
 use App\Models\SwimlaneFlow;
+use App\Services\SpineCheckout\SpineCheckoutService;
 use App\Support\CrudEntityRegistry;
 use App\Support\EntityAccess;
 use App\Support\EntityStatus;
@@ -34,7 +35,70 @@ class ProjectInsightsService
         protected CommentService $comments,
         protected SwimlaneMermaidGenerator $swimlane,
         protected ProjectContext $projectContext,
+        protected SpineCheckoutService $checkout,
     ) {
+    }
+
+    /**
+     * Has anything the spine checkout reads changed? The fast check: compare change_token with the
+     * one stored when the checkout was taken. The exact check is checkoutManifest().
+     *
+     * @return array{project_id: int, server_time: string, latest_change_at: string|null, change_token: string}
+     */
+    public function checkoutStatus(Project $project): array
+    {
+        $this->authorizeCheckout($project);
+        $state = $this->checkout->changeState($project);
+
+        return [
+            'project_id' => (int) $project->id,
+            'server_time' => now()->utc()->toIso8601String(),
+            'latest_change_at' => $state['latest_change_at'],
+            'change_token' => $state['token'],
+        ];
+    }
+
+    /**
+     * Every file of the spine checkout with its hash. The change token is read first, so a change
+     * made while the files render shows up as stale on the next fast check, never as current.
+     *
+     * @return array<string, mixed>
+     */
+    public function checkoutManifest(Project $project): array
+    {
+        $this->authorizeCheckout($project);
+        $state = $this->checkout->changeState($project);
+        $serverTime = now()->utc()->toIso8601String();
+
+        return [
+            'project' => ['id' => (int) $project->id, 'name' => (string) $project->name],
+            'server_time' => $serverTime,
+            'latest_change_at' => $state['latest_change_at'],
+            'change_token' => $state['token'],
+        ] + array_diff_key($this->checkout->manifest($project), ['project' => true]);
+    }
+
+    /**
+     * One file of the spine checkout. An unknown path is a 404 that names the valid ones.
+     *
+     * @return array{path: string, hash: string, content: string}
+     */
+    public function checkoutFile(Project $project, string $path): array
+    {
+        $this->authorizeCheckout($project);
+
+        $content = $this->checkout->file($project, $path);
+        if ($content === null) {
+            throw new NotFoundHttpException('Unknown checkout file. Valid paths: '.implode(', ', array_keys($this->checkout->files($project))));
+        }
+
+        return ['path' => $path, 'hash' => SpineCheckoutService::hash($content), 'content' => $content];
+    }
+
+    protected function authorizeCheckout(Project $project): void
+    {
+        EntityAccess::authorize(auth()->user(), 'Project', EntityAccess::VIEW);
+        $this->pin($project);
     }
 
     /**

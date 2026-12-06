@@ -10,6 +10,7 @@ Decide whether one solution item may be built, using the build gate from the nee
 
 1. Find the item. Use `list-records` with `search` set to the code or title given (try `Feature`, then `FunctionalRequirement`, then `NonFunctionalRequirement`). If several match, ask which.
 2. Call `get-lineage` for it and `get-record` for its status.
+   If the project has a spine checkout, first confirm it is current (`get-checkout-status` against `MANIFEST.json`; refresh with `/spine-checkout` if not), then read the lineage, status, acceptance and governing rules from `features/FE-<n>.md` (or `requirements.md`) and `guardrails.md` instead of calling `get-record` and listing the rules. Still call `get-lineage` for `open_comments`, and `list-comments` and `list-records` on `Assumption` below: comments and assumption status are always read live (see "Reading the requirements" in the need-spine skill).
 3. Check all five conditions:
    - **Lineage complete**: linked to a stakeholder need, which links to an objective, which links to a business need.
    - **Acceptance present**: a feature has at least one scenario; a requirement has acceptance criteria.

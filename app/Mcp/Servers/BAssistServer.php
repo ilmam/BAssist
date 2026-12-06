@@ -10,6 +10,9 @@ use App\Mcp\Tools\DeleteRecordTool;
 use App\Mcp\Tools\DescribeEntityTool;
 use App\Mcp\Tools\GetAcceptancePlanTool;
 use App\Mcp\Tools\GetAttachmentTool;
+use App\Mcp\Tools\GetCheckoutFileTool;
+use App\Mcp\Tools\GetCheckoutManifestTool;
+use App\Mcp\Tools\GetCheckoutStatusTool;
 use App\Mcp\Tools\GetGherkinTool;
 use App\Mcp\Tools\GetLineageTool;
 use App\Mcp\Tools\GetProcessFlowTool;
@@ -64,6 +67,7 @@ class BAssistServer extends Server
         - How screens connect is data, not description text. An element's target_screen_id (and target_condition) is the click: where it leads. A Journey is a named path whose JourneyStep records each point at a Screen (screen_id) and, optionally, at the click on the previous screen that led there (via_element_id). get-record on a Journey returns mermaid (the journey map) and issues (steps that disagree with the designs; empty means consistent). Set clicks with update-record on a ScreenElement; do not write "leads to" or "step 2 of 5" into a screen description.
         - Deprecated records are retired. Never take one as input for development: do not build, test or document from a deprecated feature, scenario or requirement. get-gherkin, get-acceptance-plan, get-traceability and list-records leave them out (list-records only shows them with include_deprecated, for history).
         - Features are the first source for building. When a project has no live feature, get-gherkin returns source "functional_requirements" with the live functional requirements and their acceptance criteria: build from those instead of stopping.
+        - A code project may hold a spine checkout: a read-only snapshot of these requirements as files (docs/spine, made by /spine-checkout). When one exists and is current, read it instead of querying records one by one: get-checkout-status is the fast freshness check, get-checkout-manifest the exact one. Comment threads, assumption status at the build gate and every write always go through these tools.
         - Change starts here: update the spine first, then tests and code.
         - Never invent business facts. Record an unknown as an Assumption with status open.
         - When a requirement is silent, unclear or wrong, do not guess: raise the finding with add-comment on the record it concerns.
@@ -96,6 +100,9 @@ class BAssistServer extends Server
         ListRecordsTool::class,
         GetRecordTool::class,
         GetAttachmentTool::class,
+        GetCheckoutStatusTool::class,
+        GetCheckoutManifestTool::class,
+        GetCheckoutFileTool::class,
         CreateRecordTool::class,
         UpdateRecordTool::class,
         DeleteRecordTool::class,

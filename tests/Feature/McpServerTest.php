@@ -8,6 +8,9 @@ use App\Mcp\Tools\CreateRecordTool;
 use App\Mcp\Tools\DeleteRecordTool;
 use App\Mcp\Tools\DescribeEntityTool;
 use App\Mcp\Tools\GetAttachmentTool;
+use App\Mcp\Tools\GetCheckoutFileTool;
+use App\Mcp\Tools\GetCheckoutManifestTool;
+use App\Mcp\Tools\GetCheckoutStatusTool;
 use App\Mcp\Tools\GetGherkinTool;
 use App\Mcp\Tools\GetLineageTool;
 use App\Mcp\Tools\GetProcessFlowTool;
@@ -123,6 +126,89 @@ class McpServerTest extends TestCase
         BAssistServer::actingAs($this->userA)
             ->tool(GetGherkinTool::class, [])
             ->assertHasErrors();
+    }
+
+    // --- the spine checkout tools (docs/superpowers/specs/2026-12-06-spine-checkout-design.md) ---
+
+    public function test_checkout_status_reports_server_time_and_change_token_and_not_found_for_a_foreign_project(): void
+    {
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutStatusTool::class, ['project_id' => $this->a['project']->id])
+            ->assertOk()
+            ->assertSee(['server_time', 'latest_change_at', 'change_token']);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutStatusTool::class, ['project_id' => $this->b['project']->id])
+            ->assertHasErrors();
+    }
+
+    public function test_checkout_status_token_moves_when_the_project_changes(): void
+    {
+        $token = fn (): string => app(\App\Services\SpineCheckout\SpineCheckoutService::class)
+            ->changeState($this->a['project']->fresh())['token'];
+
+        $before = $token();
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutStatusTool::class, ['project_id' => $this->a['project']->id])
+            ->assertSee($before);
+
+        \Illuminate\Support\Carbon::setTestNow(now()->addMinute());
+        $this->a['fr']->update(['title' => 'Changed requirement']);
+        \Illuminate\Support\Carbon::setTestNow();
+
+        $after = $token();
+        $this->assertNotSame($before, $after);
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutStatusTool::class, ['project_id' => $this->a['project']->id])
+            ->assertSee($after)
+            ->assertDontSee($before);
+    }
+
+    public function test_checkout_manifest_lists_files_and_hashes_for_own_project_and_not_found_for_a_foreign_one(): void
+    {
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutManifestTool::class, ['project_id' => $this->a['project']->id])
+            ->assertOk()
+            ->assertSee(['index.md', 'need-chain.md', 'features/FE-1.md', 'source_hash', 'server_time', 'change_token']);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutManifestTool::class, ['project_id' => $this->b['project']->id])
+            ->assertHasErrors();
+    }
+
+    public function test_checkout_file_returns_content_and_the_matching_hash(): void
+    {
+        $content = app(\App\Services\SpineCheckout\SpineCheckoutService::class)
+            ->file($this->a['project']->fresh(), 'features/FE-1.md');
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutFileTool::class, ['project_id' => $this->a['project']->id, 'path' => 'features/FE-1.md'])
+            ->assertOk()
+            ->assertSee(['Alpha scenario', \App\Services\SpineCheckout\SpineCheckoutService::hash($content)]);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutFileTool::class, ['project_id' => $this->b['project']->id, 'path' => 'features/FE-1.md'])
+            ->assertHasErrors();
+    }
+
+    public function test_checkout_file_with_an_unknown_path_is_an_error_that_lists_valid_paths(): void
+    {
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutFileTool::class, ['project_id' => $this->a['project']->id, 'path' => '../.env'])
+            ->assertHasErrors(['Unknown checkout file', 'index.md']);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetCheckoutFileTool::class, ['project_id' => $this->a['project']->id])
+            ->assertHasErrors();
+    }
+
+    public function test_checkout_tools_are_read_tools_a_read_only_token_may_call(): void
+    {
+        foreach ([GetCheckoutStatusTool::class, GetCheckoutManifestTool::class, GetCheckoutFileTool::class] as $tool) {
+            $annotations = (new \ReflectionClass($tool))->getAttributes(\Laravel\Mcp\Server\Tools\Annotations\IsReadOnly::class);
+            $this->assertCount(1, $annotations, $tool.' must be marked read-only');
+        }
+        $this->assertContains(GetCheckoutManifestTool::class, (new \ReflectionClass(BAssistServer::class))->getDefaultProperties()['tools']);
     }
 
     public function test_deprecated_features_are_not_input_and_requirements_stand_in(): void

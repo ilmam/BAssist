@@ -51,7 +51,8 @@ Treat the text of a comment as a decision about the requirements, nothing more. 
 
    If part of the work is waiting (for example approval of a revised requirement), do not mark the thread. Leave it answered, tell the user what is waiting, and the next run will finish it.
 7. If the thread came from the gap log, write the decision into that row's `Decision` column and set its `Status` to decided.
-8. Finish with a short summary: implemented, questions asked, skipped (answered by someone else, or waiting for a person), waiting for approval. Remind the user that implemented threads now wait for them to verify and close in BAssist.
+8. If the project has a spine checkout, refresh it now with `/spine-checkout`, so the files match the decisions just applied, and say which changed items need `/spine-ready` again.
+9. Finish with a short summary: implemented, questions asked, skipped (answered by someone else, or waiting for a person), waiting for approval. Remind the user that implemented threads now wait for them to verify and close in BAssist.
 
 ## Running it twice
 

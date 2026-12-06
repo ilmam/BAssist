@@ -16,7 +16,7 @@ No code is written by this skill. Short pseudocode is fine; prose and a simple b
 
 1. Run the build gate for the item (`/spine-ready`). If it is not ready, stop and say what is missing. A plan for an unagreed spec is wasted.
 2. Read `.need-spine.json` for the project binding, and the project's `CLAUDE.md` for platform conventions.
-3. Pull the spec: `get-lineage`, `get-record`, `get-gherkin` for the item, and the business rules, constraints and open assumptions that govern it. Pull the feature files with `/spine-pull` if they are missing.
+3. Pull the spec: `get-lineage`, `get-record`, `get-gherkin` for the item, and the business rules, constraints and open assumptions that govern it. Pull the feature files with `/spine-pull` if they are missing. If the project has a current spine checkout (see "Reading the requirements" in the need-spine skill), read `features/FE-<n>.md` and `guardrails.md` instead; open assumptions still come live from `list-records`.
 4. **Read the code.** Look at the folders the work will touch and at one existing feature built the way this one should be. Do not plan from memory or from the spec alone: a plan that names files you have not opened will be wrong.
 
 ## How to plan (interview, then write)
@@ -39,6 +39,7 @@ Write `docs/design/<CODE>.md` (create the folder if needed). Write one section a
 
 **Item:** <CODE>
 **Spec revisions:** SC-12 @rev:ab12cd34ef56, SC-13 @rev:...   (copied from get-gherkin; shows what the plan was written against)
+**Spec:** features/FE-4.md@3fa9c2d41b7e08aa   (only with a spine checkout: a line of the form `Spec: <path>@<hash>`, the file and its hash from MANIFEST.json, so /spine-verify can tell whether the requirements changed since this plan)
 **Status:** draft | reviewed | approved
 
 ## Problem

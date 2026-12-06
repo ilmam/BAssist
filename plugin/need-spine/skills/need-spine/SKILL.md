@@ -111,9 +111,18 @@ The spine is only as good as the questions that built it. You are the interviewe
 
 A code project says which BAssist project it implements in `.need-spine.json` at its root (created by `/spine-init`): the project, the feature-file folder, the test command and the gap log. Read it before asking the user which project is meant. If it is missing and the user is working with BAssist, suggest `/spine-init` once. The method rules live in this plugin; do not copy them into the project's `CLAUDE.md`.
 
+## Reading the requirements
+
+A code project may hold a **spine checkout**: a read-only snapshot of its requirements as Markdown files, written by `/spine-checkout` into `spine_dir` (default `docs/spine`) and described by `<spine_dir>/MANIFEST.json`. When the session context says there is one:
+
+- **Read the files instead of querying BAssist record by record.** Start with `index.md`. To work on a feature, read its `features/FE-<n>.md`: its chain, requirements, acceptance criteria and Gherkin are in that one file. Read `guardrails.md` once per session (rules, constraints, assumptions and risks apply to every feature). `need-chain.md` has the lineage, `design/` the screens and flows, `requirements.md` the requirements no feature carries. Never build, test or document from `retired.md`.
+- **Check it is current before a decision that matters**: the build gate, a plan, applying answers, or any time the user says a requirement changed in BAssist. Call `get-checkout-status`; if its `change_token` equals the one in `MANIFEST.json`, the checkout is current. If it differs, run `/spine-checkout status`; if it is stale, refresh it with `/spine-checkout` before reading further. Casual reading does not need the check.
+- **Some things are always live, never read from the files**: comment threads and `open_comments`, assumption status at the build gate, `get-readiness`, and every write. `open-items.md` is only a hint about them.
+- The files are never edited. A change starts in BAssist (`/spine-change`, or the BAssist screens), then `/spine-checkout`. With no checkout, everything works as before.
+
 ## Where the spine lives
 
-If the BAssist tools are connected in the session (`list-projects`, `get-readiness`, `get-lineage`, `describe-entity`, `list-records`, `create-record` and the rest), BAssist is the system of record: read and write spine items there and do not keep a second copy in files. The only spine artefacts that live in the code project are the `.feature` files pulled with `get-gherkin`.
+If the BAssist tools are connected in the session (`list-projects`, `get-readiness`, `get-lineage`, `describe-entity`, `list-records`, `create-record` and the rest), BAssist is the system of record: read and write spine items there and do not keep a second copy in files. The only spine artefacts that live in the code project are the `.feature` files pulled with `get-gherkin` and the read-only checkout described under "Reading the requirements". Both are copies; neither is edited.
 
 Working with BAssist:
 - Start with `list-projects`, then `get-readiness` for the project.

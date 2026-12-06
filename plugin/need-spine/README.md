@@ -11,6 +11,7 @@ Develop software with the Need Spine method: every piece of code traces back thr
 | **/spine-status** | Readiness of a project: gaps by severity, comment threads by who has to act, and the next step |
 | **/spine-ready** | Checks whether one feature or requirement may be built |
 | **/spine-pull** | Brings the Gherkin feature files from BAssist into the code project |
+| **/spine-checkout** | Writes the project's requirements as a small set of read-only Markdown files in `docs/spine/` (an index, one file per purpose, one self-contained file per feature), so Claude reads them instead of querying BAssist record by record. `/spine-checkout status` says whether they are still current. BAssist stays the source of truth; comments and every change still go through BAssist |
 | **/spine-plan** | After `/spine-ready`, before code: writes `docs/design/<CODE>.md` in the code project (problem, technical plan, alternatives considered, and a table of every file to create, change or delete with the scenarios each serves). `/spine-verify` then compares the table with what changed |
 | **/spine-change** | Takes a requested change through BAssist before tests and code |
 | **/spine-goldfish** | Optional. Gives only the exported spec of one feature to fresh reader agents with no memory of the conversation; what they had to guess goes to the gap log. Shown as an information line in `/spine-ready`, never a gate |
@@ -52,7 +53,8 @@ Open the code project in Claude and run `/spine-init`. It asks which BAssist pro
   "bassist_project_id": 6,
   "features_dir": "tests/Features",
   "test_command": "dotnet test",
-  "gap_log": "docs/requirements-gaps.md"
+  "gap_log": "docs/requirements-gaps.md",
+  "spine_dir": "docs/spine"
 }
 ```
 
@@ -114,6 +116,7 @@ Without the connector the method still works: Claude keeps the spine as files in
 
 ## Versions
 
+- **0.7.0** `/spine-checkout` (a read-only Markdown snapshot of the requirements in `docs/spine/`, refreshed only where it changed), three BAssist read tools behind it (`get-checkout-status`, `get-checkout-manifest`, `get-checkout-file`), the session hook reporting the checkout's age, the skills reading the checkout before querying, `/spine-plan` recording the spec version it was written against and `/spine-verify` warning when it moved. Needs the BAssist version that ships the three tools.
 - **0.6.0** `/spine-plan` (a plan file listing every file to touch), `/spine-goldfish --plan` (fresh readers check a plan), and `/spine-verify --plan --base` (warns on files changed outside the plan). Tests for the plan check are in `skills/spine-verify/tests/`.
 - **0.5.0** `/spine-goldfish` (spec-only check by fresh readers), "How to ask" interview stance in the need-spine skill, a Goldfish status line in `/spine-ready`.
 - **0.3.0** `/spine-apply`, `/spine-init`, the session reminder, thread statuses (needs the BAssist migration `add_status_to_comments`).
