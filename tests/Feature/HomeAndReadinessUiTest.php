@@ -114,6 +114,26 @@ class HomeAndReadinessUiTest extends TestCase
         $this->assertSame('neutral', ui_status_tone('Something custom'));
     }
 
+    public function test_glossary_captured_is_an_info_item_and_clears_with_a_term(): void
+    {
+        $user = $this->superAdmin();
+        $project = Project::query()->create(['workspace_id' => $user->workspace_id, 'name' => 'Glossary project', 'code' => 'GLO']);
+        $this->actingAs($user);
+        $service = app(ProjectReadinessService::class);
+
+        $item = collect($service->forProject($project)['items'])->firstWhere('key', 'glossary_captured');
+        $this->assertSame(1, $item['count']);
+        $this->assertSame('info', $item['severity']);
+        $this->assertSame('radd', $item['folder']);
+        $this->assertNotNull($item['fix_modal']);
+        $this->assertSame(0, $service->forProject($project)['severity']['critical']);
+
+        \App\Models\GlossaryTerm::query()->create(['project_id' => $project->id, 'term' => 'Lot', 'definition' => 'One vehicle.', 'status' => 'active']);
+
+        // A passing check drops out of the list of gaps.
+        $this->assertNull(collect($service->forProject($project->fresh())['items'])->firstWhere('key', 'glossary_captured'));
+    }
+
     protected function superAdmin(): User
     {
         $role = Role::query()->create([

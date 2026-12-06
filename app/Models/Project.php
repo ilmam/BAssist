@@ -166,6 +166,18 @@ class Project extends BaseModel
         return $this->hasMany(BusinessRule::class);
     }
 
+    #[Relation('HasMany')]
+    public function decisionTables(): HasMany
+    {
+        return $this->hasMany(DecisionTable::class);
+    }
+
+    #[Relation('HasMany')]
+    public function glossaryTerms(): HasMany
+    {
+        return $this->hasMany(GlossaryTerm::class);
+    }
+
     #[Relation('HasOne')]
     public function architecture(): HasOne
     {

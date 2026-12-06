@@ -116,6 +116,7 @@ Without the connector the method still works: Claude keeps the spine as files in
 
 ## Versions
 
+- **0.8.0** The checkout gains `glossary.md` (agreed terms, other names, names to avoid) and `decision-tables.md` (rules made exact as tables); the need-spine skill and the session reminder tell the reader to use the terms exactly and implement every table row. Needs the BAssist version that ships the Glossary and Decision Tables records.
 - **0.7.0** `/spine-checkout` (a read-only Markdown snapshot of the requirements in `docs/spine/`, refreshed only where it changed), three BAssist read tools behind it (`get-checkout-status`, `get-checkout-manifest`, `get-checkout-file`), the session hook reporting the checkout's age, the skills reading the checkout before querying, `/spine-plan` recording the spec version it was written against and `/spine-verify` warning when it moved. Needs the BAssist version that ships the three tools.
 - **0.6.0** `/spine-plan` (a plan file listing every file to touch), `/spine-goldfish --plan` (fresh readers check a plan), and `/spine-verify --plan --base` (warns on files changed outside the plan). Tests for the plan check are in `skills/spine-verify/tests/`.
 - **0.5.0** `/spine-goldfish` (spec-only check by fresh readers), "How to ask" interview stance in the need-spine skill, a Goldfish status line in `/spine-ready`.

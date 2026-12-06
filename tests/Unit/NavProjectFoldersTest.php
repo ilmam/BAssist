@@ -28,6 +28,7 @@ class NavProjectFoldersTest extends TestCase
         $this->assertSame(
             [
                 'Stakeholder',
+                'GlossaryTerm',
                 'StakeholderNeed',
                 'guardrails.index',
                 'solution_requirements.index',

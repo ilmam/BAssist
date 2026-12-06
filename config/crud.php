@@ -243,6 +243,14 @@ return [
             'nav_icon_v8' => 'lock-2',
         ],
 
+        'GlossaryTerm' => [
+            'home' => false,
+            'nav' => false,
+            'nav_label' => 'Glossary',
+            'nav_icon' => 'book-open',
+            'nav_icon_v8' => 'book-open',
+        ],
+
         'BusinessRule' => [
             'home' => false,
             'nav' => false,
@@ -307,6 +315,17 @@ return [
             'nav_label' => 'Journey Steps',
             'nav_icon' => 'element-8',
             'nav_icon_v8' => 'element-8',
+        ],
+
+        'DecisionTable' => [
+            'home' => false,
+            'nav' => false,
+            'nav_label' => 'Decision Tables',
+            'nav_icon' => 'row-vertical',
+            'nav_icon_v8' => 'row-vertical',
+            'controller' => \App\Http\Controllers\DecisionTableController::class,
+            // Edited in a grid: full-page form, never modal.
+            'use_modals' => false,
         ],
 
         // 'LegacyThing' => ['disabled' => true],

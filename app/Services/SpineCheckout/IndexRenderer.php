@@ -31,6 +31,12 @@ final class IndexRenderer
         if ($has('guardrails.md')) {
             $guide[] = '- guardrails.md holds scope, business rules, constraints, assumptions and risks. They apply to every feature: read it once per session.';
         }
+        if ($has('glossary.md')) {
+            $guide[] = '- glossary.md holds the agreed name of each concept, the other names people use and the names to avoid. Use these words in code, tests and messages.';
+        }
+        if ($has('decision-tables.md')) {
+            $guide[] = '- decision-tables.md holds rules made exact as tables: one row per case. Implement and test every row.';
+        }
         if ($has('need-chain.md')) {
             $guide[] = '- need-chain.md holds the lineage: business need -> objective -> stakeholder need, with stakeholders and RACI.';
         }
@@ -68,6 +74,8 @@ final class IndexRenderer
             $this->group('Non-functional requirements', $pack['non_functional_requirements'], $requirementFile),
             $this->group('Scope', $pack['scope_items'], 'guardrails.md'),
             $this->group('Business rules', $pack['business_rules'], 'guardrails.md'),
+            $this->group('Glossary', $pack['glossary'] ?? [], 'glossary.md', statusText: true),
+            $this->group('Decision tables', $pack['decision_tables'] ?? [], 'decision-tables.md', statusText: true),
             $this->group('Constraints', $pack['constraints'], 'guardrails.md'),
             $this->group('Assumptions', $pack['assumptions'], 'guardrails.md'),
             $this->group('Risks', $pack['risks'], 'guardrails.md'),
@@ -87,13 +95,15 @@ final class IndexRenderer
      * @param  iterable<object>  $records
      * @param  string|callable  $file
      */
-    protected function group(string $title, iterable $records, string|callable $file): string
+    protected function group(string $title, iterable $records, string|callable $file, bool $statusText = false): string
     {
         $lines = [];
         foreach ($records as $record) {
             $code = $record->getAttribute('code');
-            $name = SpineMarkdown::oneLine((string) ($record->getAttribute('title') ?? $record->getAttribute('name')));
-            $status = $record->getAttribute('status_id') === null ? null : EntityStatus::code((int) $record->getAttribute('status_id'));
+            $name = SpineMarkdown::oneLine((string) ($record->getAttribute('title') ?? $record->getAttribute('name') ?? $record->getAttribute('term')));
+            $status = $statusText
+                ? (string) $record->getAttribute('status')
+                : ($record->getAttribute('status_id') === null ? null : EntityStatus::code((int) $record->getAttribute('status_id')));
 
             $lines[] = '- '.implode(' | ', [
                 $code ?: '#'.$record->getKey(),

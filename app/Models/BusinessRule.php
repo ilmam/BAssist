@@ -10,6 +10,7 @@ use App\Models\Concerns\BelongsToTenant;
 use App\Support\BusinessRuleStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[RoutableAttribute]
 #[Commentable]
@@ -44,6 +45,12 @@ class BusinessRule extends BaseModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    #[Relation('HasMany')]
+    public function decisionTables(): HasMany
+    {
+        return $this->hasMany(DecisionTable::class);
     }
 
     public function statusLabel(): string

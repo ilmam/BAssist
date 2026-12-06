@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Assumption;
 use App\Models\BusinessRule;
 use App\Models\Constraint;
+use App\Models\DecisionTable;
 use App\Support\DtoMetadata;
 use App\Support\EntityAccess;
 use App\Support\ProjectContext;
@@ -59,6 +60,17 @@ class GuardrailsController extends Controller
                 label: __('ui.business_rules'),
                 description: __('ui.guardrails_business_rules_help'),
                 icon: entity_icon('BusinessRule'),
+                projectId: $projectId,
+                workspaceId: $workspaceId,
+            );
+        }
+
+        if (entity_can('DecisionTable', EntityAccess::VIEW)) {
+            $sections[] = $this->section(
+                model: 'DecisionTable',
+                label: __('ui.decision_tables'),
+                description: __('ui.guardrails_decision_tables_help'),
+                icon: entity_icon('DecisionTable'),
                 projectId: $projectId,
                 workspaceId: $workspaceId,
             );
@@ -146,6 +158,7 @@ class GuardrailsController extends Controller
             'Assumption' => Assumption::query(),
             'Constraint' => Constraint::query(),
             'BusinessRule' => BusinessRule::query(),
+            'DecisionTable' => DecisionTable::query(),
             default => throw new \InvalidArgumentException("Unknown guardrail model [{$model}]."),
         };
 

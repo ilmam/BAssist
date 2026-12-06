@@ -558,6 +558,19 @@ class ProjectReadinessService
             );
         }
 
+        if (entity_can('GlossaryTerm', EntityAccess::VIEW)) {
+            $hasTerms = \App\Models\GlossaryTerm::query()
+                ->where('project_id', $project->id)
+                ->exists();
+            $items[] = $this->item(
+                key: 'glossary_captured',
+                label: __('ui.readiness_no_glossary'),
+                count: $hasTerms ? 0 : 1,
+                severity: 'info',
+                url: model_route('GlossaryTerm', 'index').'?'.http_build_query($scopeQuery),
+            );
+        }
+
         return $items;
     }
 
@@ -653,6 +666,7 @@ class ProjectReadinessService
         'open_assumptions' => 'radd',
         'constraints_captured' => 'radd',
         'rules_captured' => 'radd',
+        'glossary_captured' => 'radd',
         'comments_awaiting_answer' => 'governance',
         'comments_awaiting_implementation' => 'governance',
         'comments_awaiting_verification' => 'governance',
@@ -671,6 +685,7 @@ class ProjectReadinessService
         'risks_captured' => 'Risk',
         'constraints_captured' => 'Constraint',
         'rules_captured' => 'BusinessRule',
+        'glossary_captured' => 'GlossaryTerm',
         'scope_items_captured' => 'ScopeItem',
     ];
 

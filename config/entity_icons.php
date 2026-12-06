@@ -44,6 +44,8 @@ return [
         'Assumption' => 'question-2',
         'Constraint' => 'lock-2',
         'BusinessRule' => 'scroll',              // rules / governance (book reserved for BABOK)
+        'GlossaryTerm' => 'book-open',           // the project's vocabulary
+        'DecisionTable' => 'row-vertical',       // a rule made exact
 
         // Diagrams (entity-level; hub uses surfaces.diagrams)
         'Architecture' => 'abstract-26',

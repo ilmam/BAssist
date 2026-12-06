@@ -101,6 +101,25 @@ class EntityRecordService
             ];
         }
 
+        // The grid of a decision table is edited in a custom editor, so these are not form fields.
+        if ($model === 'DecisionTable') {
+            $fields[] = [
+                'name' => 'conditions',
+                'type' => 'list',
+                'help' => 'The condition column labels, in order: a list of text (at least one, no blanks, no repeats), for example ["Starting bid set?", "Bid above current?"].',
+            ];
+            $fields[] = [
+                'name' => 'outcomes',
+                'type' => 'list',
+                'help' => 'The outcome column labels, in order: a list of text (at least one, no blanks, no repeats), for example ["Result"].',
+            ];
+            $fields[] = [
+                'name' => 'rows',
+                'type' => 'list',
+                'help' => 'The rows, sent in full (it replaces the stored rows; read the record first and send it back with your changes; at least one). Each row: {when: [one text per condition, in order], then: [one text per outcome, in order], note: optional text}. A missing cell becomes empty text, extra cells are cut, a fully blank row is dropped. Positions matter: the cell at index i belongs to the label at index i.',
+            ];
+        }
+
         return [
             'entity' => $model,
             'resource' => CrudEntityRegistry::resourceName($model),
@@ -198,6 +217,11 @@ class EntityRecordService
                 ->all();
         }
 
+        if ($model === 'DecisionTable') {
+            // The grid as a Markdown table, the form an assistant reads best.
+            $record['markdown'] = \App\Models\DecisionTable::query()->find($id)?->markdown();
+        }
+
         if ($model === 'Brief') {
             $record['projects'] = \App\Models\Brief::query()->with('projects:id,name,code')->find($id)
                 ?->projects
@@ -289,8 +313,8 @@ class EntityRecordService
         $id = $record instanceof Model ? $record->getKey() : ($record->id ?? null);
         $code = $record instanceof Model ? $record->getAttribute('code') : ($record->code ?? null);
         $title = $record instanceof Model
-            ? ($record->getAttribute('title') ?? $record->getAttribute('name'))
-            : ($record->title ?? $record->name ?? null);
+            ? ($record->getAttribute('title') ?? $record->getAttribute('name') ?? $record->getAttribute('term'))
+            : ($record->title ?? $record->name ?? $record->term ?? null);
 
         return array_filter([
             'entity' => $model,

@@ -5,6 +5,6 @@ This project is developed with the Need Spine method (need-spine plugin). BAssis
 3. Nothing reaches BAssist from the log until the user runs /spine-feedback. Decisions come back with /spine-apply.
 4. Never close a comment thread, never approve a record, and never write a business decision into the requirements unless the user gave it.
 5. Before ending a session, say how many gap-log rows are not yet filed, if any.
-6. If the project holds a spine checkout (the session context says so), read it before querying BAssist record by record: index.md first, then only the files you need, and guardrails.md once per session. Before a build decision confirm it is current with get-checkout-status. Comment status, assumptions at the gate and every write stay live (see the need-spine skill, "Reading the requirements").
+6. If the project holds a spine checkout (the session context says so), read it before querying BAssist record by record: index.md first, then only the files you need, and guardrails.md once per session; use the terms in glossary.md exactly, and implement every row of a rule's table in decision-tables.md. Before a build decision confirm it is current with get-checkout-status. Comment status, assumptions at the gate and every write stay live (see the need-spine skill, "Reading the requirements").
 
 The method itself is in the need-spine skill; load it when planning, building or changing anything.

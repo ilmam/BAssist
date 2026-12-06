@@ -665,4 +665,170 @@ class SpineCheckoutTest extends TestCase
             fn (string $path) => str_starts_with($path, 'design/')
         )));
     }
+
+    // --- glossary and decision tables ---------------------------------------
+
+    protected function term(string $term, array $more = []): \App\Models\GlossaryTerm
+    {
+        return \App\Models\GlossaryTerm::query()->create(array_merge([
+            'project_id' => $this->a['project']->id, 'term' => $term, 'definition' => 'Meaning of '.$term, 'status' => 'active',
+        ], $more));
+    }
+
+    protected function decisionTable(string $title, array $more = []): \App\Models\DecisionTable
+    {
+        return \App\Models\DecisionTable::query()->create(array_merge([
+            'project_id' => $this->a['project']->id, 'title' => $title, 'status' => 'active', 'hit_policy' => 'unique',
+            'conditions' => ['Starting bid set?', 'Bid above current?'], 'outcomes' => ['Result'],
+            'rows' => [
+                ['when' => ['yes', 'yes'], 'then' => ['accept'], 'note' => ''],
+                ['when' => ['yes', 'no'], 'then' => ['reject: below starting bid'], 'note' => 'Show the minimum'],
+            ],
+        ], $more));
+    }
+
+    public function test_no_glossary_or_decision_table_files_when_there_are_none(): void
+    {
+        $files = $this->checkout();
+
+        $this->assertArrayNotHasKey('glossary.md', $files);
+        $this->assertArrayNotHasKey('decision-tables.md', $files);
+    }
+
+    public function test_glossary_md_lists_terms_with_aliases_and_avoid(): void
+    {
+        $this->term('Lot', ['aliases' => 'vehicle, unit', 'avoid' => 'Item (too vague)']);
+        $this->term('bid');
+
+        $file = $this->checkout()['glossary.md'];
+
+        $lot = $this->section($file, '#'.\App\Models\GlossaryTerm::query()->where('term', 'Lot')->value('id').' Lot');
+        $this->assertStringContainsString('status: active', $lot);
+        $this->assertStringContainsString('definition: Meaning of Lot', $lot);
+        $this->assertStringContainsString('also called: vehicle, unit', $lot);
+        $this->assertStringContainsString('avoid: Item (too vague)', $lot);
+        $this->assertLessThan(strpos($file, ' Lot'), strpos($file, ' bid'), 'terms are sorted, ignoring case');
+    }
+
+    public function test_decision_tables_md_renders_the_table_and_its_rule(): void
+    {
+        $rule = BusinessRule::query()->create(['project_id' => $this->a['project']->id, 'title' => 'Bid acceptance']);
+        $table = $this->decisionTable('Bid acceptance table', ['business_rule_id' => $rule->id, 'description' => 'When a bid is taken']);
+
+        $file = $this->checkout()['decision-tables.md'];
+        $section = $this->section($file, '#'.$table->id.' Bid acceptance table');
+
+        $this->assertStringContainsString('hit policy: unique', $section);
+        $this->assertStringContainsString('rule: #'.$rule->id.' Bid acceptance', $section);
+        $this->assertStringContainsString('description: When a bid is taken', $section);
+        $this->assertStringContainsString($table->markdown(), $section);
+        $this->assertStringContainsString('Row 2: Show the minimum', $section);
+    }
+
+    public function test_retired_terms_and_tables_are_left_out_of_the_checkout_and_retiring_moves_the_token(): void
+    {
+        $service = app(SpineCheckoutService::class);
+        $term = $this->term('Old name');
+        $this->term('Kept name');
+        $table = $this->decisionTable('Old table');
+        $this->decisionTable('Kept table');
+        $token = fn (): string => $service->changeState($this->a['project']->fresh())['token'];
+
+        $before = $token();
+        \Illuminate\Support\Carbon::setTestNow(now()->startOfSecond()->addSeconds(10));
+        $term->update(['status' => 'retired']);
+        $table->update(['status' => 'retired']);
+        $this->assertNotSame($before, $token());
+        \Illuminate\Support\Carbon::setTestNow();
+
+        $files = $this->checkout();
+        $this->assertStringNotContainsString('Old name', $files['glossary.md']);
+        $this->assertStringContainsString('Kept name', $files['glossary.md']);
+        $this->assertStringNotContainsString('Old table', $files['decision-tables.md']);
+        $this->assertStringContainsString('Kept table', $files['decision-tables.md']);
+        $this->assertStringNotContainsString('Old name', $files['index.md']);
+        $this->assertStringNotContainsString('Old table', $files['index.md']);
+
+        $term->delete();
+        $this->assertStringNotContainsString('Old name', $this->checkout()['glossary.md']);
+    }
+
+    public function test_editing_one_cell_changes_only_decision_tables_md(): void
+    {
+        $table = $this->decisionTable('Bid table');
+        $this->term('Lot');
+        $before = array_map(fn ($c) => SpineCheckoutService::hash($c), $this->checkout());
+
+        $rows = $table->rows;
+        $rows[0]['then'] = ['accept with warning'];
+        $table->update(['rows' => $rows]);
+        $after = array_map(fn ($c) => SpineCheckoutService::hash($c), $this->checkout());
+
+        $changed = array_keys(array_filter($after, fn ($hash, $path) => ($before[$path] ?? null) !== $hash, ARRAY_FILTER_USE_BOTH));
+        $this->assertSame(['decision-tables.md'], $changed);
+    }
+
+    public function test_adding_a_term_moves_the_change_token(): void
+    {
+        $service = app(SpineCheckoutService::class);
+        $before = $service->changeState($this->a['project']->fresh())['token'];
+
+        $this->term('Lot');
+
+        $this->assertNotSame($before, $service->changeState($this->a['project']->fresh())['token']);
+    }
+
+    public function test_editing_a_cell_moves_the_change_token(): void
+    {
+        $service = app(SpineCheckoutService::class);
+        $table = $this->decisionTable('Bid table');
+        $before = $service->changeState($this->a['project']->fresh())['token'];
+
+        \Illuminate\Support\Carbon::setTestNow(now()->startOfSecond()->addSeconds(10));
+        $rows = $table->rows;
+        $rows[0]['then'] = ['accept with warning'];
+        $table->update(['rows' => $rows]);
+        \Illuminate\Support\Carbon::setTestNow();
+
+        $this->assertNotSame($before, $service->changeState($this->a['project']->fresh())['token']);
+    }
+
+    public function test_user_without_view_permission_gets_neither_file(): void
+    {
+        $this->term('Lot');
+        $this->decisionTable('Bid table');
+        BusinessRule::query()->create(['project_id' => $this->a['project']->id, 'title' => 'Pricing rule']);
+
+        $role = \App\Models\Role::query()->create(['name' => 'Rules reader', 'slug' => 'rules-reader']);
+        \App\Models\RoleEntityPermission::query()->create([
+            'role_id' => $role->id, 'entity' => 'BusinessRule',
+            'can_view' => true, 'can_create' => false, 'can_update' => false, 'can_delete' => false,
+        ]);
+        $this->actingAs(\App\Models\User::factory()->create([
+            'role_id' => $role->id, 'tenant_id' => $this->a['tenant']->id, 'workspace_id' => $this->a['workspace']->id,
+        ]));
+
+        $files = $this->checkout();
+
+        $this->assertArrayNotHasKey('glossary.md', $files);
+        $this->assertArrayNotHasKey('decision-tables.md', $files);
+        $this->assertStringNotContainsString('glossary.md', $files['index.md']);
+    }
+
+    public function test_index_lists_glossary_and_decision_tables_when_present_and_is_unchanged_when_absent(): void
+    {
+        $without = $this->checkout()['index.md'];
+        $term = $this->term('Lot');
+        $table = $this->decisionTable('Bid table');
+
+        $index = $this->checkout()['index.md'];
+
+        $this->assertMatchesRegularExpression('/^- #'.$term->id.' \| Lot \| active \| glossary\.md$/m', $index);
+        $this->assertMatchesRegularExpression('/^- #'.$table->id.' \| Bid table \| active \| decision-tables\.md$/m', $index);
+        $this->assertStringContainsString('glossary.md', $index);
+
+        $term->forceDelete();
+        $table->forceDelete();
+        $this->assertSame($without, $this->checkout()['index.md']);
+    }
 }

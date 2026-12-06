@@ -94,6 +94,9 @@ return [
                         'entity' => 'Stakeholder',
                     ],
                     [
+                        'entity' => 'GlossaryTerm',
+                    ],
+                    [
                         'entity' => 'StakeholderNeed',
                     ],
                     [

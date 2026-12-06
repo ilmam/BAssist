@@ -11,8 +11,10 @@ use App\Models\BusinessRule;
 use App\Models\Comment;
 use App\Models\Constraint;
 use App\Models\DataDictionary;
+use App\Models\DecisionTable;
 use App\Models\Feature;
 use App\Models\FunctionalRequirement;
+use App\Models\GlossaryTerm;
 use App\Models\Journey;
 use App\Models\JourneyStep;
 use App\Models\NonFunctionalRequirement;
@@ -32,6 +34,7 @@ use App\Models\SwimlaneFlow;
 use App\Models\SwimlaneFlowStep;
 use App\Services\CommentService;
 use App\Services\ProjectExportService;
+use App\Support\BusinessRuleStatus;
 use App\Support\EntityAccess;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -63,6 +66,8 @@ class SpineCheckoutService
         'assumptions' => 'Assumption',
         'constraints' => 'Constraint',
         'business_rules' => 'BusinessRule',
+        'glossary' => 'GlossaryTerm',
+        'decision_tables' => 'DecisionTable',
         'risks' => 'Risk',
         'functional_requirements' => 'FunctionalRequirement',
         'non_functional_requirements' => 'NonFunctionalRequirement',
@@ -92,7 +97,7 @@ class SpineCheckoutService
      */
     public function files(Project $project): array
     {
-        $pack = $this->visible($this->export->build($project));
+        $pack = $this->withoutRetired($this->visible($this->export->build($project)));
 
         $files = [];
         foreach ($this->renderers() as $renderer) {
@@ -191,7 +196,7 @@ class SpineCheckoutService
         foreach ([
             BusinessNeed::class, BusinessObjective::class, StakeholderNeed::class, Stakeholder::class, RaciItem::class,
             RaciAssignment::class, Feature::class, FunctionalRequirement::class, NonFunctionalRequirement::class,
-            ScopeItem::class, BusinessRule::class, Constraint::class, Assumption::class, Risk::class, Screen::class,
+            ScopeItem::class, BusinessRule::class, GlossaryTerm::class, DecisionTable::class, Constraint::class, Assumption::class, Risk::class, Screen::class,
             Journey::class, SwimlaneFlow::class, SwimlaneFlowStep::class, StateFlow::class, DataDictionary::class,
             Architecture::class, StrategicBaseline::class, Comment::class, ActivityLog::class,
         ] as $model) {
@@ -258,6 +263,24 @@ class SpineCheckoutService
         return $pack;
     }
 
+    /**
+     * Retired terms and tables are not exported to the checkout: they stay in BAssist and in the
+     * export pack. (Retiring still moves the change token: it updates the record.)
+     *
+     * @param  array<string, mixed>  $pack
+     * @return array<string, mixed>
+     */
+    protected function withoutRetired(array $pack): array
+    {
+        foreach (['glossary', 'decision_tables'] as $key) {
+            if (isset($pack[$key])) {
+                $pack[$key] = $pack[$key]->reject(fn ($record) => $record->status === BusinessRuleStatus::RETIRED)->values();
+            }
+        }
+
+        return $pack;
+    }
+
     /** The first 16 hex characters of the sha256 of the content. */
     public static function hash(string $content): string
     {
@@ -280,6 +303,8 @@ class SpineCheckoutService
         return [
             new NeedChainRenderer,
             new GuardrailsRenderer,
+            new GlossaryRenderer,
+            new DecisionTablesRenderer,
             new FeatureFileRenderer,
             new RequirementsRenderer,
             new DesignRenderer,

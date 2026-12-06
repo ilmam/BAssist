@@ -1305,6 +1305,89 @@ class McpServerTest extends TestCase
             ->assertOk();
     }
 
+    // --- glossary and decision tables ---------------------------------------
+
+    protected function tableInput(array $override = []): array
+    {
+        return array_merge([
+            'project_id' => $this->a['project']->id,
+            'title' => 'Bid acceptance',
+            'hit_policy' => 'unique',
+            'status' => 'draft',
+            'conditions' => ['Starting bid set?', 'Bid above current?'],
+            'outcomes' => ['Result'],
+            'rows' => [
+                ['when' => ['yes', 'yes'], 'then' => ['accept'], 'note' => ''],
+                ['when' => ['yes'], 'then' => ['reject: not above current'], 'note' => 'cell missing'],
+            ],
+        ], $override);
+    }
+
+    public function test_describe_entity_and_create_record_work_for_glossary_and_decision_tables(): void
+    {
+        BAssistServer::actingAs($this->userA)
+            ->tool(DescribeEntityTool::class, ['entity' => 'GlossaryTerm'])
+            ->assertOk()
+            ->assertSee(['term', 'definition', 'aliases']);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(DescribeEntityTool::class, ['entity' => 'DecisionTable'])
+            ->assertOk()
+            ->assertSee(['conditions', 'outcomes', 'rows', 'hit_policy']);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(CreateRecordTool::class, ['entity' => 'GlossaryTerm', 'data' => [
+                'project_id' => $this->a['project']->id,
+                'term' => 'Lot',
+                'definition' => 'One vehicle offered at auction.',
+                'status' => 'active',
+            ]])
+            ->assertOk()
+            ->assertSee('Lot');
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(CreateRecordTool::class, ['entity' => 'DecisionTable', 'data' => $this->tableInput()])
+            ->assertOk()
+            ->assertSee('Bid acceptance');
+    }
+
+    public function test_a_decision_table_with_a_missing_row_cell_is_padded_and_one_with_no_rows_is_refused(): void
+    {
+        BAssistServer::actingAs($this->userA)
+            ->tool(CreateRecordTool::class, ['entity' => 'DecisionTable', 'data' => $this->tableInput()])
+            ->assertOk();
+
+        $table = \App\Models\DecisionTable::query()->where('title', 'Bid acceptance')->sole();
+        $this->assertSame(['yes', ''], $table->rows[1]['when']);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(CreateRecordTool::class, ['entity' => 'DecisionTable', 'data' => $this->tableInput(['title' => 'Empty', 'rows' => []])])
+            ->assertHasErrors();
+        $this->assertSame(0, \App\Models\DecisionTable::query()->where('title', 'Empty')->count());
+    }
+
+    public function test_get_record_on_a_decision_table_returns_its_markdown(): void
+    {
+        $table = \App\Models\DecisionTable::query()->create($this->tableInput());
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(GetRecordTool::class, ['entity' => 'DecisionTable', 'id' => $table->id])
+            ->assertOk()
+            ->assertSee(['markdown', '=> Result', 'Starting bid set?']);
+    }
+
+    public function test_list_records_filters_glossary_by_project(): void
+    {
+        \App\Models\GlossaryTerm::query()->create(['project_id' => $this->a['project']->id, 'term' => 'Alpha term', 'definition' => 'x', 'status' => 'active']);
+        \App\Models\GlossaryTerm::query()->create(['project_id' => $this->b['project']->id, 'term' => 'Bravo term', 'definition' => 'x', 'status' => 'active']);
+
+        BAssistServer::actingAs($this->userA)
+            ->tool(ListRecordsTool::class, ['entity' => 'GlossaryTerm', 'filters' => ['project_id' => $this->a['project']->id]])
+            ->assertOk()
+            ->assertSee('Alpha term')
+            ->assertDontSee('Bravo term');
+    }
+
     protected function seedTenant(string $name): array
     {
         $tenant = Tenant::query()->create(['name' => $name, 'slug' => strtolower($name)]);

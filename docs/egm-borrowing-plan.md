@@ -49,6 +49,8 @@ Success: a fresh agent restates a feature correctly, and the guesses it lists ar
 
 ## Phase C: record alternatives in BAssist (about 3 to 4 days)
 
+**Deferred 2026-12-02 (owner's decision).** Not started. `/spine-plan` already records "Alternatives considered" in `docs/design/<CODE>.md`, so the reasoning is kept without app changes. Revisit after `/spine-goldfish` and `/spine-plan` have been used on a real feature and there is evidence that people want alternatives visible in BAssist.
+
 This is the only phase that changes the app. Do it after A and B prove the habit is used.
 
 **Decision to make first (see open questions):** a text field or a structured record.
