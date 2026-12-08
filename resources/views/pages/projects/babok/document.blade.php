@@ -22,6 +22,15 @@
     $readiness = $pack['readiness'] ?? ['items' => [], 'total_gaps' => 0];
     $change_requests = $change_requests ?? collect();
     $sections = $document['sections'] ?? [];
+    $non_functional_requirements = $pack['non_functional_requirements'] ?? collect();
+    $briefs = $pack['briefs'] ?? collect();
+    $glossary = $pack['glossary'] ?? collect();
+    $decision_tables = $pack['decision_tables'] ?? collect();
+    $sequence_diagrams = $pack['sequence_diagrams'] ?? [];
+    $screens = $pack['screens'] ?? [];
+    $journeys = $pack['journeys'] ?? [];
+    $data_dictionaries = $pack['data_dictionaries'] ?? [];
+    $detailed = $document['detailed'] ?? false;
 @endphp
 
 @section('title', ($project->name ?? __('ui.project')).' — '.$document['title'])
@@ -96,7 +105,7 @@
         </header>
         @include('pages.projects.babok.partials.'.$section['partial'])
     @endforeach
-    @include('pages.projects.partials.print-comments-appendix')
+    @include('pages.projects.partials.print-comments-appendix', ['all' => $document['all_comments'] ?? false])
 @endsection
 
 @push('styles')
@@ -245,6 +254,15 @@
         }
     </style>
 @endpush
+
+@if ($document['landscape'] ?? false)
+    @push('styles')
+        <style>
+            @page { size: A4 landscape; margin: 12mm; }
+            .print-pack:not(.has-comment-margin) { max-width: 1200px; }
+        </style>
+    @endpush
+@endif
 
 @push('scripts')
     @vite(['resources/js/project-export-print.js'])

@@ -19,6 +19,10 @@ BABOK reference: Guide §10.43.3, Responsibility (RACI) Matrix (Stakeholder List
 
 The entities are still registered in `config/crud.php` and `config/entity_icons.php`, so their CRUD routes exist. They are simply not linked from anywhere.
 
+## What is switched on
+
+The **RACI Matrix** export pack (`raci-matrix` in `config/babok_documents.php`, view `babok/partials/raci-matrix.blade.php`): landscape, with a legend, activities grouped by the `Step > Activity` form of the item title, and item descriptions as notes. Tests: `tests/Feature/RaciPackTest.php`.
+
 ## What was switched off
 
 - Menu entries for **RACI Items** and **RACI Assignments** under Requirements Modeling (`config/navigation.php`).

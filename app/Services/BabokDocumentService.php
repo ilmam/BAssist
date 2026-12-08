@@ -3,6 +3,11 @@
 namespace App\Services;
 
 use App\Models\Project;
+use App\Support\AssumptionStatus;
+use App\Support\BusinessRuleStatus;
+use App\Support\ConstraintStatus;
+use App\Support\EntityAccess;
+use App\Support\RiskStatus;
 use InvalidArgumentException;
 
 /**
@@ -83,6 +88,14 @@ class BabokDocumentService
         $pack = $this->basePack($project);
         $payload = $this->payloadFor($key, $pack, $project);
 
+        $reader = (bool) ($meta['reader_package'] ?? false);
+        $sections = collect($meta['sections']);
+        if ($reader) {
+            $sections = $sections->filter(
+                fn (array $section) => $this->sectionItemCount($section['key'], $payload['pack'], $project) > 0
+            )->values();
+        }
+
         return [
             'project' => $project,
             'generated_at' => $pack['generated_at'],
@@ -91,7 +104,10 @@ class BabokDocumentService
                 'title' => __($meta['title']),
                 'babok' => $meta['babok'],
                 'purpose' => __($meta['purpose']),
-                'sections' => collect($meta['sections'])
+                'detailed' => (bool) ($meta['detailed'] ?? false),
+                'landscape' => (bool) ($meta['landscape'] ?? false),
+                'all_comments' => $reader,
+                'sections' => $sections
                     ->map(fn (array $section) => [
                         'key' => $section['key'],
                         'heading' => __($section['heading']),
@@ -150,7 +166,8 @@ class BabokDocumentService
     protected function payloadFor(string $key, array $pack, Project $project): array
     {
         $meta = $this->documentMeta($key);
-        $filtered = $pack;
+        $filtered = ($meta['reader_package'] ?? false) ? $this->liveRecordsOnly($pack) : $pack;
+        $filtered['detailed'] = (bool) ($meta['detailed'] ?? false);
         $omitted = 0;
 
         foreach ($meta['sections'] as $section) {
@@ -175,6 +192,47 @@ class BabokDocumentService
     }
 
     /**
+     * A reader package prints what is in force and what the reader may view: no retired,
+     * invalidated, closed or deprecated records. (Deprecated requirements and features are
+     * already left out by the export service.)
+     *
+     * @param  array<string, mixed>  $pack
+     * @return array<string, mixed>
+     */
+    protected function liveRecordsOnly(array $pack): array
+    {
+        $pack['business_rules'] = $pack['business_rules']->where('status', '!=', BusinessRuleStatus::RETIRED)->values();
+        $pack['decision_tables'] = $pack['decision_tables']->where('status', '!=', BusinessRuleStatus::RETIRED)->values();
+        $pack['glossary'] = $pack['glossary']->where('status', '!=', BusinessRuleStatus::RETIRED)->values();
+        $pack['constraints'] = $pack['constraints']->where('status', '!=', ConstraintStatus::RETIRED)->values();
+        $pack['assumptions'] = $pack['assumptions']->where('status', '!=', AssumptionStatus::INVALIDATED)->values();
+        $pack['risks'] = $pack['risks']->where('status', '!=', RiskStatus::CLOSED)->values();
+        $pack['stakeholder_needs'] = $pack['stakeholder_needs']->reject->isDeprecated()->values();
+
+        foreach (['state_flows', 'swimlane_flows', 'sequence_diagrams', 'screens', 'journeys', 'data_dictionaries'] as $key) {
+            $pack[$key] = array_values(array_filter(
+                $pack[$key] ?? [],
+                fn (array $item): bool => ! $item['model']->isDeprecated()
+            ));
+        }
+
+        $user = auth()->user();
+        $may = fn (string $entity): bool => EntityAccess::can($user, $entity, EntityAccess::VIEW);
+        foreach (['glossary' => 'GlossaryTerm', 'decision_tables' => 'DecisionTable'] as $key => $entity) {
+            if (! $may($entity)) {
+                $pack[$key] = collect();
+            }
+        }
+        foreach (['sequence_diagrams' => 'SequenceDiagram', 'screens' => 'Screen', 'journeys' => 'Journey', 'data_dictionaries' => 'DataDictionary'] as $key => $entity) {
+            if (! $may($entity)) {
+                $pack[$key] = [];
+            }
+        }
+
+        return $pack;
+    }
+
+    /**
      * @param  array<string, mixed>  $pack
      */
     protected function sectionItemCount(string $sectionKey, array $pack, Project $project): int
@@ -189,6 +247,7 @@ class BabokDocumentService
                 + $pack['scope_items']->count()
                 + $pack['assumptions']->count(),
             'stakeholder-engagement' => $pack['stakeholders']->count(),
+            'raci-matrix' => $pack['raci_items']->count(),
             'stakeholder-requirements' => $pack['stakeholder_needs']->count(),
             'solution-requirements' => $pack['functional_requirements']->count()
                 + ($pack['non_functional_requirements']?->count() ?? 0)
@@ -201,6 +260,28 @@ class BabokDocumentService
             'traceability-matrix' => count($pack['matrix']['rows'] ?? []),
             'governance' => count($pack['readiness']['items'] ?? [])
                 + $project->changeRequests->count(),
+            'why-and-scope' => $pack['needs']->count()
+                + $pack['objectives']->count()
+                + $pack['scope_items']->count()
+                + ($pack['strategic_baseline'] ? 1 : 0),
+            'how-it-works' => count($pack['state_flows']) + count($pack['swimlane_flows']),
+            'capabilities' => $pack['stakeholder_needs']->count()
+                + $pack['functional_requirements']->count()
+                + $pack['non_functional_requirements']->count()
+                + count($pack['features']),
+            'rules' => $pack['business_rules']->count()
+                + $pack['decision_tables']->count()
+                + $pack['constraints']->count()
+                // A builder reads the unconfirmed assumptions with the rules.
+                + (($pack['detailed'] ?? false) ? $pack['assumptions']->where('status', AssumptionStatus::OPEN)->count() : 0),
+            'screens' => count($pack['screens']),
+            'system-design' => count($pack['data_dictionaries'])
+                + count($pack['architecture']['views'] ?? [])
+                + count($pack['sequence_diagrams']),
+            'vocabulary' => $pack['glossary']->count(),
+            'to-confirm' => $pack['assumptions']->where('status', AssumptionStatus::OPEN)->count()
+                + $pack['risks']->count()
+                + $pack['briefs']->filter(fn ($brief) => filled($brief->open_questions))->count(),
             default => 0,
         };
     }

@@ -109,5 +109,57 @@ return [
                 ],
             ],
         ],
+
+        'raci-matrix' => [
+            'title' => 'ui.pack_raci',
+            'menu_title' => 'ui.pack_raci',
+            'babok' => 'Technique 10.43.3 — Responsibility (RACI) Matrix',
+            'purpose' => 'ui.pack_raci_help',
+            'landscape' => true,
+            'sections' => [
+                ['key' => 'raci-matrix', 'heading' => 'ui.raci_matrix', 'babok' => 'Technique 10.43.3', 'partial' => 'raci-matrix'],
+            ],
+        ],
+
+        /*
+         | Reader packages: each is complete on its own for one kind of reader, so shared parts
+         | (diagrams, requirements, rules, vocabulary) are printed in both.
+         |   reader_package — live records only, empty sections dropped, every open comment listed
+         |   detailed       — what a builder needs on top (acceptance, full scenarios, design)
+         */
+        'requirements-validation' => [
+            'title' => 'ui.pack_validation',
+            'menu_title' => 'ui.pack_validation',
+            'babok' => 'Tasks 7.3 Validate Requirements & 5.5 Approve Requirements',
+            'purpose' => 'ui.pack_validation_help',
+            'reader_package' => true,
+            'detailed' => false,
+            'sections' => [
+                ['key' => 'why-and-scope', 'heading' => 'ui.pack_why_and_scope', 'babok' => 'Chapter 6 Strategy Analysis', 'partial' => 'pack-why-and-scope'],
+                ['key' => 'how-it-works', 'heading' => 'ui.pack_how_it_works', 'babok' => 'Techniques 10.35 & 10.44', 'partial' => 'pack-how-it-works'],
+                ['key' => 'capabilities', 'heading' => 'ui.pack_capabilities', 'babok' => 'Task 7.1 Specify and Model Requirements', 'partial' => 'pack-capabilities'],
+                ['key' => 'rules', 'heading' => 'ui.pack_rules', 'babok' => 'Techniques 10.9 & 10.17', 'partial' => 'pack-rules'],
+                ['key' => 'screens', 'heading' => 'ui.pack_screens', 'babok' => 'Technique 10.36 Prototyping', 'partial' => 'pack-screens'],
+                ['key' => 'vocabulary', 'heading' => 'ui.pack_vocabulary', 'babok' => 'Technique 10.23 Glossary', 'partial' => 'pack-vocabulary'],
+                ['key' => 'to-confirm', 'heading' => 'ui.pack_to_confirm', 'babok' => 'Task 7.3 Validate Requirements', 'partial' => 'pack-to-confirm'],
+            ],
+        ],
+        'solution-requirements-designs' => [
+            'title' => 'ui.pack_design',
+            'menu_title' => 'ui.pack_design',
+            'babok' => 'Chapter 7 — Requirements Analysis & Design Definition',
+            'purpose' => 'ui.pack_design_help',
+            'reader_package' => true,
+            'detailed' => true,
+            'sections' => [
+                ['key' => 'why-and-scope', 'heading' => 'ui.pack_why_and_scope', 'babok' => 'Chapter 6 Strategy Analysis', 'partial' => 'pack-why-and-scope'],
+                ['key' => 'how-it-works', 'heading' => 'ui.pack_how_it_works', 'babok' => 'Techniques 10.35 & 10.44', 'partial' => 'pack-how-it-works'],
+                ['key' => 'capabilities', 'heading' => 'ui.pack_capabilities', 'babok' => 'Task 7.1 Specify and Model Requirements', 'partial' => 'pack-capabilities'],
+                ['key' => 'rules', 'heading' => 'ui.pack_rules', 'babok' => 'Techniques 10.9 & 10.17', 'partial' => 'pack-rules'],
+                ['key' => 'screens', 'heading' => 'ui.pack_screens', 'babok' => 'Technique 10.36 Prototyping', 'partial' => 'pack-screens'],
+                ['key' => 'system-design', 'heading' => 'ui.pack_system_design', 'babok' => 'Techniques 10.12, 10.15 & 10.42', 'partial' => 'pack-system-design'],
+                ['key' => 'vocabulary', 'heading' => 'ui.pack_vocabulary', 'babok' => 'Technique 10.23 Glossary', 'partial' => 'pack-vocabulary'],
+            ],
+        ],
     ],
 ];

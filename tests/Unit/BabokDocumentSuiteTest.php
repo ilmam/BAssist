@@ -7,15 +7,18 @@ use Tests\TestCase;
 
 class BabokDocumentSuiteTest extends TestCase
 {
-    public function test_catalog_defines_three_baseline_packages(): void
+    public function test_catalog_defines_the_baseline_and_reader_packages(): void
     {
         $documents = config('babok_documents.documents');
 
-        $this->assertCount(3, $documents);
+        $this->assertCount(6, $documents);
         $this->assertEqualsCanonicalizing([
             'strategy-analysis',
             'requirements-design',
             'traceability-governance',
+            'requirements-validation',
+            'solution-requirements-designs',
+            'raci-matrix',
         ], array_keys($documents));
     }
 

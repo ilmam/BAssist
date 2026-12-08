@@ -68,12 +68,18 @@ function fitExportSvg(svg, forPrint = false) {
     svg.style.marginInline = 'auto';
     svg.style.setProperty('max-width', '100%', 'important');
 
-    const compact = Boolean(size && size.height / size.width >= 1.15);
+    // Sequence diagrams are full of small text: they always stretch to the width of the container.
+    const isSequence = svg.getAttribute('aria-roledescription') === 'sequence';
+    const compact = Boolean(!isSequence && size && size.height / size.width >= 1.15);
     host?.classList.toggle('diagram--compact', compact);
     host?.closest('.artifact')?.classList.toggle('artifact--compact-diagram', compact);
     svg.toggleAttribute('data-compact', compact);
 
-    if (size) {
+    if (size && isSequence) {
+        svg.style.aspectRatio = `${size.width} / ${size.height}`;
+        svg.style.setProperty('width', '100%', 'important');
+        svg.style.setProperty('height', 'auto', 'important');
+    } else if (size) {
         svg.style.aspectRatio = `${size.width} / ${size.height}`;
         const columnWidth = host?.clientWidth || 800;
         const maxWidth = compact

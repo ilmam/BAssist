@@ -13,6 +13,16 @@ async function drawSequenceDiagrams() {
         const mermaid = (await import('mermaid')).default;
         mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base' });
         await mermaid.run({ nodes });
+
+        // Mermaid caps the drawing at its natural width; fill the container instead.
+        nodes.forEach((node) => {
+            const svg = node.querySelector('svg');
+            if (svg) {
+                svg.style.width = '100%';
+                svg.style.maxWidth = '100%';
+                svg.style.height = 'auto';
+            }
+        });
     } catch (error) {
         console.error(error);
     }

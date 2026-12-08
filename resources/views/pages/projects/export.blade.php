@@ -44,6 +44,12 @@
         $hasStakeholderNeeds = $stakeholder_needs->isNotEmpty();
         $hasStateFlows = $state_flows !== [];
         $hasSwimlaneFlows = $swimlane_flows !== [];
+        $glossary = $glossary ?? collect();
+        $hasGlossary = $glossary->isNotEmpty() && entity_can('GlossaryTerm', 'view');
+        $sequence_diagrams = $sequence_diagrams ?? [];
+        $hasSequenceDiagrams = $sequence_diagrams !== [] && entity_can('SequenceDiagram', 'view');
+        $decision_tables = $decision_tables ?? collect();
+        $hasDecisionTables = $decision_tables->isNotEmpty() && entity_can('DecisionTable', 'view');
         $architecture = $architecture ?? null;
         $hasArchitecture = is_array($architecture) && ($architecture['views'] ?? []) !== [];
         $hasAssumptions = $assumptions->isNotEmpty();
@@ -76,6 +82,9 @@
             || $hasStakeholderNeeds
             || $hasStateFlows
             || $hasSwimlaneFlows
+            || $hasGlossary
+            || $hasSequenceDiagrams
+            || $hasDecisionTables
             || $hasArchitecture
             || $hasAssumptions
             || $hasRisks
@@ -97,6 +106,7 @@
             $hasBriefs ? ['id' => 'section-briefs', 'label' => $briefs->count() > 1 ? __('ui.briefs') : __('ui.brief')] : null,
             $hasStrategicBaseline ? ['id' => 'section-strategic-baseline', 'label' => __('ui.strategic_baseline')] : null,
             $hasScopeItems ? ['id' => 'section-scope-items', 'label' => __('ui.scope_items')] : null,
+            $hasGlossary ? ['id' => 'section-glossary', 'label' => __('ui.glossary')] : null,
             $hasNeeds ? ['id' => 'section-business-needs', 'label' => __('ui.business_needs')] : null,
             $hasObjectives ? ['id' => 'section-business-objectives', 'label' => __('ui.business_objectives')] : null,
             $hasStakeholders ? ['id' => 'section-stakeholders', 'label' => __('ui.stakeholders')] : null,
@@ -104,10 +114,12 @@
             $hasArchitecture ? ['id' => 'section-architecture', 'label' => __('ui.architecture_c4')] : null,
             $hasStateFlows ? ['id' => 'section-state-flows', 'label' => __('ui.state_flows')] : null,
             $hasSwimlaneFlows ? ['id' => 'section-swimlane-flows', 'label' => __('ui.swimlane_flows')] : null,
+            $hasSequenceDiagrams ? ['id' => 'section-sequence-diagrams', 'label' => __('ui.sequence_diagrams')] : null,
             $hasAssumptions ? ['id' => 'section-assumptions', 'label' => __('ui.assumptions')] : null,
             $hasRisks ? ['id' => 'section-risks', 'label' => __('ui.risk_assessment')] : null,
             $hasConstraints ? ['id' => 'section-constraints', 'label' => __('ui.constraints')] : null,
             $hasBusinessRules ? ['id' => 'section-business-rules', 'label' => __('ui.business_rules')] : null,
+            $hasDecisionTables ? ['id' => 'section-decision-tables', 'label' => __('ui.decision_tables')] : null,
             $hasFunctionalRequirements ? ['id' => 'section-functional-requirements', 'label' => __('ui.functional_requirements')] : null,
             $hasNonFunctionalRequirements ? ['id' => 'section-non-functional-requirements', 'label' => __('ui.non_functional_requirements')] : null,
             $hasFeatures ? ['id' => 'section-features', 'label' => __('ui.features')] : null,
@@ -307,6 +319,35 @@
                         @endforeach
                     </td>
                 </tr>
+            </tbody>
+        </table>
+    @endif
+
+    @if ($hasGlossary)
+        <h2 id="section-glossary" class="section-title">{{ __('ui.glossary') }}</h2>
+        <table class="matrix">
+            <thead>
+                <tr>
+                    <th style="width: 20%;">{{ __('ui.glossary_term') }}</th>
+                    <th>{{ __('ui.glossary_definition') }}</th>
+                    <th style="width: 16%;">{{ __('ui.glossary_aliases') }}</th>
+                    <th style="width: 14%;">{{ __('ui.glossary_avoid') }}</th>
+                    <th style="width: 9%;">{{ __('ui.status') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($glossary as $item)
+                    <tr>
+                        <td>
+                            @include('pages.projects.partials.print-item-comments', ['item' => $item])
+                            <strong>{{ $item->term }}</strong>
+                        </td>
+                        <td style="white-space: pre-line;">{{ $item->definition }}</td>
+                        <td>{{ $item->aliases ?: '—' }}</td>
+                        <td>{{ $item->avoid ?: '—' }}</td>
+                        <td>{{ $item->statusLabel() }}</td>
+                    </tr>
+                @endforeach
             </tbody>
         </table>
     @endif
@@ -535,6 +576,41 @@
         @endforeach
     @endif
 
+    @if ($hasSequenceDiagrams)
+        <h2 id="section-sequence-diagrams" class="section-title">{{ __('ui.sequence_diagrams') }}</h2>
+        @foreach ($sequence_diagrams as $item)
+            @php
+                $sequence = $item['model'];
+                $mermaidBody = trim($item['mermaid'] ?? '');
+                $hasDiagram = $sequence->normalized()['messages'] !== [];
+            @endphp
+            <article class="artifact{{ $hasDiagram ? ' artifact--diagram' : '' }}">
+                @include('pages.projects.partials.print-item-comments', ['item' => $sequence])
+                <h3 class="item-title">{{ $sequence->title }}</h3>
+                <div class="artifact__panel">
+                    <div class="artifact__meta">
+                        <span><strong>{{ __('ui.status') }}</strong>{{ $sequence->status?->name ?: '—' }}</span>
+                        @if ($sequence->feature)
+                            <span><strong>{{ __('ui.feature') }}</strong>{{ $sequence->feature->title }}</span>
+                        @endif
+                    </div>
+                </div>
+                @if ($sequence->description)
+                    <p class="prose">{{ $sequence->description }}</p>
+                @endif
+                @if ($hasDiagram)
+                    <div
+                        class="diagram"
+                        data-export-diagram
+                        data-mermaid="{{ base64_encode($mermaidBody) }}"
+                    ></div>
+                @else
+                    <p class="empty">{{ __('ui.no_messages') }}</p>
+                @endif
+            </article>
+        @endforeach
+    @endif
+
     @if ($hasAssumptions)
         <h2 id="section-assumptions" class="section-title">{{ __('ui.assumptions') }}</h2>
         @foreach ($assumptions as $item)
@@ -602,6 +678,60 @@
                 @if ($item->description)
                     <p class="prose">{{ $item->description }}</p>
                 @endif
+            </article>
+        @endforeach
+    @endif
+
+    @if ($hasDecisionTables)
+        <h2 id="section-decision-tables" class="section-title">{{ __('ui.decision_tables') }}</h2>
+        @foreach ($decision_tables as $item)
+            @php
+                $table = $item->normalized();
+            @endphp
+            <article class="artifact">
+                @include('pages.projects.partials.print-item-comments', ['item' => $item])
+                <h3 class="item-title">{{ $item->title }}</h3>
+                <div class="artifact__meta">
+                    <span><strong>{{ __('ui.status') }}</strong>{{ $item->statusLabel() }}</span>
+                    <span><strong>{{ __('ui.hit_policy') }}</strong>{{ \App\Support\DecisionHitPolicy::label((string) $item->hit_policy) }}</span>
+                </div>
+                @if ($item->businessRule)
+                    <dl class="kv">
+                        <dt>{{ __('ui.business_rule') }}</dt>
+                        <dd>{{ $item->businessRule->title }}</dd>
+                    </dl>
+                @endif
+                @if ($item->description)
+                    <p class="prose">{{ $item->description }}</p>
+                @endif
+                <table class="matrix">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            @foreach ($table['conditions'] as $label)
+                                <th>{{ $label }}</th>
+                            @endforeach
+                            @foreach ($table['outcomes'] as $label)
+                                <th>⇒ {{ $label }}</th>
+                            @endforeach
+                            <th>{{ __('ui.note') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($table['rows'] as $number => $row)
+                            <tr>
+                                <td>{{ $number + 1 }}</td>
+                                @foreach ($row['when'] as $value)
+                                    <td>{{ $value }}</td>
+                                @endforeach
+                                @foreach ($row['then'] as $value)
+                                    <td><strong>{{ $value }}</strong></td>
+                                @endforeach
+                                <td>{{ $row['note'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </article>
         @endforeach
     @endif
