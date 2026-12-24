@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Storyboards for all sequence diagrams</title>
+<style>
+body { font-family: system-ui, "Segoe UI", sans-serif; color: #111827; background: #fff; margin: 28px 24px; line-height: 1.45; }
+h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 30px 0 8px; }
+.sub { color: #6b7280; font-size: 14px; margin: 0 0 12px; max-width: 980px; }
+nav a { display: inline-block; margin: 0 6px 6px 0; padding: 3px 12px; border: 1px solid #6d28d9; border-radius: 14px; color: #4c1d95; text-decoration: none; font-size: 13px; font-weight: 600; }
+.legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; margin: 10px 0 4px; align-items: center; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.wrap { overflow: auto; border: 1px solid #e5e7eb; border-radius: 10px; }
+svg { display: block; }
+.la { fill: #fffbeb; } .lb { fill: #f5f3ff; } .lc { fill: #f0fdf4; }
+.ln { font-size: 12.5px; font-weight: 600; fill: #374151; }
+.mt { font-size: 13px; font-weight: 700; fill: #fff; letter-spacing: .02em; }
+.page { fill: #fff; stroke: #374151; stroke-width: 1.2; } .hdr { fill: #374151; }
+.pt { font-size: 12.5px; font-weight: 600; fill: #fff; } .pm { font-size: 10px; fill: #d1d5db; }
+.btn { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1; } .bt { font-size: 11.5px; fill: #1e3a8a; }
+.sh { font-size: 11px; fill: #6b7280; font-style: italic; }
+.pill { font-size: 10px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+.al { font-size: 10.5px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.tk { font-size: 12.5px; font-weight: 700; fill: #111827; } .tk2 { font-size: 11px; fill: #4b5563; }
+.note { margin-top: 26px; font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px; max-width: 1000px; }
+</style></head>
+<body>
+<h1>Paperless Aftersales: a storyboard for every sequence</h1>
+<p class="sub">Each sequence diagram is the source, read into screens (page cards) in actor lanes. Blue buttons are the actions on a screen, an amber chip is a system the action calls, and arrows lead to the next screen. Only interactions with the system are shown. The tag "msgs" says which sequence messages a screen comes from. Violet dashed boxes continue in another sequence.</p>
+<nav><a href="#SD-1">SD-1</a><a href="#SD-2">SD-2</a><a href="#SD-3">SD-3</a><a href="#SD-4">SD-4</a><a href="#SD-5">SD-5</a><a href="#SD-6">SD-6</a><a href="#SD-7">SD-7</a></nav>
+<div class="legend">
+ <span><svg width="30" height="14"><rect x="1" y="1" width="28" height="12" rx="4" fill="#eff6ff" stroke="#3b82f6"/></svg>action on the screen</span>
+ <span><svg width="46" height="16"><rect x="1" y="1" width="44" height="14" rx="7" fill="#b45309"/></svg>system the action calls or the screen reads</span>
+ <span><svg width="36" height="10"><path d="M2 5H34" stroke="#111827" stroke-width="1.6"/></svg>next screen</span>
+ <span><svg width="36" height="10"><path d="M2 5H34" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4"/></svg>implied, or a loop back</span>
+</div>
+<section id="SD-1"><h2>SD-1 Today&#x27;s appointments (capacity view)</h2><div class="wrap"><svg viewBox="0 0 790 218" width="790" role="img" aria-label="Storyboard of SD-1">
+<defs>
+<marker id="mSD-1k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mSD-1g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="la" x="0" y="46" width="790" height="162"/><line x1="0" y1="46" x2="790" y2="46" stroke="#d1d5db"/>
+<text class="ln" x="12" y="123.0">Service</text>
+<text class="ln" x="12" y="139.0">Advisor</text>
+<line x1="104" y1="46" x2="104" y2="218" stroke="#d1d5db"/>
+<rect x="2" y="2" width="786" height="214" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 46V14a12 12 0 0 1 12-12H776a12 12 0 0 1 12 12V46Z" fill="#6d28d9"/>
+<text class="mt" x="16" y="30">SD-1 · Today&#x27;s appointments (capacity view)</text>
+<path d="M366 94 L426 94 L426 127 L448 127" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-1g)"/>
+<rect x="130" y="66" width="236" height="56" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="248.0" y="89" text-anchor="middle">Booking confirmed</text><text class="tk2" x="248.0" y="105" text-anchor="middle">CRM writes to Autoline (out of scope)</text>
+<rect class="page" x="450" y="66" width="236" height="122" rx="8"/>
+<path class="hdr" d="M450 92V74a8 8 0 0 1 8-8H678a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="460" y="83">Today&#x27;s appointments</text><text class="pm" x="678" y="83" text-anchor="end">msgs 2 to 5</text>
+<rect class="btn" x="460" y="100" width="216" height="40" rx="6"/>
+<text class="bt" x="468" y="115">Open today&#x27;s appointments</text>
+<rect x="468" y="119" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="503" y="126.5">Autoline</text>
+<text class="sh" x="460" y="154">shows: Appointments and free capacity for</text>
+<text class="sh" x="460" y="167">walk-ins (75/25 guideline)</text>
+</svg></div></section><section id="SD-2"><h2>SD-2 Check-in and Repair Order</h2><div class="wrap"><svg viewBox="0 0 3030 508" width="3030" role="img" aria-label="Storyboard of SD-2">
+<defs>
+<marker id="mSD-2k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mSD-2g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="la" x="0" y="46" width="3030" height="281"/><line x1="0" y1="46" x2="3030" y2="46" stroke="#d1d5db"/>
+<text class="ln" x="12" y="182.5">Service</text>
+<text class="ln" x="12" y="198.5">Advisor</text>
+<rect class="lb" x="0" y="327" width="3030" height="171"/><line x1="0" y1="327" x2="3030" y2="327" stroke="#d1d5db"/>
+<text class="ln" x="12" y="408.5">Technical</text>
+<text class="ln" x="12" y="424.5">Advisor</text>
+<line x1="104" y1="46" x2="104" y2="508" stroke="#d1d5db"/>
+<rect x="2" y="2" width="3026" height="504" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 46V14a12 12 0 0 1 12-12H900a12 12 0 0 1 12 12V46Z" fill="#6d28d9"/>
+<text class="mt" x="16" y="30">SD-2 · Check-in and Repair Order</text>
+<path d="M366 102.333 L390 102.333 L390 237.667 L768 237.667" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<text class="al" x="579" y="228.167" text-anchor="middle" style="fill:#111827">appointment found, or</text>
+<text class="al" x="579" y="239.167" text-anchor="middle" style="fill:#111827">walk-in with capacity</text>
+<path d="M366 138.667 L426 138.667 L426 127 L448 127" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<text class="al" x="396" y="129.167" text-anchor="middle" style="fill:#111827">no appointment: a walk-</text>
+<text class="al" x="396" y="140.167" text-anchor="middle" style="fill:#111827">in</text>
+<path d="M686 106.667 L740 106.667 L740 272.333 L768 272.333" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<text class="al" x="746" y="185.5" text-anchor="start" style="fill:#111827">capacity available</text>
+<path d="M686 147.333 L746 147.333 L746 127.5 L768 127.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<text class="al" x="716" y="143.333" text-anchor="middle" style="fill:#111827">no capacity today</text>
+<path d="M1006 127.5 L1066 127.5 L1066 212 L1088 212" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<text class="al" x="1072" y="165.75" text-anchor="start" style="fill:#111827">booking confirmed</text>
+<path d="M1006 255 L1066 255 L1066 118 L1088 118" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<path d="M1326 118 L1386 118 L1386 127 L1408 127" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<path d="M1646 106.667 L1706 106.667 L1706 125 L1728 125" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<text class="al" x="1676" y="102.667" text-anchor="middle" style="fill:#111827">diagnosis needed</text>
+<path d="M1966 125 L2026 125 L2026 412.5 L2048 412.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<text class="al" x="2032" y="264.75" text-anchor="start" style="fill:#111827">request sent</text>
+<path d="M2286 412.5 L2346 412.5 L2346 151.5 L2368 151.5" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-2g)"/>
+<text class="al" x="2352" y="278" text-anchor="start" style="fill:#6b7280">findings back</text>
+<path d="M2606 151.5 L2666 151.5 L2666 84.6667 L2688 84.6667" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-2k)"/>
+<text class="al" x="2672" y="114.083" text-anchor="start" style="fill:#111827">findings recorded</text>
+<path d="M1544 188 L1544 318 L2660 318 L2660 103.333 L2688 103.333" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-2g)"/>
+<text class="al" x="2102" y="314" text-anchor="middle" style="fill:#6b7280">no diagnosis needed</text>
+<rect class="page" x="130" y="66" width="236" height="109" rx="8"/>
+<path class="hdr" d="M130 92V74a8 8 0 0 1 8-8H358a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="140" y="83">Find the visit</text><text class="pm" x="358" y="83" text-anchor="end">msgs 2 to 5</text>
+<rect class="btn" x="140" y="100" width="216" height="40" rx="6"/>
+<text class="bt" x="148" y="115">Look up by VIN or plate</text>
+<rect x="148" y="119" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="183" y="126.5">Autoline</text>
+<text class="sh" x="140" y="154">shows: Appointment details, or none</text>
+<rect class="page" x="450" y="66" width="236" height="122" rx="8"/>
+<path class="hdr" d="M450 92V74a8 8 0 0 1 8-8H678a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="460" y="83">Walk-in capacity</text><text class="pm" x="678" y="83" text-anchor="end">msgs 7 to 10</text>
+<rect class="btn" x="460" y="100" width="216" height="40" rx="6"/>
+<text class="bt" x="468" y="115">Check today&#x27;s walk-in capacity</text>
+<rect x="468" y="119" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="503" y="126.5">Autoline</text>
+<text class="sh" x="460" y="154">shows: Capacity available, or the next free</text>
+<text class="sh" x="460" y="167">slots</text>
+<rect class="page" x="770" y="66" width="236" height="123" rx="8"/>
+<path class="hdr" d="M770 92V74a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="780" y="83">Offer and book a slot</text><text class="pm" x="998" y="83" text-anchor="end">msgs 13 to 16</text>
+<rect class="btn" x="780" y="100" width="216" height="54" rx="6"/>
+<text class="bt" x="788" y="115">Book the slot the customer</text>
+<text class="bt" x="788" y="129">chose</text>
+<rect x="788" y="133" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="823" y="140.5">Autoline</text>
+<text class="sh" x="780" y="168">shows: Booking confirmed. The visit ends here</text>
+<rect class="page" x="770" y="203" width="236" height="104" rx="8"/>
+<path class="hdr" d="M770 229V211a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V229Z"/>
+<text class="pt" x="780" y="220">Walkaround and booking-in sheet</text><text class="pm" x="998" y="220" text-anchor="end">msgs 18 to 19</text>
+<rect class="btn" x="780" y="237" width="216" height="22" rx="6"/>
+<text class="bt" x="788" y="252">Fill the booking-in sheet</text>
+<text class="sh" x="780" y="273">shows: Damages with photos, battery, tyres,</text>
+<text class="sh" x="780" y="286">fuel, belongings, wash choice</text>
+<rect class="page" x="1090" y="66" width="236" height="104" rx="8"/>
+<path class="hdr" d="M1090 92V74a8 8 0 0 1 8-8H1318a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="1100" y="83">Complaint</text><text class="pm" x="1318" y="83" text-anchor="end">msgs 20 to 21</text>
+<rect class="btn" x="1100" y="100" width="216" height="22" rx="6"/>
+<text class="bt" x="1108" y="115">Record the complaint</text>
+<text class="sh" x="1100" y="136">shows: Symptom, when, how often, driving</text>
+<text class="sh" x="1100" y="149">conditions, warning lights</text>
+<rect class="page" x="1410" y="66" width="236" height="122" rx="8"/>
+<path class="hdr" d="M1410 92V74a8 8 0 0 1 8-8H1638a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="1420" y="83">Confirm and create RO</text><text class="pm" x="1638" y="83" text-anchor="end">msgs 22 to 25</text>
+<rect class="btn" x="1420" y="100" width="216" height="40" rx="6"/>
+<text class="bt" x="1428" y="115">Confirm and create RO</text>
+<rect x="1428" y="119" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="1463" y="126.5">Autoline</text>
+<text class="sh" x="1420" y="154">shows: RO number, op codes, PM flag.</text>
+<text class="sh" x="1420" y="167">Diagnosis suggested, with the reason</text>
+<rect class="page" x="1730" y="66" width="236" height="118" rx="8"/>
+<path class="hdr" d="M1730 92V74a8 8 0 0 1 8-8H1958a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="1740" y="83">Assign diagnosis</text><text class="pm" x="1958" y="83" text-anchor="end">msgs 28 to 29</text>
+<rect class="btn" x="1740" y="100" width="216" height="36" rx="6"/>
+<text class="bt" x="1748" y="115">Confirm diagnosis needed,</text>
+<text class="bt" x="1748" y="129">assign Technical Advisor</text>
+<text class="sh" x="1740" y="150">shows: Reason saved. Request sent to the</text>
+<text class="sh" x="1740" y="163">Technical Advisor</text>
+<rect class="page" x="2050" y="347" width="236" height="131" rx="8"/>
+<path class="hdr" d="M2050 373V355a8 8 0 0 1 8-8H2278a8 8 0 0 1 8 8V373Z"/>
+<text class="pt" x="2060" y="364">Diagnosis and road test</text><text class="pm" x="2278" y="364" text-anchor="end">msgs 29 to 32</text>
+<rect class="btn" x="2060" y="381" width="216" height="22" rx="6"/>
+<text class="bt" x="2068" y="396">Diagnose: GTS+ scan and checks</text>
+<rect class="btn" x="2060" y="407" width="216" height="36" rx="6"/>
+<text class="bt" x="2068" y="422">Record road test report and</text>
+<text class="bt" x="2068" y="436">DTCs</text>
+<text class="sh" x="2060" y="457">shows: Fault confirmed, or not confirmed</text>
+<rect class="page" x="2370" y="66" width="236" height="171" rx="8"/>
+<path class="hdr" d="M2370 92V74a8 8 0 0 1 8-8H2598a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="2380" y="83">Record findings</text><text class="pm" x="2598" y="83" text-anchor="end">msgs 33, 36 to 39</text>
+<rect class="btn" x="2380" y="100" width="216" height="36" rx="6"/>
+<text class="bt" x="2388" y="115">Record findings, update job</text>
+<text class="bt" x="2388" y="129">scope</text>
+<rect class="btn" x="2380" y="140" width="216" height="36" rx="6"/>
+<text class="bt" x="2388" y="155">Close complaint as not</text>
+<text class="bt" x="2388" y="169">confirmed</text>
+<rect class="btn" x="2380" y="180" width="216" height="22" rx="6"/>
+<text class="bt" x="2388" y="195">Open job review</text>
+<text class="sh" x="2380" y="216">shows: Job scope updated</text>
+<rect x="1090" y="184" width="236" height="56" rx="28.0" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+<text class="tk" x="1208.0" y="207" text-anchor="middle">Visit ends</text><text class="tk2" x="1208.0" y="223" text-anchor="middle">the customer leaves with a booking</text>
+<rect x="2690" y="66" width="236" height="56" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="2808.0" y="89" text-anchor="middle">Job review</text><text class="tk2" x="2808.0" y="105" text-anchor="middle">continues in SD-3</text>
+</svg></div></section><section id="SD-3"><h2>SD-3 Job preparation: SSC, campaigns, TLP and customer approval</h2><div class="wrap"><svg viewBox="0 0 2390 557" width="2390" role="img" aria-label="Storyboard of SD-3">
+<defs>
+<marker id="mSD-3k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mSD-3g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="la" x="0" y="46" width="2390" height="193"/><line x1="0" y1="46" x2="2390" y2="46" stroke="#d1d5db"/>
+<text class="ln" x="12" y="138.5">Service</text>
+<text class="ln" x="12" y="154.5">Advisor</text>
+<rect class="lb" x="0" y="239" width="2390" height="190"/><line x1="0" y1="239" x2="2390" y2="239" stroke="#d1d5db"/>
+<text class="ln" x="12" y="338.0">Customer</text>
+<rect class="lc" x="0" y="429" width="2390" height="118"/><line x1="0" y1="429" x2="2390" y2="429" stroke="#d1d5db"/>
+<text class="ln" x="12" y="484.0">Job</text>
+<text class="ln" x="12" y="500.0">Controller</text>
+<line x1="104" y1="46" x2="104" y2="557" stroke="#d1d5db"/>
+<rect x="2" y="2" width="2386" height="553" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 46V14a12 12 0 0 1 12-12H900a12 12 0 0 1 12 12V46Z" fill="#6d28d9"/>
+<text class="mt" x="16" y="30">SD-3 · Job preparation: SSC, campaigns, TLP and customer approval</text>
+<path d="M366 94 L426 94 L426 142.5 L448 142.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-3k)"/>
+<text class="al" x="396" y="90" text-anchor="middle" style="fill:#111827">RO created: checks run</text>
+<path d="M686 142.5 L746 142.5 L746 318 L768 318" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-3k)"/>
+<text class="al" x="752" y="226.25" text-anchor="start" style="fill:#111827">job review</text>
+<text class="al" x="752" y="237.25" text-anchor="start" style="fill:#111827">presented</text>
+<path d="M1006 318 L1066 318 L1066 125 L1088 125" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-3k)"/>
+<text class="al" x="1072" y="217.5" text-anchor="start" style="fill:#111827">offers decided</text>
+<path d="M1326 125 L1386 125 L1386 334 L1408 334" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-3k)"/>
+<text class="al" x="1392" y="225.5" text-anchor="start" style="fill:#111827">lines set</text>
+<path d="M1646 334 L1706 334 L1706 488 L1728 488" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-3k)"/>
+<text class="al" x="1712" y="407" text-anchor="start" style="fill:#111827">signed</text>
+<path d="M1966 488 L2026 488 L2026 477 L2048 477" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-3k)"/>
+<rect x="130" y="66" width="236" height="56" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="248.0" y="89" text-anchor="middle">RO created</text><text class="tk2" x="248.0" y="105" text-anchor="middle">from SD-2</text>
+<rect class="page" x="450" y="66" width="236" height="153" rx="8"/>
+<path class="hdr" d="M450 92V74a8 8 0 0 1 8-8H678a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="460" y="83">Job preparation</text><text class="pm" x="678" y="83" text-anchor="end">msgs 1 to 9</text>
+<rect class="btn" x="460" y="100" width="216" height="36" rx="6"/>
+<text class="bt" x="468" y="115">Add value-added offers (BG</text>
+<text class="bt" x="468" y="129">products)</text>
+<text class="sh" x="460" y="150">shows: Scope, findings, SSC, warranty,</text>
+<text class="sh" x="460" y="163">campaign offers, TLP alert, PM service</text>
+<text class="sh" x="460" y="176">due. Nothing is written to the RO yet</text>
+<text class="sh" x="460" y="202">reads:</text>
+<rect x="502" y="191" width="88" height="15" rx="7.5" fill="#9a3412"/><text class="pill" x="546" y="198.5">Central Hub</text>
+<rect x="596" y="191" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="631" y="198.5">Autoline</text>
+<rect x="672" y="191" width="63" height="15" rx="7.5" fill="#a16207"/><text class="pill" x="703" y="198.5">TLP app</text>
+<rect class="page" x="770" y="259" width="236" height="118" rx="8"/>
+<path class="hdr" d="M770 285V267a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V285Z"/>
+<text class="pt" x="780" y="276">Offers on the device</text><text class="pm" x="998" y="276" text-anchor="end">msgs 10 to 11</text>
+<rect class="btn" x="780" y="293" width="216" height="36" rx="6"/>
+<text class="bt" x="788" y="308">Accept or decline each SSC,</text>
+<text class="bt" x="788" y="322">campaign and value-added offer</text>
+<text class="sh" x="780" y="343">shows: A declined SSC is recorded with the</text>
+<text class="sh" x="780" y="356">customer’s reason</text>
+<rect class="page" x="1090" y="66" width="236" height="118" rx="8"/>
+<path class="hdr" d="M1090 92V74a8 8 0 0 1 8-8H1318a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="1100" y="83">Accepted lines</text><text class="pm" x="1318" y="83" text-anchor="end">msgs 13 to 15</text>
+<rect class="btn" x="1100" y="100" width="216" height="36" rx="6"/>
+<text class="bt" x="1108" y="115">Set the accepted lines and the</text>
+<text class="bt" x="1108" y="129">payment account per line</text>
+<text class="sh" x="1100" y="150">shows: TLP split: which lines are paid with</text>
+<text class="sh" x="1100" y="163">points</text>
+<rect class="page" x="1410" y="259" width="236" height="150" rx="8"/>
+<path class="hdr" d="M1410 285V267a8 8 0 0 1 8-8H1638a8 8 0 0 1 8 8V285Z"/>
+<text class="pt" x="1420" y="276">Signature</text><text class="pm" x="1638" y="276" text-anchor="end">msgs 16 to 18</text>
+<rect class="btn" x="1420" y="293" width="216" height="68" rx="6"/>
+<text class="bt" x="1428" y="308">Sign once for the visit: work,</text>
+<text class="bt" x="1428" y="322">payment split, damages,</text>
+<text class="bt" x="1428" y="336">belongings</text>
+<rect x="1428" y="340" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="1463" y="347.5">Autoline</text>
+<text class="sh" x="1420" y="375">shows: The only signature in the visit. RO</text>
+<text class="sh" x="1420" y="388">updated</text>
+<rect class="page" x="1730" y="449" width="236" height="78" rx="8"/>
+<path class="hdr" d="M1730 475V457a8 8 0 0 1 8-8H1958a8 8 0 0 1 8 8V475Z"/>
+<text class="pt" x="1740" y="466">Job queue</text><text class="pm" x="1958" y="466" text-anchor="end">msgs 19</text>
+<text class="sh" x="1740" y="493">shows: New signed job in the queue, with the</text>
+<text class="sh" x="1740" y="506">digital PM checklist on the job card</text>
+<rect x="2050" y="449" width="236" height="56" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="2168.0" y="472" text-anchor="middle">Dispatch</text><text class="tk2" x="2168.0" y="488" text-anchor="middle">continues in SD-4</text>
+</svg></div></section><section id="SD-4"><h2>SD-4 Dispatch and repair work</h2><div class="wrap"><svg viewBox="0 0 2070 772" width="2070" role="img" aria-label="Storyboard of SD-4">
+<defs>
+<marker id="mSD-4k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mSD-4g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="la" x="0" y="46" width="2070" height="163"/><line x1="0" y1="46" x2="2070" y2="46" stroke="#d1d5db"/>
+<text class="ln" x="12" y="123.5">Job</text>
+<text class="ln" x="12" y="139.5">Controller</text>
+<rect class="lb" x="0" y="209" width="2070" height="149"/><line x1="0" y1="209" x2="2070" y2="209" stroke="#d1d5db"/>
+<text class="ln" x="12" y="279.5">Parts</text>
+<text class="ln" x="12" y="295.5">Advisor</text>
+<rect class="lc" x="0" y="358" width="2070" height="286"/><line x1="0" y1="358" x2="2070" y2="358" stroke="#d1d5db"/>
+<text class="ln" x="12" y="505.0">Technician</text>
+<rect class="la" x="0" y="644" width="2070" height="118"/><line x1="0" y1="644" x2="2070" y2="644" stroke="#d1d5db"/>
+<text class="ln" x="12" y="699.0">QC</text>
+<text class="ln" x="12" y="715.0">Inspector</text>
+<line x1="104" y1="46" x2="104" y2="772" stroke="#d1d5db"/>
+<rect x="2" y="2" width="2066" height="768" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 46V14a12 12 0 0 1 12-12H900a12 12 0 0 1 12 12V46Z" fill="#6d28d9"/>
+<text class="mt" x="16" y="30">SD-4 · Dispatch and repair work</text>
+<path d="M366 94 L426 94 L426 127.5 L448 127.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-4k)"/>
+<path d="M686 107 L746 107 L746 283.5 L768 283.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-4k)"/>
+<text class="al" x="752" y="191.25" text-anchor="start" style="fill:#111827">parts on the job</text>
+<path d="M686 148 L1066 148 L1066 460 L1088 460" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-4k)"/>
+<text class="al" x="876" y="144" text-anchor="middle" style="fill:#111827">job card assigned</text>
+<path d="M1006 283.5 L1060 283.5 L1060 542 L1088 542" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-4g)"/>
+<text class="al" x="1066" y="408.75" text-anchor="start" style="fill:#6b7280">parts handed over</text>
+<path d="M1326 460 L1386 460 L1386 703 L1408 703" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-4k)"/>
+<text class="al" x="1392" y="577.5" text-anchor="start" style="fill:#111827">job finished</text>
+<path d="M1326 542 L1386 542 L1386 406 L1408 406" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-4g)"/>
+<text class="al" x="1392" y="470" text-anchor="start" style="fill:#6b7280">extra fault during</text>
+<text class="al" x="1392" y="481" text-anchor="start" style="fill:#6b7280">the work</text>
+<path d="M1646 703 L1706 703 L1706 692 L1728 692" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-4k)"/>
+<rect x="130" y="66" width="236" height="56" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="248.0" y="89" text-anchor="middle">Signed job</text><text class="tk2" x="248.0" y="105" text-anchor="middle">from SD-3</text>
+<rect class="page" x="450" y="66" width="236" height="123" rx="8"/>
+<path class="hdr" d="M450 92V74a8 8 0 0 1 8-8H678a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="460" y="83">Dispatch board</text><text class="pm" x="678" y="83" text-anchor="end">msgs 1 to 2</text>
+<rect class="btn" x="460" y="100" width="216" height="54" rx="6"/>
+<text class="bt" x="468" y="115">Open queue, check job is</text>
+<text class="bt" x="468" y="129">complete, assign a Technician</text>
+<rect x="468" y="133" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="503" y="140.5">Autoline</text>
+<text class="sh" x="460" y="168">shows: Technicians do not pick their own jobs</text>
+<rect class="page" x="770" y="229" width="236" height="109" rx="8"/>
+<path class="hdr" d="M770 255V237a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V255Z"/>
+<text class="pt" x="780" y="246">Basket request</text><text class="pm" x="998" y="246" text-anchor="end">msgs 5 to 7</text>
+<rect class="btn" x="780" y="263" width="216" height="40" rx="6"/>
+<text class="bt" x="788" y="278">Issue parts to the job</text>
+<rect x="788" y="282" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="823" y="289.5">Autoline</text>
+<text class="sh" x="780" y="317">shows: Basket request, sent with the dispatch</text>
+<rect class="page" x="1090" y="378" width="236" height="246" rx="8"/>
+<path class="hdr" d="M1090 404V386a8 8 0 0 1 8-8H1318a8 8 0 0 1 8 8V404Z"/>
+<text class="pt" x="1100" y="395">Job card</text><text class="pm" x="1318" y="395" text-anchor="end">msgs 3, 8 to 15</text>
+<rect class="btn" x="1100" y="412" width="216" height="36" rx="6"/>
+<text class="bt" x="1108" y="427">Sign for the basket (digital</text>
+<text class="bt" x="1108" y="441">receipt)</text>
+<rect class="btn" x="1100" y="452" width="216" height="40" rx="6"/>
+<text class="bt" x="1108" y="467">Clock on</text>
+<rect x="1108" y="471" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="1143" y="478.5">Autoline</text>
+<rect class="btn" x="1100" y="496" width="216" height="36" rx="6"/>
+<text class="bt" x="1108" y="511">Execute the work; tick</text>
+<text class="bt" x="1108" y="525">checklist items</text>
+<rect class="btn" x="1100" y="536" width="216" height="40" rx="6"/>
+<text class="bt" x="1108" y="551">Clock off, mark job finished</text>
+<rect x="1108" y="555" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="1143" y="562.5">Autoline</text>
+<text class="sh" x="1100" y="590">shows: Job card assigned, with the digital PM</text>
+<text class="sh" x="1100" y="603">checklist</text>
+<rect class="page" x="1410" y="664" width="236" height="78" rx="8"/>
+<path class="hdr" d="M1410 690V672a8 8 0 0 1 8-8H1638a8 8 0 0 1 8 8V690Z"/>
+<text class="pt" x="1420" y="681">Job ready for QC</text><text class="pm" x="1638" y="681" text-anchor="end">msgs 16</text>
+<text class="sh" x="1420" y="708">shows: Proforma drafted at the same time</text>
+<text class="sh" x="1420" y="721">(SD-7)</text>
+<rect x="1410" y="378" width="236" height="56" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="1528.0" y="401" text-anchor="middle">Extra fault found</text><text class="tk2" x="1528.0" y="417" text-anchor="middle">SD-5</text>
+<rect x="1730" y="664" width="236" height="56" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="1848.0" y="687" text-anchor="middle">QC</text><text class="tk2" x="1848.0" y="703" text-anchor="middle">continues in SD-6</text>
+</svg></div></section><section id="SD-5"><h2>SD-5 Extra work and customer approval</h2><div class="wrap"><svg viewBox="0 0 3030 1194" width="3030" role="img" aria-label="Storyboard of SD-5">
+<defs>
+<marker id="mSD-5k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mSD-5g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="la" x="0" y="46" width="3030" height="256"/><line x1="0" y1="46" x2="3030" y2="46" stroke="#d1d5db"/>
+<text class="ln" x="12" y="178.0">Technician</text>
+<rect class="lb" x="0" y="302" width="3030" height="144"/><line x1="0" y1="302" x2="3030" y2="302" stroke="#d1d5db"/>
+<text class="ln" x="12" y="370.0">Team</text>
+<text class="ln" x="12" y="386.0">Leader</text>
+<rect class="lc" x="0" y="446" width="3030" height="202"/><line x1="0" y1="446" x2="3030" y2="446" stroke="#d1d5db"/>
+<text class="ln" x="12" y="543.0">Parts</text>
+<text class="ln" x="12" y="559.0">Advisor</text>
+<rect class="la" x="0" y="648" width="3030" height="202"/><line x1="0" y1="648" x2="3030" y2="648" stroke="#d1d5db"/>
+<text class="ln" x="12" y="745.0">Job</text>
+<text class="ln" x="12" y="761.0">Controller</text>
+<rect class="lb" x="0" y="850" width="3030" height="158"/><line x1="0" y1="850" x2="3030" y2="850" stroke="#d1d5db"/>
+<text class="ln" x="12" y="925.0">Service</text>
+<text class="ln" x="12" y="941.0">Advisor</text>
+<rect class="lc" x="0" y="1008" width="3030" height="176"/><line x1="0" y1="1008" x2="3030" y2="1008" stroke="#d1d5db"/>
+<text class="ln" x="12" y="1100.0">Customer</text>
+<line x1="104" y1="46" x2="104" y2="1194" stroke="#d1d5db"/>
+<rect x="2" y="2" width="3026" height="1190" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 46V14a12 12 0 0 1 12-12H900a12 12 0 0 1 12 12V46Z" fill="#6d28d9"/>
+<text class="mt" x="16" y="30">SD-5 · Extra work and customer approval</text>
+<path d="M366 94 L426 94 L426 174 L448 174" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<path d="M686 120 L746 120 L746 367.5 L768 367.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="752" y="239.75" text-anchor="start" style="fill:#111827">blocked: hold the</text>
+<text class="al" x="752" y="250.75" text-anchor="start" style="fill:#111827">job</text>
+<path d="M686 174 L746 174 L746 547 L768 547" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="752" y="356.5" text-anchor="start" style="fill:#111827">extra faults to</text>
+<text class="al" x="752" y="367.5" text-anchor="start" style="fill:#111827">price</text>
+<path d="M686 228 L746 228 L746 733.5 L768 733.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="752" y="476.75" text-anchor="start" style="fill:#111827">extra faults to</text>
+<text class="al" x="752" y="487.75" text-anchor="start" style="fill:#111827">price</text>
+<path d="M1006 711.667 L1066 711.667 L1066 374 L1088 374" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="1072" y="538.833" text-anchor="start" style="fill:#111827">needs the Team</text>
+<text class="al" x="1072" y="549.833" text-anchor="start" style="fill:#111827">Leader</text>
+<path d="M1326 374 L1386 374 L1386 899.5 L1408 899.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="1392" y="632.75" text-anchor="start" style="fill:#111827">approved</text>
+<path d="M1006 547 L1380 547 L1380 929 L1408 929" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="1386" y="734" text-anchor="start" style="fill:#111827">parts priced</text>
+<path d="M1006 755.333 L1374 755.333 L1374 958.5 L1408 958.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="1190" y="751.333" text-anchor="middle" style="fill:#111827">labour priced</text>
+<path d="M1646 929 L1706 929 L1706 1096 L1728 1096" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="1712" y="1008.5" text-anchor="start" style="fill:#111827">estimate link sent</text>
+<path d="M1966 1096 L2026 1096 L2026 749 L2048 749" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="2032" y="918.5" text-anchor="start" style="fill:#111827">decision</text>
+<path d="M2286 722 L2346 722 L2346 140 L2368 140" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-5k)"/>
+<text class="al" x="2352" y="427" text-anchor="start" style="fill:#111827">job updated</text>
+<path d="M2286 776 L2346 776 L2346 494 L2368 494" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-5g)"/>
+<text class="al" x="2352" y="631" text-anchor="start" style="fill:#6b7280">approved parts</text>
+<path d="M2606 140 L2666 140 L2666 94 L2688 94" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-5g)"/>
+<text class="al" x="2636" y="136" text-anchor="middle" style="fill:#6b7280">declined</text>
+<rect x="130" y="66" width="236" height="56" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="248.0" y="89" text-anchor="middle">Extra fault found</text><text class="tk2" x="248.0" y="105" text-anchor="middle">during the work (SD-4)</text>
+<rect class="page" x="450" y="66" width="236" height="216" rx="8"/>
+<path class="hdr" d="M450 92V74a8 8 0 0 1 8-8H678a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="460" y="83">Extra faults</text><text class="pm" x="678" y="83" text-anchor="end">msgs 1, 3, 7 to 9</text>
+<rect class="btn" x="460" y="100" width="216" height="36" rx="6"/>
+<text class="bt" x="468" y="115">Record extra faults with</text>
+<text class="bt" x="468" y="129">photos, propose a fix</text>
+<rect class="btn" x="460" y="140" width="216" height="36" rx="6"/>
+<text class="bt" x="468" y="155">Ask to hold the job (blocked,</text>
+<text class="bt" x="468" y="169">case 1)</text>
+<rect class="btn" x="460" y="180" width="216" height="54" rx="6"/>
+<text class="bt" x="468" y="195">Clock off the job (blocked,</text>
+<text class="bt" x="468" y="209">case 2)</text>
+<rect x="468" y="213" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="503" y="220.5">Autoline</text>
+<text class="sh" x="460" y="248">shows: The Technician keeps working unless</text>
+<text class="sh" x="460" y="261">the fault blocks the work</text>
+<rect class="page" x="770" y="322" width="236" height="91" rx="8"/>
+<path class="hdr" d="M770 348V330a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V348Z"/>
+<text class="pt" x="780" y="339">Hold request</text><text class="pm" x="998" y="339" text-anchor="end">msgs 4 to 5</text>
+<rect class="btn" x="780" y="356" width="216" height="22" rx="6"/>
+<text class="bt" x="788" y="371">Approve holding the job</text>
+<text class="sh" x="780" y="392">shows: Labour is counted only once</text>
+<rect class="page" x="770" y="466" width="236" height="162" rx="8"/>
+<path class="hdr" d="M770 492V474a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V492Z"/>
+<text class="pt" x="780" y="483">Extra faults: parts</text><text class="pm" x="998" y="483" text-anchor="end">msgs 11, 13 to 16</text>
+<rect class="btn" x="780" y="500" width="216" height="54" rx="6"/>
+<text class="bt" x="788" y="515">Open the extra faults, pick the</text>
+<text class="bt" x="788" y="529">parts</text>
+<rect x="788" y="533" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="823" y="540.5">Autoline</text>
+<rect class="btn" x="780" y="558" width="216" height="22" rx="6"/>
+<text class="bt" x="788" y="573">Confirm availability and ETA</text>
+<text class="sh" x="780" y="594">shows: Sent to Parts and the Job Controller</text>
+<text class="sh" x="780" y="607">at the same time</text>
+<rect class="page" x="770" y="668" width="236" height="131" rx="8"/>
+<path class="hdr" d="M770 694V676a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V694Z"/>
+<text class="pt" x="780" y="685">Extra faults: labour</text><text class="pm" x="998" y="685" text-anchor="end">msgs 12, 17, 19</text>
+<rect class="btn" x="780" y="702" width="216" height="22" rx="6"/>
+<text class="bt" x="788" y="717">Add labour lines (FRT)</text>
+<rect class="btn" x="780" y="728" width="216" height="36" rx="6"/>
+<text class="bt" x="788" y="743">Consult the Team Leader on the</text>
+<text class="bt" x="788" y="757">estimate</text>
+<text class="sh" x="780" y="778">shows: Extra faults to price (labour)</text>
+<rect class="page" x="1090" y="322" width="236" height="104" rx="8"/>
+<path class="hdr" d="M1090 348V330a8 8 0 0 1 8-8H1318a8 8 0 0 1 8 8V348Z"/>
+<text class="pt" x="1100" y="339">Estimate to approve</text><text class="pm" x="1318" y="339" text-anchor="end">msgs 20 to 21</text>
+<rect class="btn" x="1100" y="356" width="216" height="22" rx="6"/>
+<text class="bt" x="1108" y="371">Approve the estimate</text>
+<text class="sh" x="1100" y="392">shows: Only for job types that need the Team</text>
+<text class="sh" x="1100" y="405">Leader</text>
+<rect class="page" x="1410" y="870" width="236" height="118" rx="8"/>
+<path class="hdr" d="M1410 896V878a8 8 0 0 1 8-8H1638a8 8 0 0 1 8 8V896Z"/>
+<text class="pt" x="1420" y="887">Estimate check</text><text class="pm" x="1638" y="887" text-anchor="end">msgs 23 to 24</text>
+<rect class="btn" x="1420" y="904" width="216" height="36" rx="6"/>
+<text class="bt" x="1428" y="919">Check estimate, send digital</text>
+<text class="bt" x="1428" y="933">link</text>
+<text class="sh" x="1420" y="954">shows: Estimate built from parts and labour</text>
+<text class="sh" x="1420" y="967">(urgent and advisory)</text>
+<rect class="page" x="1730" y="1028" width="236" height="136" rx="8"/>
+<path class="hdr" d="M1730 1054V1036a8 8 0 0 1 8-8H1958a8 8 0 0 1 8 8V1054Z"/>
+<text class="pt" x="1740" y="1045">Estimate link</text><text class="pm" x="1958" y="1045" text-anchor="end">msgs 25, 29 to 30</text>
+<rect class="btn" x="1740" y="1062" width="216" height="54" rx="6"/>
+<text class="bt" x="1748" y="1077">Approve full, approve partly,</text>
+<text class="bt" x="1748" y="1091">or decline with a reason</text>
+<rect x="1748" y="1095" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="1783" y="1102.5">Autoline</text>
+<text class="sh" x="1740" y="1130">shows: Estimate with photos, by SMS or</text>
+<text class="sh" x="1740" y="1143">WhatsApp</text>
+<rect class="page" x="2050" y="668" width="236" height="162" rx="8"/>
+<path class="hdr" d="M2050 694V676a8 8 0 0 1 8-8H2278a8 8 0 0 1 8 8V694Z"/>
+<text class="pt" x="2060" y="685">Job update</text><text class="pm" x="2278" y="685" text-anchor="end">msgs 31 to 32, 37 to 38</text>
+<rect class="btn" x="2060" y="702" width="216" height="22" rx="6"/>
+<text class="bt" x="2068" y="717">Check the update</text>
+<rect class="btn" x="2060" y="728" width="216" height="54" rx="6"/>
+<text class="bt" x="2068" y="743">If the job was closed: re-</text>
+<text class="bt" x="2068" y="757">assign the car</text>
+<rect x="2068" y="761" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="2103" y="768.5">Autoline</text>
+<text class="sh" x="2060" y="796">shows: Job updated with the customer’s</text>
+<text class="sh" x="2060" y="809">decision</text>
+<rect class="page" x="2370" y="66" width="236" height="148" rx="8"/>
+<path class="hdr" d="M2370 92V74a8 8 0 0 1 8-8H2598a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="2380" y="83">Job card: decision</text><text class="pm" x="2598" y="83" text-anchor="end">msgs 34 to 35, 40 to 42</text>
+<rect class="btn" x="2380" y="100" width="216" height="40" rx="6"/>
+<text class="bt" x="2388" y="115">Clock on</text>
+<rect x="2388" y="119" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="2423" y="126.5">Autoline</text>
+<rect class="btn" x="2380" y="144" width="216" height="22" rx="6"/>
+<text class="bt" x="2388" y="159">Mark the job finished</text>
+<text class="sh" x="2380" y="180">shows: Approved extra work on the job card,</text>
+<text class="sh" x="2380" y="193">or the decline noted</text>
+<rect x="2370" y="466" width="236" height="56" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="2488.0" y="489" text-anchor="middle">Basket request</text><text class="tk2" x="2488.0" y="505" text-anchor="middle">approved parts, SD-4</text>
+<rect x="2690" y="66" width="236" height="56" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="2808.0" y="89" text-anchor="middle">QC starts</text><text class="tk2" x="2808.0" y="105" text-anchor="middle">declined: SD-6</text>
+</svg></div></section><section id="SD-6"><h2>SD-6 Check-out: QC, wash and handover</h2><div class="wrap"><svg viewBox="0 0 1750 971" width="1750" role="img" aria-label="Storyboard of SD-6">
+<defs>
+<marker id="mSD-6k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mSD-6g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="la" x="0" y="46" width="1750" height="338"/><line x1="0" y1="46" x2="1750" y2="46" stroke="#d1d5db"/>
+<text class="ln" x="12" y="211.0">QC</text>
+<text class="ln" x="12" y="227.0">Inspector</text>
+<rect class="lb" x="0" y="384" width="1750" height="145"/><line x1="0" y1="384" x2="1750" y2="384" stroke="#d1d5db"/>
+<text class="ln" x="12" y="460.5">Technician</text>
+<rect class="lc" x="0" y="529" width="1750" height="131"/><line x1="0" y1="529" x2="1750" y2="529" stroke="#d1d5db"/>
+<text class="ln" x="12" y="598.5">Washer</text>
+<rect class="la" x="0" y="660" width="1750" height="157"/><line x1="0" y1="660" x2="1750" y2="660" stroke="#d1d5db"/>
+<text class="ln" x="12" y="734.5">Service</text>
+<text class="ln" x="12" y="750.5">Advisor</text>
+<rect class="lb" x="0" y="817" width="1750" height="144"/><line x1="0" y1="817" x2="1750" y2="817" stroke="#d1d5db"/>
+<text class="ln" x="12" y="885.0">Gate</text>
+<text class="ln" x="12" y="901.0">Security</text>
+<line x1="104" y1="46" x2="104" y2="971" stroke="#d1d5db"/>
+<rect x="2" y="2" width="1746" height="967" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 46V14a12 12 0 0 1 12-12H900a12 12 0 0 1 12 12V46Z" fill="#6d28d9"/>
+<text class="mt" x="16" y="30">SD-6 · Check-out: QC, wash and handover</text>
+<path d="M366 94 L426 94 L426 165.333 L448 165.333" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-6k)"/>
+<path d="M686 140.5 L746 140.5 L746 456.5 L768 456.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-6k)"/>
+<text class="al" x="752" y="294.5" text-anchor="start" style="fill:#111827">QC fails</text>
+<path d="M888 509 L888 520 L568 520 L568 366" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-6g)"/>
+<text class="al" x="728" y="510.5" text-anchor="middle" style="fill:#6b7280">finished again: repeat</text>
+<text class="al" x="728" y="521.5" text-anchor="middle" style="fill:#6b7280">QC</text>
+<path d="M686 215 L746 215 L746 594.5 L768 594.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-6k)"/>
+<text class="al" x="752" y="400.75" text-anchor="start" style="fill:#111827">customer chose a</text>
+<text class="al" x="752" y="411.75" text-anchor="start" style="fill:#111827">wash</text>
+<path d="M686 289.5 L1066 289.5 L1066 719 L1088 719" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-6k)"/>
+<text class="al" x="1072" y="500.25" text-anchor="start" style="fill:#111827">QC passed</text>
+<path d="M1006 594.5 L1060 594.5 L1060 758 L1088 758" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-6k)"/>
+<text class="al" x="1066" y="672.25" text-anchor="start" style="fill:#111827">wash done</text>
+<path d="M1326 719 L1386 719 L1386 889 L1408 889" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-6k)"/>
+<text class="al" x="1392" y="800" text-anchor="start" style="fill:#111827">handed over, QR</text>
+<text class="al" x="1392" y="811" text-anchor="start" style="fill:#111827">pass shown</text>
+<path d="M1326 758 L1386 758 L1386 708 L1408 708" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-6g)"/>
+<rect x="130" y="66" width="236" height="56" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="248.0" y="89" text-anchor="middle">Job ready for QC</text><text class="tk2" x="248.0" y="105" text-anchor="middle">from SD-4</text>
+<rect class="page" x="450" y="66" width="236" height="298" rx="8"/>
+<path class="hdr" d="M450 92V74a8 8 0 0 1 8-8H678a8 8 0 0 1 8 8V92Z"/>
+<text class="pt" x="460" y="83">QC form</text><text class="pm" x="678" y="83" text-anchor="end">msgs 1, 3, 6, 8 to 9</text>
+<rect class="btn" x="460" y="100" width="216" height="36" rx="6"/>
+<text class="bt" x="468" y="115">Record the 27-point QC and</text>
+<text class="bt" x="468" y="129">final test drive</text>
+<rect class="btn" x="460" y="140" width="216" height="22" rx="6"/>
+<text class="bt" x="468" y="155">Record QC fail with findings</text>
+<rect class="btn" x="460" y="166" width="216" height="22" rx="6"/>
+<text class="bt" x="468" y="181">Repeat QC and road test</text>
+<rect class="btn" x="460" y="192" width="216" height="40" rx="6"/>
+<text class="bt" x="468" y="207">Record QC pass</text>
+<rect x="468" y="211" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="503" y="218.5">Autoline</text>
+<rect class="btn" x="460" y="236" width="216" height="54" rx="6"/>
+<text class="bt" x="468" y="251">Submit SSC evidence (recall</text>
+<text class="bt" x="468" y="265">work)</text>
+<rect x="468" y="269" width="88" height="15" rx="7.5" fill="#9a3412"/><text class="pill" x="512" y="276.5">Central Hub</text>
+<rect class="btn" x="460" y="294" width="216" height="22" rx="6"/>
+<text class="bt" x="468" y="309">Route car to wash</text>
+<text class="sh" x="460" y="330">shows: Not ready until QC passes; the</text>
+<text class="sh" x="460" y="343">proforma stays on hold</text>
+<rect class="page" x="770" y="404" width="236" height="105" rx="8"/>
+<path class="hdr" d="M770 430V412a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V430Z"/>
+<text class="pt" x="780" y="421">Returned job</text><text class="pm" x="998" y="421" text-anchor="end">msgs 4 to 5</text>
+<rect class="btn" x="780" y="438" width="216" height="36" rx="6"/>
+<text class="bt" x="788" y="453">Clock on, fix, clock off and</text>
+<text class="bt" x="788" y="467">mark finished again</text>
+<text class="sh" x="780" y="488">shows: Job returned with the QC findings</text>
+<rect class="page" x="770" y="549" width="236" height="91" rx="8"/>
+<path class="hdr" d="M770 575V557a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V575Z"/>
+<text class="pt" x="780" y="566">Wash queue</text><text class="pm" x="998" y="566" text-anchor="end">msgs 17 to 18</text>
+<rect class="btn" x="780" y="583" width="216" height="22" rx="6"/>
+<text class="bt" x="788" y="598">Wash done</text>
+<text class="sh" x="780" y="619">shows: Car to wash</text>
+<rect class="page" x="1090" y="680" width="236" height="117" rx="8"/>
+<path class="hdr" d="M1090 706V688a8 8 0 0 1 8-8H1318a8 8 0 0 1 8 8V706Z"/>
+<text class="pt" x="1100" y="697">Ready for delivery</text><text class="pm" x="1318" y="697" text-anchor="end">msgs 14, 20, 22</text>
+<rect class="btn" x="1100" y="714" width="216" height="22" rx="6"/>
+<text class="bt" x="1108" y="729">Record vehicle handed over</text>
+<text class="sh" x="1100" y="750">shows: QC passed: release proforma (SD-7).</text>
+<text class="sh" x="1100" y="763">Not shown as ready until payment is</text>
+<text class="sh" x="1100" y="776">recorded</text>
+<rect class="page" x="1410" y="837" width="236" height="104" rx="8"/>
+<path class="hdr" d="M1410 863V845a8 8 0 0 1 8-8H1638a8 8 0 0 1 8 8V863Z"/>
+<text class="pt" x="1420" y="854">Gate scan</text><text class="pm" x="1638" y="854" text-anchor="end">msgs 24 to 25</text>
+<rect class="btn" x="1420" y="871" width="216" height="22" rx="6"/>
+<text class="bt" x="1428" y="886">Scan QR gate pass</text>
+<text class="sh" x="1420" y="907">shows: Gate pass valid or not valid; job</text>
+<text class="sh" x="1420" y="920">closed when valid</text>
+<rect x="1410" y="680" width="236" height="56" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="1528.0" y="703" text-anchor="middle">Proforma released</text><text class="tk2" x="1528.0" y="719" text-anchor="middle">SD-7</text>
+</svg></div></section><section id="SD-7"><h2>SD-7 Invoicing, payment and QR gate pass (TLP split rule)</h2><div class="wrap"><svg viewBox="0 0 1750 940" width="1750" role="img" aria-label="Storyboard of SD-7">
+<defs>
+<marker id="mSD-7k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mSD-7g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="la" x="0" y="46" width="1750" height="166"/><line x1="0" y1="46" x2="1750" y2="46" stroke="#d1d5db"/>
+<text class="ln" x="12" y="133.0">Technician</text>
+<rect class="lb" x="0" y="212" width="1750" height="318"/><line x1="0" y1="212" x2="1750" y2="212" stroke="#d1d5db"/>
+<text class="ln" x="12" y="367.0">Service</text>
+<text class="ln" x="12" y="383.0">Advisor</text>
+<rect class="lc" x="0" y="530" width="1750" height="189"/><line x1="0" y1="530" x2="1750" y2="530" stroke="#d1d5db"/>
+<text class="ln" x="12" y="620.5">Cashier /</text>
+<text class="ln" x="12" y="636.5">Finance</text>
+<rect class="la" x="0" y="719" width="1750" height="211"/><line x1="0" y1="719" x2="1750" y2="719" stroke="#d1d5db"/>
+<text class="ln" x="12" y="828.5">Customer</text>
+<line x1="104" y1="46" x2="104" y2="940" stroke="#d1d5db"/>
+<rect x="2" y="2" width="1746" height="936" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 46V14a12 12 0 0 1 12-12H900a12 12 0 0 1 12 12V46Z" fill="#6d28d9"/>
+<text class="mt" x="16" y="30">SD-7 · Invoicing, payment and QR gate pass (TLP split rule)</text>
+<path d="M366 94 L426 94 L426 324.667 L448 324.667" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-7k)"/>
+<text class="al" x="432" y="205.333" text-anchor="start" style="fill:#111827">proforma drafted</text>
+<path d="M366 164 L420 164 L420 417.333 L448 417.333" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mSD-7g)"/>
+<text class="al" x="426" y="286.667" text-anchor="start" style="fill:#6b7280">QC passed: release</text>
+<path d="M686 371 L746 371 L746 624.5 L768 624.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-7k)"/>
+<text class="al" x="752" y="493.75" text-anchor="start" style="fill:#111827">proforma released</text>
+<path d="M1006 624.5 L1066 624.5 L1066 824.5 L1088 824.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-7k)"/>
+<text class="al" x="1072" y="720.5" text-anchor="start" style="fill:#111827">paid</text>
+<path d="M1326 824.5 L1386 824.5 L1386 767 L1408 767" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mSD-7k)"/>
+<rect x="130" y="66" width="236" height="56" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="248.0" y="89" text-anchor="middle">Job finished</text><text class="tk2" x="248.0" y="105" text-anchor="middle">from SD-4</text>
+<rect x="130" y="136" width="236" height="56" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="248.0" y="159" text-anchor="middle">QC passed</text><text class="tk2" x="248.0" y="175" text-anchor="middle">from SD-6</text>
+<rect class="page" x="450" y="232" width="236" height="278" rx="8"/>
+<path class="hdr" d="M450 258V240a8 8 0 0 1 8-8H678a8 8 0 0 1 8 8V258Z"/>
+<text class="pt" x="460" y="249">Draft proforma</text><text class="pm" x="678" y="249" text-anchor="end">msgs 2 to 14</text>
+<rect class="btn" x="460" y="266" width="216" height="36" rx="6"/>
+<text class="bt" x="468" y="281">Check the lines and payment</text>
+<text class="bt" x="468" y="295">accounts against the work done</text>
+<rect class="btn" x="460" y="306" width="216" height="36" rx="6"/>
+<text class="bt" x="468" y="321">TLP points: check the covered</text>
+<text class="bt" x="468" y="335">lines are on points</text>
+<rect class="btn" x="460" y="346" width="216" height="36" rx="6"/>
+<text class="bt" x="468" y="361">Non-breakable service: TLP only</text>
+<text class="bt" x="468" y="375">if points cover 100%</text>
+<rect class="btn" x="460" y="386" width="216" height="54" rx="6"/>
+<text class="bt" x="468" y="401">Release proforma (after QC</text>
+<text class="bt" x="468" y="415">passes)</text>
+<rect x="468" y="419" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="503" y="426.5">Autoline</text>
+<text class="sh" x="460" y="454">shows: Draft proforma ready, on hold until QC</text>
+<text class="sh" x="460" y="467">passes</text>
+<text class="sh" x="460" y="493">reads:</text>
+<rect x="502" y="482" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="537" y="489.5">Autoline</text>
+<rect class="page" x="770" y="550" width="236" height="149" rx="8"/>
+<path class="hdr" d="M770 576V558a8 8 0 0 1 8-8H998a8 8 0 0 1 8 8V576Z"/>
+<text class="pt" x="780" y="567">Ready for payment</text><text class="pm" x="998" y="567" text-anchor="end">msgs 15 to 18</text>
+<rect class="btn" x="780" y="584" width="216" height="54" rx="6"/>
+<text class="bt" x="788" y="599">Receipt payment, issue tax</text>
+<text class="bt" x="788" y="613">invoice</text>
+<rect x="788" y="617" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="823" y="624.5">Autoline</text>
+<rect class="btn" x="780" y="642" width="216" height="22" rx="6"/>
+<text class="bt" x="788" y="657">Confirm payment received</text>
+<text class="sh" x="780" y="678">shows: Job ready for payment</text>
+<rect class="page" x="1090" y="739" width="236" height="171" rx="8"/>
+<path class="hdr" d="M1090 765V747a8 8 0 0 1 8-8H1318a8 8 0 0 1 8 8V765Z"/>
+<text class="pt" x="1100" y="756">Gate pass and invoice</text><text class="pm" x="1318" y="756" text-anchor="end">msgs 19 to 23</text>
+<rect class="btn" x="1100" y="773" width="216" height="54" rx="6"/>
+<text class="bt" x="1108" y="788">Scan invoice barcode for reward</text>
+<text class="bt" x="1108" y="802">points (TLP members)</text>
+<rect x="1108" y="806" width="63" height="15" rx="7.5" fill="#a16207"/><text class="pill" x="1139" y="813.5">TLP app</text>
+<text class="sh" x="1100" y="841">shows: QR gate pass and tax invoice by SMS or</text>
+<text class="sh" x="1100" y="854">WhatsApp. Issued automatically on</text>
+<text class="sh" x="1100" y="867">payment</text>
+<text class="sh" x="1100" y="893">reads:</text>
+<rect x="1142" y="882" width="69" height="15" rx="7.5" fill="#b45309"/><text class="pill" x="1177" y="889.5">Autoline</text>
+<rect x="1410" y="739" width="236" height="56" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="1528.0" y="762" text-anchor="middle">Handover</text><text class="tk2" x="1528.0" y="778" text-anchor="middle">and gate scan, SD-6</text>
+</svg></div></section>
+<p class="note">Hard-coded mock-up read from the seven sequence diagrams of the paperless project. The grouping of messages into screens is my reading, to be confirmed.</p>
+</body></html>

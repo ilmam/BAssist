@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storyboard: Check-in and Repair Order</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; color: #111827; background: #fff; margin: 28px 24px; line-height: 1.45; }
+  h1 { font-size: 22px; margin: 0 0 4px; } .sub { color: #6b7280; font-size: 14px; margin: 0 0 14px; max-width: 980px; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; margin: 0 0 10px; align-items: center; }
+  .legend span { display: inline-flex; gap: 6px; align-items: center; }
+  .bar { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 13px; }
+  button { font: inherit; border: 1px solid #9ca3af; background: #fff; border-radius: 6px; padding: 3px 12px; cursor: pointer; }
+  #wrap { overflow: auto; border: 1px solid #e5e7eb; border-radius: 10px; }
+  svg { display: block; }
+  .la { fill: #fffbeb; } .lb { fill: #f5f3ff; } .lc { fill: #f0fdf4; }
+  .ln { font-size: 13px; font-weight: 600; fill: #374151; }
+  .mt { font-size: 12.5px; font-weight: 700; fill: #fff; letter-spacing: .02em; }
+  .page { fill: #fff; stroke: #374151; stroke-width: 1.2; } .hdr { fill: #374151; }
+  .pt { font-size: 12.5px; font-weight: 600; fill: #fff; } .pm { font-size: 10px; fill: #d1d5db; }
+  .btn { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1; } .bt { font-size: 11.5px; fill: #1e3a8a; }
+  .sh { font-size: 11px; fill: #6b7280; font-style: italic; }
+  .pill { font-size: 10px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+  .al { font-size: 10.5px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  .tk { font-size: 12.5px; font-weight: 700; fill: #111827; } .tk2 { font-size: 11px; fill: #4b5563; }
+  .ct { font-size: 11px; fill: #14532d; } .ct2 { font-size: 11px; fill: #6b7280; font-style: italic; }
+  .note { margin-top: 22px; font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px; max-width: 1000px; }
+</style>
+</head>
+<body>
+<h1>Check-in and Repair Order: the story</h1>
+<p class="sub">Read left to right. Each row is an actor who uses the app, each page is a screen the actor uses, and each blue button is an action on it. The screens are read off the sequence diagram SD-2; the small "msgs" tag on each page says which messages it comes from.</p>
+<div class="legend">
+  <span><svg width="30" height="14"><rect x="1" y="1" width="28" height="12" rx="4" fill="#eff6ff" stroke="#3b82f6"/></svg>action on the screen</span>
+  <span><svg width="30" height="16"><rect x="1" y="1" width="28" height="14" rx="7" fill="#b45309"/></svg>the action calls Autoline (I1 to I4)</span>
+  <span><svg width="36" height="10"><path d="M2 5H34" stroke="#111827" stroke-width="1.6"/></svg>next screen</span>
+  <span><svg width="36" height="10"><path d="M2 5H34" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4"/></svg>implied, not a message in the sequence</span>
+</div>
+<div class="bar"><button onclick="z(1)">Actual size</button><button onclick="z(0.7)">70%</button><button onclick="z(0.5)">50%</button></div>
+<div id="wrap"><svg id="map" viewBox="0 0 1914 536" width="1914" role="img" aria-label="Storyboard of SD-2: screens in actor lanes">
+<defs>
+<marker id="mk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="la" x="0" y="40" width="1914" height="155"/><line x1="0" y1="40" x2="1914" y2="40" stroke="#d1d5db"/>
+<text class="ln" x="14" y="113.5">Technical</text>
+<text class="ln" x="14" y="129.5">Advisor</text>
+<rect class="lb" x="0" y="195" width="1914" height="331"/><line x1="0" y1="195" x2="1914" y2="195" stroke="#d1d5db"/>
+<text class="ln" x="14" y="356.5">Service</text>
+<text class="ln" x="14" y="372.5">Advisor</text>
+<line x1="100" y1="40" x2="100" y2="536" stroke="#d1d5db"/>
+<rect x="2" y="2" width="1910" height="532" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 40V14a12 12 0 0 1 12-12H640a12 12 0 0 1 12 12V40Z" fill="#6d28d9"/>
+<text class="mt" x="16" y="26">SD-2 CHECK-IN AND REPAIR ORDER · the story, screen by screen</text>
+<path d="M354 257 L378 257" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<text class="al" x="366" y="245" text-anchor="middle" style="fill:#111827">appointment found, or</text>
+<text class="al" x="366" y="257" text-anchor="middle" style="fill:#111827">walk-in with capacity</text>
+<path d="M202 302 L202 400" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<text class="al" x="264" y="346" text-anchor="middle" style="fill:#111827">no appointment: a walk-in</text>
+<path d="M354 432 L394 432 L394 275 L378 275" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<text class="al" x="439" y="408" text-anchor="middle" style="fill:#111827">capacity available</text>
+<path d="M354 464 L628 464" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<text class="al" x="492" y="458" text-anchor="middle" style="fill:#111827">no capacity today</text>
+<rect x="880" y="410" width="224" height="54" rx="27" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+<text class="tk" x="992.0" y="432" text-anchor="middle">Visit ends</text><text class="tk2" x="992.0" y="447" text-anchor="middle">the customer leaves with a booking</text>
+<path d="M854 446 L878 446" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<text class="al" x="867" y="440" text-anchor="middle" style="fill:#111827">booking confirmed</text>
+<path d="M604 257 L628 257" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<path d="M854 257 L878 257" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<path d="M1104 257 L1128 257" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<text class="al" x="1117" y="249" text-anchor="middle" style="fill:#111827">diagnosis needed</text>
+<path d="M1300 213 L1300 177" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<text class="al" x="1344" y="188" text-anchor="middle" style="fill:#111827">request sent</text>
+<path d="M1400 175 L1400 211" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mg)"/>
+<text class="al" x="1444" y="188" text-anchor="middle" style="fill:#6b7280">findings back</text>
+<rect x="1630" y="223" width="194" height="70" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="tk" x="1727.0" y="251" text-anchor="middle">Job review</text><text class="tk2" x="1727.0" y="267" text-anchor="middle">continues in SD-3</text>
+<path d="M1604 258 L1628 258" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mk)"/>
+<text class="al" x="1617" y="252" text-anchor="middle" style="fill:#111827">findings recorded</text>
+<path d="M1032 315 L1032 368 L1727 368 L1727 295" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mg)"/>
+<text class="al" x="1379.5" y="354" text-anchor="middle" style="fill:#6b7280">no diagnosis needed:</text>
+<text class="al" x="1379.5" y="366" text-anchor="middle" style="fill:#6b7280">straight to the job review</text>
+<rect class="page" x="130" y="213" width="224" height="89" rx="8"/>
+<path class="hdr" d="M130 239V221a8 8 0 0 1 8-8H346a8 8 0 0 1 8 8V239Z"/>
+<text class="pt" x="140" y="230">Find the visit</text>
+<text class="pm" x="346" y="230" text-anchor="end">msgs 2 to 5</text>
+<rect class="btn" x="140" y="247" width="204" height="22" rx="6"/>
+<text class="bt" x="148" y="262">Look up by VIN or plate</text>
+<rect x="310" y="250" width="30" height="16" rx="8" fill="#b45309"/><text class="pill" x="325" y="258">I1</text>
+<text class="sh" x="140" y="281">shows: Appointment details, or none</text>
+<rect class="page" x="130" y="402" width="224" height="102" rx="8"/>
+<path class="hdr" d="M130 428V410a8 8 0 0 1 8-8H346a8 8 0 0 1 8 8V428Z"/>
+<text class="pt" x="140" y="419">Walk-in capacity</text>
+<text class="pm" x="346" y="419" text-anchor="end">msgs 7 to 10</text>
+<rect class="btn" x="140" y="436" width="204" height="22" rx="6"/>
+<text class="bt" x="148" y="451">Check today’s walk-in c...</text>
+<rect x="310" y="439" width="30" height="16" rx="8" fill="#b45309"/><text class="pill" x="325" y="447">I2</text>
+<text class="sh" x="140" y="470">shows: Capacity available, or the next free</text>
+<text class="sh" x="140" y="483">slots</text>
+<rect class="page" x="630" y="402" width="224" height="102" rx="8"/>
+<path class="hdr" d="M630 428V410a8 8 0 0 1 8-8H846a8 8 0 0 1 8 8V428Z"/>
+<text class="pt" x="640" y="419">Offer and book a slot</text>
+<text class="pm" x="846" y="419" text-anchor="end">msgs 13 to 16</text>
+<rect class="btn" x="640" y="436" width="204" height="22" rx="6"/>
+<text class="bt" x="648" y="451">Book the slot the custo...</text>
+<rect x="810" y="439" width="30" height="16" rx="8" fill="#b45309"/><text class="pill" x="825" y="447">I3</text>
+<text class="sh" x="640" y="470">shows: Booking confirmed. The visit ends</text>
+<text class="sh" x="640" y="483">here</text>
+<rect class="page" x="380" y="213" width="224" height="102" rx="8"/>
+<path class="hdr" d="M380 239V221a8 8 0 0 1 8-8H596a8 8 0 0 1 8 8V239Z"/>
+<text class="pt" x="390" y="230">Walkaround and booking-in sheet</text>
+<text class="pm" x="596" y="230" text-anchor="end">msgs 18 to 19</text>
+<rect class="btn" x="390" y="247" width="204" height="22" rx="6"/>
+<text class="bt" x="398" y="262">Fill the booking-in sheet</text>
+<text class="sh" x="390" y="281">shows: Damages with photos, battery, tyres,</text>
+<text class="sh" x="390" y="294">fuel, belongings, wash choice</text>
+<rect class="page" x="630" y="213" width="224" height="102" rx="8"/>
+<path class="hdr" d="M630 239V221a8 8 0 0 1 8-8H846a8 8 0 0 1 8 8V239Z"/>
+<text class="pt" x="640" y="230">Complaint</text>
+<text class="pm" x="846" y="230" text-anchor="end">msgs 20 to 21</text>
+<rect class="btn" x="640" y="247" width="204" height="22" rx="6"/>
+<text class="bt" x="648" y="262">Record the complaint</text>
+<text class="sh" x="640" y="281">shows: Symptom, when, how often, driving</text>
+<text class="sh" x="640" y="294">conditions, warning lights</text>
+<rect class="page" x="880" y="213" width="224" height="102" rx="8"/>
+<path class="hdr" d="M880 239V221a8 8 0 0 1 8-8H1096a8 8 0 0 1 8 8V239Z"/>
+<text class="pt" x="890" y="230">Confirm and create RO</text>
+<text class="pm" x="1096" y="230" text-anchor="end">msgs 22 to 25</text>
+<rect class="btn" x="890" y="247" width="204" height="22" rx="6"/>
+<text class="bt" x="898" y="262">Confirm and create RO</text>
+<rect x="1060" y="250" width="30" height="16" rx="8" fill="#b45309"/><text class="pill" x="1075" y="258">I4</text>
+<text class="sh" x="890" y="281">shows: RO number, op codes, PM flag.</text>
+<text class="sh" x="890" y="294">Diagnosis suggested, with the reason</text>
+<rect class="page" x="1130" y="213" width="224" height="102" rx="8"/>
+<path class="hdr" d="M1130 239V221a8 8 0 0 1 8-8H1346a8 8 0 0 1 8 8V239Z"/>
+<text class="pt" x="1140" y="230">Assign diagnosis</text>
+<text class="pm" x="1346" y="230" text-anchor="end">msgs 28 to 29</text>
+<rect class="btn" x="1140" y="247" width="204" height="22" rx="6"/>
+<text class="bt" x="1148" y="262">Confirm diagnosis needed, ass...</text>
+<text class="sh" x="1140" y="281">shows: Reason saved. Request sent to the</text>
+<text class="sh" x="1140" y="294">Technical Advisor</text>
+<rect class="page" x="1290" y="60" width="224" height="115" rx="8"/>
+<path class="hdr" d="M1290 86V68a8 8 0 0 1 8-8H1506a8 8 0 0 1 8 8V86Z"/>
+<text class="pt" x="1300" y="77">Diagnosis and road test</text>
+<text class="pm" x="1506" y="77" text-anchor="end">msgs 29 to 32</text>
+<rect class="btn" x="1300" y="94" width="204" height="22" rx="6"/>
+<text class="bt" x="1308" y="109">Diagnose: GTS+ scan and checks</text>
+<rect class="btn" x="1300" y="120" width="204" height="22" rx="6"/>
+<text class="bt" x="1308" y="135">Record road test report and DTCs</text>
+<text class="sh" x="1300" y="154">shows: Fault confirmed, or not confirmed</text>
+<rect class="page" x="1380" y="213" width="224" height="141" rx="8"/>
+<path class="hdr" d="M1380 239V221a8 8 0 0 1 8-8H1596a8 8 0 0 1 8 8V239Z"/>
+<text class="pt" x="1390" y="230">Record findings</text>
+<text class="pm" x="1596" y="230" text-anchor="end">msgs 33, 36 to 39</text>
+<rect class="btn" x="1390" y="247" width="204" height="22" rx="6"/>
+<text class="bt" x="1398" y="262">Record findings, update job s...</text>
+<rect class="btn" x="1390" y="273" width="204" height="22" rx="6"/>
+<text class="bt" x="1398" y="288">Close complaint as not confirmed</text>
+<rect class="btn" x="1390" y="299" width="204" height="22" rx="6"/>
+<text class="bt" x="1398" y="314">Open job review</text>
+<text class="sh" x="1390" y="333">shows: Job scope updated</text>
+</svg></div>
+<p class="note">Hard-coded mock-up. The nine screens, their actions and what they show are read from SD-2 in the paperless project; the grouping of messages into screens is my reading, to be confirmed. Dashed grey arrows are what the story needs but the sequence does not say. Only interactions with the system are shown: what people do in person (the walkaround, the road test ride-along, the customer describing the complaint) is left out, and the customer has no row because they never use the app in SD-2.</p>
+<script>function z(f){document.getElementById('map').setAttribute('width',Math.round(1914*f));}</script>
+</body>
+</html>

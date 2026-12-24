@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actor flow mock-up: module M1</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; color: #111827; background: #fff; margin: 32px auto; max-width: 1140px; padding: 0 24px; line-height: 1.45; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #6b7280; font-size: 14px; margin: 0 0 16px; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 8px; }
+  .mod { border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; gap: 2px; }
+  .mod b { font-size: 13px; color: #374151; }
+  .mod i { font-style: normal; font-size: 11px; }
+  .mod.on { border: 2px solid #6d28d9; background: #f5f3ff; color: #4c1d95; }
+  .mod.on b { color: #4c1d95; }
+  .key { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; color: #374151; margin: 0 0 14px; align-items: center; }
+  .key .sw { display: inline-block; vertical-align: middle; margin-right: 6px; }
+  svg { width: 100%; height: auto; display: block; }
+  .modtitle { font-size: 13px; font-weight: 700; fill: #fff; letter-spacing: .03em; }
+  .lane-sa { fill: #f5f3ff; } .lane-cu { fill: #f0fdf4; } .lane-ta { fill: #fffbeb; }
+  .lane-name { font-size: 13px; font-weight: 600; fill: #374151; }
+  .page { fill: #fff; stroke: #374151; stroke-width: 1.2; }
+  .page.copy { stroke: #6b7280; stroke-dasharray: 5 4; fill: #fffdf5; }
+  .page.gapc { stroke: #dc2626; stroke-dasharray: 5 4; }
+  .hdr { fill: #374151; } .hdr-copy { fill: #9ca3af; }
+  .ptitle { font-size: 12.5px; font-weight: 600; fill: #fff; }
+  .small { font-size: 11px; fill: #6b7280; }
+  .btn { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1; }
+  .btxt { font-size: 11.5px; fill: #1e3a8a; }
+  .line { fill: none; stroke: #111827; stroke-width: 1.4; }
+  .infer { fill: none; stroke: #6b7280; stroke-width: 1.4; stroke-dasharray: 6 4; }
+  .badge { fill: #fff; stroke: #111827; stroke-width: 1; }
+  .badge-i { fill: #fff; stroke: #6b7280; stroke-width: 1; stroke-dasharray: 3 2; }
+  .num { font-size: 10.5px; font-weight: 600; fill: #111827; text-anchor: middle; dominant-baseline: central; }
+  ol { padding-left: 0; list-style: none; margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; font-size: 13px; }
+  li { display: flex; gap: 10px; }
+  .n { flex: 0 0 22px; height: 22px; border: 1px solid #111827; border-radius: 50%; text-align: center; font-size: 11px; font-weight: 600; line-height: 20px; }
+  .n.i { border-color: #6b7280; border-style: dashed; color: #4b5563; }
+  .btn2 { border: 1px solid #3b82f6; background: #eff6ff; color: #1e3a8a; border-radius: 6px; padding: 0 7px; font-size: 12px; }
+  .cond { display: block; font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .note { margin-top: 20px; font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Paperless Aftersales: modules, screens and actions</h1>
+<p class="sub">The process runs through six modules. Each module is a set of screens (pages). Each page has actions (buttons), and an action leads to another page.</p>
+
+<div class="strip"><div class="mod on"><b>M1</b><span>Reception and job review</span><i>7 screens</i></div><div class="mod"><b>M2</b><span>Dispatch and technician assignment</span><i>1 screen</i></div><div class="mod"><b>M3</b><span>Repair and extra-work estimate</span><i>6 screens</i></div><div class="mod"><b>M4</b><span>Parts baskets and pricing</span><i>2 screens</i></div><div class="mod"><b>M5</b><span>Quality check and wash</span><i>2 screens</i></div><div class="mod"><b>M6</b><span>Invoice, payment and exit</span><i>3 screens</i></div></div>
+<div class="key">
+  <span><svg class="sw" width="34" height="16" viewBox="0 0 34 16" style="display:inline;width:34px"><rect x="1" y="1" width="32" height="14" rx="4" fill="#fff" stroke="#6d28d9" stroke-width="2.5"/></svg>Module: a framed area</span>
+  <span><svg class="sw" width="34" height="22" viewBox="0 0 34 22" style="display:inline;width:34px"><rect x="1" y="1" width="32" height="20" rx="3" fill="#fff" stroke="#374151"/><path d="M1 8V4a3 3 0 0 1 3-3H30a3 3 0 0 1 3 3V8Z" fill="#374151"/></svg>Screen: a page with a dark title bar</span>
+  <span><svg class="sw" width="34" height="16" viewBox="0 0 34 16" style="display:inline;width:34px"><rect x="1" y="1" width="32" height="14" rx="5" fill="#eff6ff" stroke="#3b82f6"/></svg>Action: a blue button on the page</span>
+  <span>Row: the actor who uses the page</span>
+</div>
+
+<svg viewBox="0 0 1100 616" role="img" aria-label="Module M1: screens as pages in actor lanes, with their actions as buttons">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="2" y="2" width="1096" height="610" rx="14" fill="#fff" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2 16a14 14 0 0 1 14-14H430V38H2Z" fill="#6d28d9"/>
+<text x="18" y="26" class="modtitle">MODULE M1 · Reception and job review</text>
+<rect class="lane-sa" x="2" y="40" width="1096" height="310"/>
+<text class="lane-name" x="14" y="187.0">Service</text>
+<text class="lane-name" x="14" y="203.0">Advisor</text>
+<rect class="lane-cu" x="2" y="350" width="1096" height="120"/>
+<text class="lane-name" x="14" y="410.0">Customer</text>
+<rect class="lane-ta" x="2" y="470" width="1096" height="142"/>
+<text class="lane-name" x="14" y="533.0">Technical</text>
+<text class="lane-name" x="14" y="549.0">Advisor</text>
+<line x1="2" y1="350" x2="1098" y2="350" stroke="#d1d5db"/><line x1="2" y1="470" x2="1098" y2="470" stroke="#d1d5db"/><line x1="100" y1="40" x2="100" y2="612" stroke="#d1d5db"/>
+<rect x="2" y="2" width="1096" height="610" rx="14" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path class="line" marker-end="url(#a)" d="M320 182H340V130H358"/>
+<circle class="badge" cx="340" cy="156" r="10"/><text class="num" x="340" y="156">1</text>
+<path class="line" marker-end="url(#a)" d="M170 220V250"/>
+<circle class="badge" cx="170" cy="236" r="10"/><text class="num" x="170" y="236">2</text>
+<path class="line" marker-end="url(#a)" d="M270 252V222"/>
+<circle class="badge" cx="270" cy="236" r="10"/><text class="num" x="270" y="236">3</text>
+<path class="line" marker-end="url(#a)" d="M560 158H598"/>
+<circle class="badge" cx="579" cy="158" r="10"/><text class="num" x="579" y="158">4</text>
+<path class="line" marker-end="url(#a)" d="M800 130H838"/>
+<circle class="badge" cx="819" cy="130" r="10"/><text class="num" x="819" y="130">5</text>
+<path class="line" marker-end="url(#a)" d="M840 158H802"/>
+<circle class="badge" cx="819" cy="158" r="10"/><text class="num" x="819" y="158">6</text>
+<path class="line" marker-end="url(#a)" d="M940 172V370"/>
+<circle class="badge" cx="940" cy="270" r="10"/><text class="num" x="940" y="270">7</text>
+<path class="line" marker-end="url(#a)" d="M840 413H108V150H118"/>
+<circle class="badge" cx="470" cy="413" r="10"/><text class="num" x="470" y="413">8</text>
+<path class="infer" marker-end="url(#ai)" d="M700 220V490"/>
+<circle class="badge-i" cx="700" cy="360" r="10"/><text class="num" x="700" y="360">9</text>
+<path class="infer" marker-end="url(#ai)" d="M800 522H838"/>
+<circle class="badge-i" cx="819" cy="522" r="10"/><text class="num" x="819" y="522">10</text>
+<path class="infer" marker-end="url(#ai)" d="M1040 522H1065V150H1042"/>
+<circle class="badge-i" cx="1065" cy="330" r="10"/><text class="num" x="1065" y="330">11</text>
+<rect class="page" x="120" y="90" width="200" height="136" rx="8"/>
+<path class="hdr" d="M120 116V98a8 8 0 0 1 8-8H312a8 8 0 0 1 8 8V116Z" />
+<text class="ptitle" x="130" y="107">Arrivals</text>
+<rect class="btn" x="130" y="124" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="138">Set today’s capacity</text>
+<rect class="btn" x="130" y="148" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="162">Find</text>
+<rect class="btn" x="130" y="172" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="186">Start visit</text>
+<circle class="badge" cx="296" cy="182" r="8"/><text class="num" x="296" y="182">1</text>
+<rect class="btn" x="130" y="196" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="210">Offer next free slot</text>
+<circle class="badge" cx="296" cy="206" r="8"/><text class="num" x="296" y="206">2</text>
+<rect class="page" x="360" y="90" width="200" height="88" rx="8"/>
+<path class="hdr" d="M360 116V98a8 8 0 0 1 8-8H552a8 8 0 0 1 8 8V116Z" />
+<text class="ptitle" x="370" y="107">Walkaround</text>
+<rect class="btn" x="370" y="124" width="180" height="20" rx="6"/>
+<text class="btxt" x="380" y="138">Take photo</text>
+<rect class="btn" x="370" y="148" width="180" height="20" rx="6"/>
+<text class="btxt" x="380" y="162">Next: complaint</text>
+<circle class="badge" cx="536" cy="158" r="8"/><text class="num" x="536" y="158">4</text>
+<rect class="page" x="600" y="90" width="200" height="136" rx="8"/>
+<path class="hdr" d="M600 116V98a8 8 0 0 1 8-8H792a8 8 0 0 1 8 8V116Z" />
+<text class="ptitle" x="610" y="107">Complaint and RO</text>
+<rect class="btn" x="610" y="124" width="180" height="20" rx="6"/>
+<text class="btxt" x="620" y="138">+ Add complaint line</text>
+<rect class="btn" x="610" y="148" width="180" height="20" rx="6"/>
+<text class="btxt" x="620" y="162">Create RO</text>
+<rect class="btn" x="610" y="172" width="180" height="20" rx="6"/>
+<text class="btxt" x="620" y="186">Send to Technical Advisor</text>
+<circle class="badge-i" cx="776" cy="182" r="8"/><text class="num" x="776" y="182">9</text>
+<rect class="btn" x="610" y="196" width="180" height="20" rx="6"/>
+<text class="btxt" x="620" y="210">Go to job review</text>
+<circle class="badge" cx="776" cy="206" r="8"/><text class="num" x="776" y="206">5</text>
+<rect class="page" x="840" y="90" width="200" height="88" rx="8"/>
+<path class="hdr" d="M840 116V98a8 8 0 0 1 8-8H1032a8 8 0 0 1 8 8V116Z" />
+<text class="ptitle" x="850" y="107">Job review</text>
+<rect class="btn" x="850" y="124" width="180" height="20" rx="6"/>
+<text class="btxt" x="860" y="138">Customer signs</text>
+<circle class="badge" cx="1016" cy="134" r="8"/><text class="num" x="1016" y="134">7</text>
+<rect class="btn" x="850" y="148" width="180" height="20" rx="6"/>
+<text class="btxt" x="860" y="162">Back to RO</text>
+<circle class="badge" cx="1016" cy="158" r="8"/><text class="num" x="1016" y="158">6</text>
+<rect class="page" x="120" y="252" width="200" height="88" rx="8"/>
+<path class="hdr" d="M120 278V260a8 8 0 0 1 8-8H312a8 8 0 0 1 8 8V278Z" />
+<text class="ptitle" x="130" y="269">Offer next free slot</text>
+<rect class="btn" x="130" y="286" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="300">Book in Autoline</text>
+<circle class="badge" cx="296" cy="296" r="8"/><text class="num" x="296" y="296">3</text>
+<rect class="btn" x="130" y="310" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="324">Back</text>
+<circle class="badge" cx="296" cy="320" r="8"/><text class="num" x="296" y="320">3</text>
+<rect class="page" x="840" y="372" width="200" height="88" rx="8"/>
+<path class="hdr" d="M840 398V380a8 8 0 0 1 8-8H1032a8 8 0 0 1 8 8V398Z" />
+<text class="ptitle" x="850" y="389">Customer signature</text>
+<rect class="btn" x="850" y="406" width="180" height="20" rx="6"/>
+<text class="btxt" x="860" y="420">Clear</text>
+<rect class="btn" x="850" y="430" width="180" height="20" rx="6"/>
+<text class="btxt" x="860" y="444">Sign and submit</text>
+<circle class="badge" cx="1016" cy="440" r="8"/><text class="num" x="1016" y="440">8</text>
+<rect class="page copy" x="600" y="492" width="200" height="66" rx="8"/>
+<path class="hdr-copy" d="M600 518V500a8 8 0 0 1 8-8H792a8 8 0 0 1 8 8V518Z" />
+<text class="ptitle" x="610" y="509">Complaint and RO</text>
+<text class="small" x="610" y="540">same screen, read only</text>
+<rect class="page gapc" x="840" y="492" width="200" height="66" rx="8"/>
+<path class="hdr" d="M840 518V500a8 8 0 0 1 8-8H1032a8 8 0 0 1 8 8V518Z" />
+<text class="ptitle" x="850" y="509">Diagnosis and road test</text>
+<text class="small" x="850" y="540">no actions defined yet</text>
+</svg>
+
+<ol><li><span class="n">1</span><span><span class="btn2">Start visit</span><span class="cond">When an appointment is found, or walk-in capacity is left</span></span></li><li><span class="n">2</span><span><span class="btn2">Offer next free slot</span><span class="cond">When a walk-in has no capacity left today</span></span></li><li><span class="n">3</span><span><span class="btn2">Book in Autoline, or Back</span><span class="cond">Both return to Arrivals</span></span></li><li><span class="n">4</span><span><span class="btn2">Next: complaint</span></span></li><li><span class="n">5</span><span><span class="btn2">Go to job review</span><span class="cond">When no diagnosis is needed, or findings are recorded</span></span></li><li><span class="n">6</span><span><span class="btn2">Back to RO</span><span class="cond">Back to correct the complaint</span></span></li><li><span class="n">7</span><span><span class="btn2">Customer signs</span><span class="cond">Handoff: the Service Advisor passes the device to the Customer</span></span></li><li><span class="n">8</span><span><span class="btn2">Sign and submit</span><span class="cond">Handoff back to the Service Advisor; writes the lines to the RO</span></span></li><li><span class="n i">9</span><span><span class="btn2">Send to Technical Advisor</span><span class="cond">Handoff. The dashed page is the same screen in the Technical Advisor’s lane. No target is set on this button yet</span></span></li><li><span class="n i">10</span><span><span class="btn2">Technical Advisor opens the diagnosis</span><span class="cond">Not set yet: no action on Complaint and RO leads there</span></span></li><li><span class="n i">11</span><span><span class="btn2">Findings recorded</span><span class="cond">Handoff back to Job review. The Diagnosis screen has no actions yet</span></span></li></ol>
+
+<p class="note">Hard-coded mock-up. Screens, actors, buttons and the solid arrows come from the paperless project's screen data. Dashed arrows and the dashed page are what the process implies but the data does not set yet. Only module M1 is drawn in full; the other five are shown in the strip above with their screen counts.</p>
+</body>
+</html>

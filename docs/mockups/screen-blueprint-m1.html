@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design blueprint mock-up: module M1</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; color: #111827; background: #fff; margin: 32px auto; max-width: 1100px; padding: 0 24px; line-height: 1.45; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #6b7280; font-size: 14px; margin: 0 0 16px; }
+  .how { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 0 0 24px; }
+  .how b { font-weight: 600; }
+  .how .arrow { color: #9ca3af; }
+  .module { border-left: 4px solid #6d28d9; padding: 2px 0 2px 12px; margin: 0 0 14px; }
+  .module h2 { font-size: 17px; margin: 0; }
+  .module p { margin: 2px 0 0; font-size: 13px; color: #6b7280; }
+  .screen { border: 1px solid #e5e7eb; border-radius: 10px; margin: 0 0 14px; overflow: hidden; }
+  .screen-head { background: #f9fafb; padding: 10px 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #e5e7eb; }
+  .screen-head h3 { font-size: 15px; margin: 0; }
+  .who { font-size: 12px; color: #6b7280; }
+  .serves { font-size: 12px; color: #1e3a8a; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+  th { text-align: left; font-weight: 600; font-size: 11px; color: #6b7280; padding: 6px 14px; border-bottom: 1px solid #f3f4f6; }
+  td { padding: 8px 14px; border-bottom: 1px solid #f3f4f6; vertical-align: top; overflow-wrap: anywhere; }
+  tr:last-child td { border-bottom: 0; }
+  .btn { display: inline-block; border: 1px solid #9ca3af; border-radius: 6px; padding: 1px 9px; font-size: 12px; background: #fff; }
+  .goto { color: #4c1d95; }
+  .cond { display: block; font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .chip { display: inline-block; border-radius: 4px; padding: 1px 8px; margin: 0 4px 2px 0; font-size: 12px; }
+  .sys { background: #fef3c7; color: #78350f; }
+  .none { color: #9ca3af; }
+  .gap { border: 1px dashed #dc2626; color: #b91c1c; border-radius: 4px; padding: 1px 8px; font-size: 12px; display: inline-block; }
+  .bad { margin: 0 14px 10px; }
+  .note { margin-top: 24px; font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Paperless Aftersales: design blueprint</h1>
+<p class="sub">How to read it: a module holds screens, a screen holds actions, and an action is a button the user presses.</p>
+
+<div class="how">
+  <b>Module</b> <span>a group of screens for one phase of the process</span>
+  <span class="arrow">→</span>
+  <b>Screen</b> <span>one page, used by one role</span>
+  <span class="arrow">→</span>
+  <b>Action</b> <span>a button on that page: where it leads, and which system it calls</span>
+</div>
+
+<div class="module">
+  <h2>M1 Reception and job review</h2>
+  <p>From the day's capacity to a signed repair order. 7 screens, 7 shown with their actions.</p>
+</div>
+
+<div class="screen">
+  <div class="screen-head"><div><h3>Arrivals</h3><span class="who">Service Advisor</span></div><span class="serves">Serves: 01.2 Review bookings · Look up appointment by VIN or plate</span></div>
+  <table><colgroup><col style="width:30%"><col style="width:42%"><col style="width:28%"></colgroup>
+  <thead><tr><th>Action</th><th>Leads to</th><th>Calls</th></tr></thead>
+  <tbody>
+    <tr><td><span class="btn">Set today's capacity</span></td><td class="none">Stays on this screen</td><td><span class="chip sys">CRM</span></td></tr>
+    <tr><td><span class="btn">Find</span></td><td class="none">Stays on this screen</td><td><span class="chip sys">Autoline</span></td></tr>
+    <tr><td><span class="btn">Start visit</span></td><td class="goto">Walkaround<span class="cond">When an appointment is found, or walk-in capacity is left</span></td><td class="none">None</td></tr>
+    <tr><td><span class="btn">Offer next free slot</span></td><td class="goto">Offer next free slot<span class="cond">When a walk-in has no capacity left today</span></td><td class="none">None</td></tr>
+  </tbody></table>
+</div>
+
+<div class="screen">
+  <div class="screen-head"><div><h3>Offer next free slot</h3><span class="who">Service Advisor</span></div><span class="serves">Serves: Offer next free slot and book it in Autoline</span></div>
+  <table><colgroup><col style="width:30%"><col style="width:42%"><col style="width:28%"></colgroup>
+  <thead><tr><th>Action</th><th>Leads to</th><th>Calls</th></tr></thead>
+  <tbody>
+    <tr><td><span class="btn">Book in Autoline</span></td><td class="goto">Arrivals</td><td><span class="chip sys">Autoline</span></td></tr>
+    <tr><td><span class="btn">Back</span></td><td class="goto">Arrivals</td><td class="none">None</td></tr>
+  </tbody></table>
+</div>
+
+<div class="screen">
+  <div class="screen-head"><div><h3>Walkaround</h3><span class="who">Service Advisor</span></div><span class="serves">Serves: 02.1 Walkaround and digital booking-in sheet</span></div>
+  <table><colgroup><col style="width:30%"><col style="width:42%"><col style="width:28%"></colgroup>
+  <thead><tr><th>Action</th><th>Leads to</th><th>Calls</th></tr></thead>
+  <tbody>
+    <tr><td><span class="btn">Take photo</span></td><td class="none">Stays on this screen</td><td class="none">None</td></tr>
+    <tr><td><span class="btn">Next: complaint</span></td><td class="goto">Complaint and RO</td><td class="none">None</td></tr>
+  </tbody></table>
+</div>
+
+<div class="screen">
+  <div class="screen-head"><div><h3>Complaint and RO</h3><span class="who">Service Advisor</span></div><span class="serves">Serves: 02.2 Check-in · Open SSC on VIN?</span></div>
+  <table><colgroup><col style="width:30%"><col style="width:42%"><col style="width:28%"></colgroup>
+  <thead><tr><th>Action</th><th>Leads to</th><th>Calls</th></tr></thead>
+  <tbody>
+    <tr><td><span class="btn">+ Add complaint line</span></td><td class="none">Stays on this screen</td><td class="none">None</td></tr>
+    <tr><td><span class="btn">Create RO</span></td><td class="none">Stays on this screen</td><td><span class="chip sys">Autoline</span><span class="chip sys">Central Hub</span><span class="chip sys">TLP app</span></td></tr>
+    <tr><td><span class="btn">Send to Technical Advisor</span></td><td class="none">Stays on this screen</td><td class="none">None</td></tr>
+    <tr><td><span class="btn">Go to job review</span></td><td class="goto">Job review<span class="cond">When no diagnosis is needed, or findings are recorded</span></td><td class="none">None</td></tr>
+  </tbody></table>
+</div>
+
+<div class="screen">
+  <div class="screen-head"><div><h3>Job review</h3><span class="who">Service Advisor with customer</span></div><span class="gap">No process step found</span></div>
+  <table><colgroup><col style="width:30%"><col style="width:42%"><col style="width:28%"></colgroup>
+  <thead><tr><th>Action</th><th>Leads to</th><th>Calls</th></tr></thead>
+  <tbody>
+    <tr><td><span class="btn">Customer signs</span></td><td class="goto">Customer signature</td><td class="none">None</td></tr>
+    <tr><td><span class="btn">Back to RO</span></td><td class="goto">Complaint and RO</td><td class="none">None</td></tr>
+  </tbody></table>
+</div>
+
+<div class="screen">
+  <div class="screen-head"><div><h3>Customer signature</h3><span class="who">Customer</span></div><span class="serves">Serves: Sign booking-in sheet incl. existing damages</span></div>
+  <table><colgroup><col style="width:30%"><col style="width:42%"><col style="width:28%"></colgroup>
+  <thead><tr><th>Action</th><th>Leads to</th><th>Calls</th></tr></thead>
+  <tbody>
+    <tr><td><span class="btn">Clear</span></td><td class="none">Stays on this screen</td><td class="none">None</td></tr>
+    <tr><td><span class="btn">Sign and submit</span></td><td class="goto">Arrivals</td><td><span class="chip sys">Autoline</span></td></tr>
+  </tbody></table>
+</div>
+
+<div class="screen">
+  <div class="screen-head"><div><h3>Diagnosis and road test</h3><span class="who">Technical Advisor</span></div><span class="serves">Serves: 03.1 Diagnose and road test · 03.2 Record findings</span></div>
+  <div class="bad"><span class="gap">No actions defined on this screen</span></div>
+</div>
+
+<p class="note">Hard-coded mock-up. Screens and actions are the real ones from the paperless project. Where an action leads is taken from the screen data. "Serves" and "Calls" are matched by name because those links are not stored yet; "Calls" for Create RO, Sign and submit, Set today's capacity and Find is my reading of the sequence diagrams.</p>
+</body>
+</html>

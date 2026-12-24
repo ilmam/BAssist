@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paperless Aftersales: all modules</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; color: #111827; background: #fff; margin: 28px 24px; line-height: 1.45; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 22px 0 8px; }
+  .sub { color: #6b7280; font-size: 14px; margin: 0 0 14px; max-width: 900px; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 12px; max-width: 1200px; }
+  .mod { border: 2px solid #6d28d9; background: #f5f3ff; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #4c1d95; display: flex; flex-direction: column; gap: 2px; }
+  .mod b { font-size: 13px; } .mod i { font-style: normal; font-size: 11px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 13px; }
+  button { font: inherit; border: 1px solid #9ca3af; background: #fff; border-radius: 6px; padding: 3px 12px; cursor: pointer; }
+  #wrap { overflow: auto; border: 1px solid #e5e7eb; border-radius: 10px; max-height: 82vh; }
+  svg { display: block; }
+  .modtitle { font-size: 12.5px; font-weight: 700; fill: #fff; letter-spacing: .02em; }
+  .lane-a { fill: #f5f3ff; } .lane-b { fill: #f0fdf4; } .lane-c { fill: #fffbeb; }
+  .lane-name { font-size: 12.5px; font-weight: 600; fill: #374151; }
+  .page { fill: #fff; stroke: #374151; stroke-width: 1.2; }
+  .page.copy { stroke: #6b7280; stroke-dasharray: 5 4; fill: #fffdf5; }
+  .page.gapc { stroke: #dc2626; stroke-dasharray: 5 4; }
+  .hdr { fill: #374151; } .hdr-copy { fill: #9ca3af; }
+  .ptitle { font-size: 12.5px; font-weight: 600; fill: #fff; }
+  .small { font-size: 11px; fill: #9ca3af; font-style: italic; } .small2 { font-size: 11px; fill: #4b5563; }
+  .btn { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1; } .btxt { font-size: 11.5px; fill: #1e3a8a; }
+  .line { fill: none; stroke-width: 1.4; } .infer { fill: none; stroke-width: 1.4; stroke-dasharray: 6 4; }
+  .badge { fill: #fff; stroke: #111827; stroke-width: 1; } .badge-i { fill: #fff; stroke: #6b7280; stroke-width: 1; stroke-dasharray: 3 2; }
+  .num { font-size: 10.5px; font-weight: 600; fill: #111827; text-anchor: middle; dominant-baseline: central; }
+  .pill { font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; max-width: 1200px; }
+  ul { margin: 0; padding-left: 18px; font-size: 13px; } li { margin: 3px 0; }
+  .jc { display: inline-block; width: 22px; height: 0; border-top: 3px dashed; vertical-align: middle; margin-right: 8px; }
+  .who { color: #6b7280; }
+  .note { margin-top: 22px; font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px; max-width: 1000px; }
+</style>
+</head>
+<body>
+<h1>Paperless Aftersales: the whole design on one page</h1>
+<p class="sub">Six modules (framed columns), eleven actors (rows), 21 screens (page cards). Solid arrows are clicks set on a button. Dashed arrows are implied by the order of steps in a journey; their label says which journey (J1 to J8).</p>
+<div class="strip"><div class="mod"><b>M1</b><span>Reception and job review</span><i>7 screens</i></div><div class="mod"><b>M2</b><span>Dispatch and technician assignment</span><i>1 screens</i></div><div class="mod"><b>M3</b><span>Repair and extra-work estimate</span><i>6 screens</i></div><div class="mod"><b>M4</b><span>Parts baskets and pricing</span><i>2 screens</i></div><div class="mod"><b>M5</b><span>Quality check and wash</span><i>2 screens</i></div><div class="mod"><b>M6</b><span>Invoice, payment and exit</span><i>3 screens</i></div></div>
+<div class="bar"><button onclick="z(1)">Actual size</button><button onclick="z(0.5)">Half size</button><button onclick="z(0.35)">Fit overview</button><span>Scroll the frame to pan.</span></div>
+<div id="wrap"><svg id="map" viewBox="0 0 2670 1400" width="2670" role="img" aria-label="All six modules: screens as pages in actor lanes with the actions and journeys that connect them">
+<defs>
+<marker id="m0d9488" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#0d9488" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m111827" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#111827" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m16a34a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m2563eb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m475569" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m6b7280" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="md97706" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#d97706" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mdb2777" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#db2777" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mdc2626" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="lane-a" x="0" y="40" width="2670" height="310"/>
+<line x1="0" y1="40" x2="2670" y2="40" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="191.0">Service</text>
+<text class="lane-name" x="14" y="207.0">Advisor</text>
+<rect class="lane-b" x="0" y="350" width="2670" height="120"/>
+<line x1="0" y1="350" x2="2670" y2="350" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="414.0">Customer</text>
+<rect class="lane-c" x="0" y="470" width="2670" height="110"/>
+<line x1="0" y1="470" x2="2670" y2="470" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="521.0">Technical</text>
+<text class="lane-name" x="14" y="537.0">Advisor</text>
+<rect class="lane-a" x="0" y="580" width="2670" height="100"/>
+<line x1="0" y1="580" x2="2670" y2="580" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="626.0">Job</text>
+<text class="lane-name" x="14" y="642.0">Controller</text>
+<rect class="lane-b" x="0" y="680" width="2670" height="100"/>
+<line x1="0" y1="680" x2="2670" y2="680" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="726.0">Parts</text>
+<text class="lane-name" x="14" y="742.0">Advisor</text>
+<rect class="lane-c" x="0" y="780" width="2670" height="100"/>
+<line x1="0" y1="780" x2="2670" y2="780" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="834.0">Technician</text>
+<rect class="lane-a" x="0" y="880" width="2670" height="100"/>
+<line x1="0" y1="880" x2="2670" y2="880" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="934.0">Team Leader</text>
+<rect class="lane-b" x="0" y="980" width="2670" height="100"/>
+<line x1="0" y1="980" x2="2670" y2="980" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="1034.0">QC Inspector</text>
+<rect class="lane-c" x="0" y="1080" width="2670" height="100"/>
+<line x1="0" y1="1080" x2="2670" y2="1080" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="1134.0">Washer</text>
+<rect class="lane-a" x="0" y="1180" width="2670" height="100"/>
+<line x1="0" y1="1180" x2="2670" y2="1180" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="1226.0">Cashier /</text>
+<text class="lane-name" x="14" y="1242.0">Finance</text>
+<rect class="lane-b" x="0" y="1280" width="2670" height="100"/>
+<line x1="0" y1="1280" x2="2670" y2="1280" stroke="#d1d5db"/>
+<text class="lane-name" x="14" y="1326.0">Gate</text>
+<text class="lane-name" x="14" y="1342.0">Security</text>
+<line x1="100" y1="40" x2="100" y2="1390" stroke="#d1d5db"/>
+<rect x="102" y="2" width="996" height="1386" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M102 40V14a12 12 0 0 1 12-12H1086a12 12 0 0 1 12 12V40Z" fill="#6d28d9"/>
+<text class="modtitle" x="116" y="26">MODULE M1 · Reception and job review</text>
+<rect x="1102" y="2" width="226" height="1386" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M1102 40V14a12 12 0 0 1 12-12H1316a12 12 0 0 1 12 12V40Z" fill="#6d28d9"/>
+<text class="modtitle" x="1114" y="16">M2 · Dispatch and</text>
+<text class="modtitle" x="1114" y="31">technician assignment</text>
+<rect x="1332" y="2" width="626" height="1386" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M1332 40V14a12 12 0 0 1 12-12H1946a12 12 0 0 1 12 12V40Z" fill="#6d28d9"/>
+<text class="modtitle" x="1346" y="26">MODULE M3 · Repair and extra-work estimate</text>
+<rect x="1962" y="2" width="226" height="1386" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M1962 40V14a12 12 0 0 1 12-12H2176a12 12 0 0 1 12 12V40Z" fill="#6d28d9"/>
+<text class="modtitle" x="1974" y="16">M4 · Parts baskets</text>
+<text class="modtitle" x="1974" y="31">and pricing</text>
+<rect x="2192" y="2" width="226" height="1386" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2192 40V14a12 12 0 0 1 12-12H2406a12 12 0 0 1 12 12V40Z" fill="#6d28d9"/>
+<text class="modtitle" x="2204" y="16">M5 · Quality check</text>
+<text class="modtitle" x="2204" y="31">and wash</text>
+<rect x="2422" y="2" width="226" height="1386" rx="12" fill="none" stroke="#6d28d9" stroke-width="3"/>
+<path d="M2422 40V14a12 12 0 0 1 12-12H2636a12 12 0 0 1 12 12V40Z" fill="#6d28d9"/>
+<text class="modtitle" x="2434" y="16">M6 · Invoice, payment</text>
+<text class="modtitle" x="2434" y="31">and exit</text>
+<path class="line" style="stroke:#111827" marker-end="url(#m111827)" d="M320 182H340V130H358"/>
+<circle class="badge" cx="340" cy="156" r="10"/><text class="num" x="340" y="156">1</text>
+<path class="line" style="stroke:#111827" marker-end="url(#m111827)" d="M170 220V250"/>
+<circle class="badge" cx="170" cy="236" r="10"/><text class="num" x="170" y="236">2</text>
+<path class="line" style="stroke:#111827" marker-end="url(#m111827)" d="M270 252V222"/>
+<circle class="badge" cx="270" cy="236" r="10"/><text class="num" x="270" y="236">3</text>
+<path class="line" style="stroke:#111827" marker-end="url(#m111827)" d="M560 158H598"/>
+<circle class="badge" cx="579" cy="158" r="10"/><text class="num" x="579" y="158">4</text>
+<path class="line" style="stroke:#111827" marker-end="url(#m111827)" d="M800 130H838"/>
+<circle class="badge" cx="819" cy="130" r="10"/><text class="num" x="819" y="130">5</text>
+<path class="line" style="stroke:#111827" marker-end="url(#m111827)" d="M840 158H802"/>
+<circle class="badge" cx="819" cy="158" r="10"/><text class="num" x="819" y="158">6</text>
+<path class="line" style="stroke:#111827" marker-end="url(#m111827)" d="M940 172V370"/>
+<circle class="badge" cx="940" cy="270" r="10"/><text class="num" x="940" y="270">7</text>
+<path class="line" style="stroke:#111827" marker-end="url(#m111827)" d="M840 413H108V150H118"/>
+<circle class="badge" cx="470" cy="413" r="10"/><text class="num" x="470" y="413">8</text>
+<path class="infer" style="stroke:#6b7280" marker-end="url(#m6b7280)" d="M700 220V490"/>
+<circle class="badge-i" cx="700" cy="360" r="10"/><text class="num" x="700" y="360">9</text>
+<path class="infer" style="stroke:#6b7280" marker-end="url(#m6b7280)" d="M800 522H838"/>
+<circle class="badge-i" cx="819" cy="522" r="10"/><text class="num" x="819" y="522">10</text>
+<path class="infer" style="stroke:#6b7280" marker-end="url(#m6b7280)" d="M1040 522H1065V150H1042"/>
+<circle class="badge-i" cx="1065" cy="330" r="10"/><text class="num" x="1065" y="330">11</text>
+<path d="M1040 420 L1080 420 L1080 630 L1128 630" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3 4" marker-end="url(#mdc2626)"/>
+<rect x="1052" y="498" width="56" height="16" rx="8" fill="#fff" stroke="#dc2626"/><text class="pill" x="1080" y="506" style="fill:#dc2626">no link</text>
+<path d="M1215 663 L1215 730 L1978 730" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m2563eb)"/>
+<rect x="1583.3" y="722.0" width="26.4" height="16" rx="8" fill="#fff" stroke="#2563eb"/><text class="pill" x="1596.5" y="730.0" style="fill:#2563eb">J4</text>
+<path d="M1978 745 L1435 745 L1435 797" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m2563eb)"/>
+<rect x="1693.3" y="737.0" width="26.4" height="16" rx="8" fill="#fff" stroke="#2563eb"/><text class="pill" x="1706.5" y="745.0" style="fill:#2563eb">J4</text>
+<path d="M1435 863 L1435 874 L2065 874 L2065 863" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m2563eb)"/>
+<rect x="1736.8" y="866.0" width="26.4" height="16" rx="8" fill="#fff" stroke="#2563eb"/><text class="pill" x="1750.0" y="874.0" style="fill:#2563eb">J4</text>
+<path d="M1978 835 L1722 835" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m2563eb)"/>
+<rect x="1836.8" y="827.0" width="26.4" height="16" rx="8" fill="#fff" stroke="#2563eb"/><text class="pill" x="1850.0" y="835.0" style="fill:#2563eb">J4</text>
+<path d="M1635 797 L1635 715 L1978 715" fill="none" stroke="#475569" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m475569)"/>
+<rect x="1777.8" y="707.0" width="57.4" height="16" rx="8" fill="#fff" stroke="#475569"/><text class="pill" x="1806.5" y="715.0" style="fill:#475569">J5 · J6</text>
+<path d="M2065 697 L2065 630 L1522 630" fill="none" stroke="#475569" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m475569)"/>
+<rect x="1764.8" y="622.0" width="57.4" height="16" rx="8" fill="#fff" stroke="#475569"/><text class="pill" x="1793.5" y="630.0" style="fill:#475569">J5 · J6</text>
+<path d="M1520 645 L1530 645 L1530 930 L1548 930" fill="none" stroke="#d97706" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#md97706)"/>
+<rect x="1516.8" y="779.5" width="26.4" height="16" rx="8" fill="#fff" stroke="#d97706"/><text class="pill" x="1530.0" y="787.5" style="fill:#d97706">J5</text>
+<path d="M1720 930 L1735 930 L1735 123 L1748 123" fill="none" stroke="#d97706" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#md97706)"/>
+<rect x="1721.8" y="518.5" width="26.4" height="16" rx="8" fill="#fff" stroke="#d97706"/><text class="pill" x="1735.0" y="526.5" style="fill:#d97706">J5</text>
+<path d="M1835 156 L1835 370" fill="none" stroke="#475569" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m475569)"/>
+<rect x="1806.3" y="255.0" width="57.4" height="16" rx="8" fill="#fff" stroke="#475569"/><text class="pill" x="1835.0" y="263.0" style="fill:#475569">J5 · J6</text>
+<path d="M1835 438 L1835 570 L1455 570 L1455 595" fill="none" stroke="#475569" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m475569)"/>
+<rect x="1616.3" y="562.0" width="57.4" height="16" rx="8" fill="#fff" stroke="#475569"/><text class="pill" x="1645.0" y="570.0" style="fill:#475569">J5 · J6</text>
+<path d="M1520 660 L1542 660 L1542 815 L1548 815" fill="none" stroke="#475569" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m475569)"/>
+<rect x="1513.3" y="729.5" width="57.4" height="16" rx="8" fill="#fff" stroke="#475569"/><text class="pill" x="1542.0" y="737.5" style="fill:#475569">J5 · J6</text>
+<path d="M1400 597 L1400 135 L1748 135" fill="none" stroke="#0d9488" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m0d9488)"/>
+<rect x="1386.8" y="358.0" width="26.4" height="16" rx="8" fill="#fff" stroke="#0d9488"/><text class="pill" x="1400.0" y="366.0" style="fill:#0d9488">J6</text>
+<path d="M1720 850 L1745 850 L1745 1030 L2208 1030" fill="none" stroke="#475569" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m475569)"/>
+<rect x="1947.8" y="1022.0" width="57.4" height="16" rx="8" fill="#fff" stroke="#475569"/><text class="pill" x="1976.5" y="1030.0" style="fill:#475569">J6 · J7</text>
+<path d="M2380 1030 L2400 1030 L2400 123 L2438 123" fill="none" stroke="#db2777" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mdb2777)"/>
+<rect x="2386.8" y="568.5" width="26.4" height="16" rx="8" fill="#fff" stroke="#db2777"/><text class="pill" x="2400.0" y="576.5" style="fill:#db2777">J7</text>
+<path d="M2495 90 L2495 70 L1340 70 L1340 845 L1348 845" fill="none" stroke="#db2777" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mdb2777)"/>
+<rect x="1904.3" y="62.0" width="26.4" height="16" rx="8" fill="#fff" stroke="#db2777"/><text class="pill" x="1917.5" y="70.0" style="fill:#db2777">J7</text>
+<path d="M1520 812 L1548 812" fill="none" stroke="#db2777" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#mdb2777)"/>
+<rect x="1520.8" y="804.0" width="26.4" height="16" rx="8" fill="#fff" stroke="#db2777"/><text class="pill" x="1534.0" y="812.0" style="fill:#db2777">J7</text>
+<path d="M2295 1063 L2295 1095" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m16a34a)"/>
+<rect x="2281.8" y="1071.0" width="26.4" height="16" rx="8" fill="#fff" stroke="#16a34a"/><text class="pill" x="2295.0" y="1079.0" style="fill:#16a34a">J8</text>
+<path d="M2380 1140 L2415 1140 L2415 145 L2438 145" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m16a34a)"/>
+<rect x="2401.8" y="634.5" width="26.4" height="16" rx="8" fill="#fff" stroke="#16a34a"/><text class="pill" x="2415.0" y="642.5" style="fill:#16a34a">J8</text>
+<path d="M2505 156 L2505 1195" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m16a34a)"/>
+<rect x="2491.8" y="667.5" width="26.4" height="16" rx="8" fill="#fff" stroke="#16a34a"/><text class="pill" x="2505.0" y="675.5" style="fill:#16a34a">J8</text>
+<path d="M2545 1197 L2545 158" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m16a34a)"/>
+<rect x="2531.8" y="669.5" width="26.4" height="16" rx="8" fill="#fff" stroke="#16a34a"/><text class="pill" x="2545.0" y="677.5" style="fill:#16a34a">J8</text>
+<path d="M2610 123 L2630 123 L2630 1330 L2612 1330" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#m16a34a)"/>
+<rect x="2616.8" y="718.5" width="26.4" height="16" rx="8" fill="#fff" stroke="#16a34a"/><text class="pill" x="2630.0" y="726.5" style="fill:#16a34a">J8</text>
+<rect class="page" x="120" y="90" width="200" height="136" rx="8"/>
+<path class="hdr" d="M120 116V98a8 8 0 0 1 8-8H312a8 8 0 0 1 8 8V116Z"/>
+<text class="ptitle" x="130" y="107">Arrivals</text>
+<rect class="btn" x="130" y="124" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="138">Set today&#x27;s capacity</text>
+<rect class="btn" x="130" y="148" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="162">Find</text>
+<rect class="btn" x="130" y="172" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="186">Start visit</text>
+<circle class="badge" cx="296" cy="182" r="8"/><text class="num" x="296" y="182">1</text>
+<rect class="btn" x="130" y="196" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="210">Offer next free slot</text>
+<circle class="badge" cx="296" cy="206" r="8"/><text class="num" x="296" y="206">2</text>
+<rect class="page" x="360" y="90" width="200" height="88" rx="8"/>
+<path class="hdr" d="M360 116V98a8 8 0 0 1 8-8H552a8 8 0 0 1 8 8V116Z"/>
+<text class="ptitle" x="370" y="107">Walkaround</text>
+<rect class="btn" x="370" y="124" width="180" height="20" rx="6"/>
+<text class="btxt" x="380" y="138">Take photo</text>
+<rect class="btn" x="370" y="148" width="180" height="20" rx="6"/>
+<text class="btxt" x="380" y="162">Next: complaint</text>
+<circle class="badge" cx="536" cy="158" r="8"/><text class="num" x="536" y="158">4</text>
+<rect class="page" x="600" y="90" width="200" height="136" rx="8"/>
+<path class="hdr" d="M600 116V98a8 8 0 0 1 8-8H792a8 8 0 0 1 8 8V116Z"/>
+<text class="ptitle" x="610" y="107">Complaint &amp; RO</text>
+<rect class="btn" x="610" y="124" width="180" height="20" rx="6"/>
+<text class="btxt" x="620" y="138">+ Add complaint line</text>
+<rect class="btn" x="610" y="148" width="180" height="20" rx="6"/>
+<text class="btxt" x="620" y="162">Create RO</text>
+<rect class="btn" x="610" y="172" width="180" height="20" rx="6"/>
+<text class="btxt" x="620" y="186">Send to Technical Advisor</text>
+<circle class="badge-i" cx="776" cy="182" r="8"/><text class="num" x="776" y="182">9</text>
+<rect class="btn" x="610" y="196" width="180" height="20" rx="6"/>
+<text class="btxt" x="620" y="210">Go to job review</text>
+<circle class="badge" cx="776" cy="206" r="8"/><text class="num" x="776" y="206">5</text>
+<rect class="page" x="840" y="90" width="200" height="88" rx="8"/>
+<path class="hdr" d="M840 116V98a8 8 0 0 1 8-8H1032a8 8 0 0 1 8 8V116Z"/>
+<text class="ptitle" x="850" y="107">Job review</text>
+<rect class="btn" x="850" y="124" width="180" height="20" rx="6"/>
+<text class="btxt" x="860" y="138">Customer signs</text>
+<circle class="badge" cx="1016" cy="134" r="8"/><text class="num" x="1016" y="134">7</text>
+<rect class="btn" x="850" y="148" width="180" height="20" rx="6"/>
+<text class="btxt" x="860" y="162">Back to RO</text>
+<circle class="badge" cx="1016" cy="158" r="8"/><text class="num" x="1016" y="158">6</text>
+<rect class="page" x="120" y="252" width="200" height="88" rx="8"/>
+<path class="hdr" d="M120 278V260a8 8 0 0 1 8-8H312a8 8 0 0 1 8 8V278Z"/>
+<text class="ptitle" x="130" y="269">Offer next free slot</text>
+<rect class="btn" x="130" y="286" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="300">Book in Autoline</text>
+<circle class="badge" cx="296" cy="296" r="8"/><text class="num" x="296" y="296">3</text>
+<rect class="btn" x="130" y="310" width="180" height="20" rx="6"/>
+<text class="btxt" x="140" y="324">Back</text>
+<circle class="badge" cx="296" cy="320" r="8"/><text class="num" x="296" y="320">3</text>
+<rect class="page" x="840" y="372" width="200" height="88" rx="8"/>
+<path class="hdr" d="M840 398V380a8 8 0 0 1 8-8H1032a8 8 0 0 1 8 8V398Z"/>
+<text class="ptitle" x="850" y="389">Customer signature</text>
+<rect class="btn" x="850" y="406" width="180" height="20" rx="6"/>
+<text class="btxt" x="860" y="420">Clear</text>
+<rect class="btn" x="850" y="430" width="180" height="20" rx="6"/>
+<text class="btxt" x="860" y="444">Sign &amp; submit (writes l...</text>
+<circle class="badge" cx="1016" cy="440" r="8"/><text class="num" x="1016" y="440">8</text>
+<rect class="page gapc" x="840" y="492" width="200" height="66" rx="8"/>
+<path class="hdr" d="M840 518V500a8 8 0 0 1 8-8H1032a8 8 0 0 1 8 8V518Z"/>
+<text class="ptitle" x="850" y="509">Diagnosis &amp; road test</text>
+<text class="small" x="850" y="534">no actions defined yet</text>
+<rect class="page" x="1130" y="597" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1130 623V605a8 8 0 0 1 8-8H1292a8 8 0 0 1 8 8V623Z"/>
+<text class="ptitle" x="1140" y="614">Dispatch board</text>
+<text class="small" x="1140" y="639">no actions defined yet</text>
+<text class="small2" x="1140" y="654">in J4</text>
+<rect class="page" x="1350" y="597" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1350 623V605a8 8 0 0 1 8-8H1512a8 8 0 0 1 8 8V623Z"/>
+<text class="ptitle" x="1360" y="614">Job updates</text>
+<text class="small" x="1360" y="639">no actions defined yet</text>
+<text class="small2" x="1360" y="654">in J5 J6</text>
+<rect class="page" x="1350" y="797" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1350 823V805a8 8 0 0 1 8-8H1512a8 8 0 0 1 8 8V823Z"/>
+<text class="ptitle" x="1360" y="814">My jobs</text>
+<text class="small" x="1360" y="839">no actions defined yet</text>
+<text class="small2" x="1360" y="854">in J4 J7</text>
+<rect class="page" x="1550" y="797" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1550 823V805a8 8 0 0 1 8-8H1712a8 8 0 0 1 8 8V823Z"/>
+<text class="ptitle" x="1560" y="814">Job card</text>
+<text class="small" x="1560" y="839">no actions defined yet</text>
+<text class="small2" x="1560" y="854">in J4 J5 J6 J7</text>
+<rect class="page" x="1550" y="897" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1550 923V905a8 8 0 0 1 8-8H1712a8 8 0 0 1 8 8V923Z"/>
+<text class="ptitle" x="1560" y="914">Approvals</text>
+<text class="small" x="1560" y="939">no actions defined yet</text>
+<text class="small2" x="1560" y="954">in J5</text>
+<rect class="page" x="1750" y="90" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1750 116V98a8 8 0 0 1 8-8H1912a8 8 0 0 1 8 8V116Z"/>
+<text class="ptitle" x="1760" y="107">Estimate check &amp; send</text>
+<text class="small" x="1760" y="132">no actions defined yet</text>
+<text class="small2" x="1760" y="147">in J5 J6</text>
+<rect class="page" x="1750" y="372" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1750 398V380a8 8 0 0 1 8-8H1912a8 8 0 0 1 8 8V398Z"/>
+<text class="ptitle" x="1760" y="389">Estimate link</text>
+<text class="small" x="1760" y="414">no actions defined yet</text>
+<text class="small2" x="1760" y="429">in J5 J6</text>
+<rect class="page" x="1980" y="697" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1980 723V705a8 8 0 0 1 8-8H2142a8 8 0 0 1 8 8V723Z"/>
+<text class="ptitle" x="1990" y="714">Parts requests</text>
+<text class="small" x="1990" y="739">no actions defined yet</text>
+<text class="small2" x="1990" y="754">in J4 J5 J6</text>
+<rect class="page" x="1980" y="797" width="170" height="66" rx="8"/>
+<path class="hdr" d="M1980 823V805a8 8 0 0 1 8-8H2142a8 8 0 0 1 8 8V823Z"/>
+<text class="ptitle" x="1990" y="814">Parts basket sign-off</text>
+<text class="small" x="1990" y="839">no actions defined yet</text>
+<text class="small2" x="1990" y="854">in J4</text>
+<rect class="page" x="2210" y="997" width="170" height="66" rx="8"/>
+<path class="hdr" d="M2210 1023V1005a8 8 0 0 1 8-8H2372a8 8 0 0 1 8 8V1023Z"/>
+<text class="ptitle" x="2220" y="1014">QC queue</text>
+<text class="small" x="2220" y="1039">no actions defined yet</text>
+<text class="small2" x="2220" y="1054">in J6 J7 J8</text>
+<rect class="page" x="2210" y="1097" width="170" height="66" rx="8"/>
+<path class="hdr" d="M2210 1123V1105a8 8 0 0 1 8-8H2372a8 8 0 0 1 8 8V1123Z"/>
+<text class="ptitle" x="2220" y="1114">Wash queue</text>
+<text class="small" x="2220" y="1139">no actions defined yet</text>
+<text class="small2" x="2220" y="1154">in J8</text>
+<rect class="page" x="2440" y="90" width="170" height="66" rx="8"/>
+<path class="hdr" d="M2440 116V98a8 8 0 0 1 8-8H2602a8 8 0 0 1 8 8V116Z"/>
+<text class="ptitle" x="2450" y="107">Ready cars</text>
+<text class="small" x="2450" y="132">no actions defined yet</text>
+<text class="small2" x="2450" y="147">in J7 J8</text>
+<rect class="page" x="2440" y="1197" width="170" height="66" rx="8"/>
+<path class="hdr" d="M2440 1223V1205a8 8 0 0 1 8-8H2602a8 8 0 0 1 8 8V1223Z"/>
+<text class="ptitle" x="2450" y="1214">Payments</text>
+<text class="small" x="2450" y="1239">no actions defined yet</text>
+<text class="small2" x="2450" y="1254">in J8</text>
+<rect class="page" x="2440" y="1297" width="170" height="66" rx="8"/>
+<path class="hdr" d="M2440 1323V1305a8 8 0 0 1 8-8H2602a8 8 0 0 1 8 8V1323Z"/>
+<text class="ptitle" x="2450" y="1314">Gate scan</text>
+<text class="small" x="2450" y="1339">no actions defined yet</text>
+<text class="small2" x="2450" y="1354">in J8</text>
+<rect class="page copy" x="600" y="492" width="200" height="66" rx="8"/>
+<path class="hdr-copy" d="M600 518V500a8 8 0 0 1 8-8H792a8 8 0 0 1 8 8V518Z"/>
+<text class="ptitle" x="610" y="509">Complaint and RO</text>
+<text class="small" x="610" y="534">same screen, read only</text>
+</svg></div>
+
+<div class="cols">
+<div>
+<h2>Journeys (dashed arrow colours)</h2>
+<ul><li><span class="jc" style="background:#111827"></span><b>J1</b> Service Advisor receives a booked car<span class="who"> · Service Advisor</span></li><li><span class="jc" style="background:#111827"></span><b>J2</b> Service Advisor books a walk-in with no capacity<span class="who"> · Service Advisor</span></li><li><span class="jc" style="background:#111827"></span><b>J3</b> Diagnosis before the job review<span class="who"> · Service Advisor, Technical Advisor</span></li><li><span class="jc" style="background:#2563eb"></span><b>J4</b> Dispatch and repair<span class="who"> · Job Controller, Parts Advisor, Technician</span></li><li><span class="jc" style="background:#d97706"></span><b>J5</b> Extra work found and approved<span class="who"> · Technician, Parts Advisor, Job Controller, Team Leader, Service Advisor, Customer</span></li><li><span class="jc" style="background:#0d9488"></span><b>J6</b> Extra work declined (SSC visit)<span class="who"> · Technician, Parts Advisor, Job Controller, Service Advisor, Customer</span></li><li><span class="jc" style="background:#db2777"></span><b>J7</b> QC fail and rework<span class="who"> · QC Inspector, Technician, Service Advisor</span></li><li><span class="jc" style="background:#16a34a"></span><b>J8</b> Release, payment and exit<span class="who"> · QC Inspector, Washer, Service Advisor, Cashier / Finance, Gate Security</span></li></ul>
+<p class="who" style="font-size:12px;margin:8px 0 0">J1 to J3 run inside module M1 and are drawn with the numbered arrows. Arrows shared by several journeys are grey, with each journey named in the label.</p>
+</div>
+<div>
+<h2>What the page shows without anyone looking for it</h2>
+<ul>
+<li><b>15 of 21 screens have no actions defined.</b> Only M1 has buttons; 9 of 16 buttons lead somewhere.</li>
+<li><b>Nothing connects M1 to M2.</b> The red dotted arrow marks the missing step from the signed RO to the Dispatch board.</li>
+<li><b>Technical Advisor</b> has one screen and no way back to the Service Advisor.</li>
+<li><b>Job card</b> is in 4 journeys (J4, J5, J6, J7)</li><li><b>QC queue</b> is in 3 journeys (J6, J7, J8)</li><li><b>Parts requests</b> is in 3 journeys (J4, J5, J6)</li><li><b>Ready cars</b> is in 2 journeys (J7, J8)</li><li><b>Estimate link</b> is in 2 journeys (J5, J6)</li>
+</ul>
+</div>
+</div>
+
+<p class="note">Hard-coded mock-up generated from the paperless project's screen and journey data. Where a click is not set, the arrow is taken from the order of steps in a journey, so it shows what the design implies, not what has been decided. Actions are shown only where they exist (module M1).</p>
+<script>
+function z(f){var s=document.getElementById('map');s.setAttribute('width',Math.round(2670*f));}
+</script>
+</body>
+</html>
