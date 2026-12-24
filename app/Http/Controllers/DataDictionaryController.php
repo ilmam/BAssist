@@ -9,48 +9,17 @@ use App\Services\ErdMermaidGenerator;
 use App\Support\EntityAccess;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Http\Controllers\Concerns\RedirectsModalsToPages;
 
 class DataDictionaryController extends CrudController
 {
+    use RedirectsModalsToPages;
+
     public function __construct(
         protected ErdMermaidGenerator $erdMermaid,
         protected EfModelStubExporter $efExporter,
         protected DataDictionaryStubExporter $phpExporter,
     ) {
-    }
-
-    public function create()
-    {
-        $form = $this->buildCreateForm();
-
-        return view(model_page_view($this->modelName, 'form'), $this->formViewData($form, 'create'));
-    }
-
-    public function edit($id)
-    {
-        $form = $this->buildEditForm($id);
-
-        return view(model_page_view($this->modelName, 'form'), $this->formViewData($form, 'edit', (int) $id));
-    }
-
-    public function modalCreate()
-    {
-        return redirect()->route('data_dictionaries.create');
-    }
-
-    public function modalEdit($id)
-    {
-        return redirect()->route('data_dictionaries.edit', $id);
-    }
-
-    public function modalView($id)
-    {
-        return redirect()->route('data_dictionaries.show', $id);
-    }
-
-    public function modalQuickCreate()
-    {
-        return redirect()->route('data_dictionaries.create');
     }
 
     public function show($id)

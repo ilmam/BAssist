@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\AcceptancePlanBuilder;
+use App\Support\CsvDownload;
 use App\Support\EntityAccess;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -66,37 +67,19 @@ class AcceptancePlanController extends Controller
             ]);
         }
 
-        $filename = 'acceptance-plan'.$projectSuffix.'-'.$stamp.'.csv';
-
-        return response()->streamDownload(function () use ($plan): void {
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, [
-                'Test ID',
-                'Source',
-                'Requirement',
-                'Rule / Statement',
-                'Check',
-                'Type',
-                'Status',
-            ]);
-
-            foreach ($plan['rows'] as $row) {
-                fputcsv($handle, [
-                    $row['test_id'] ?? '',
-                    $row['source'] ?? '',
-                    $row['feature_title'] ?? '',
-                    $row['rule'] ?? '',
-                    $row['scenario_title'] ?? '',
-                    $row['type'] ?? '',
-                    $row['status'] ?? '',
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return CsvDownload::make(
+            'acceptance-plan'.$projectSuffix.'-'.$stamp.'.csv',
+            ['Test ID', 'Source', 'Requirement', 'Rule / Statement', 'Check', 'Type', 'Status'],
+            array_map(static fn (array $row): array => [
+                $row['test_id'] ?? '',
+                $row['source'] ?? '',
+                $row['feature_title'] ?? '',
+                $row['rule'] ?? '',
+                $row['scenario_title'] ?? '',
+                $row['type'] ?? '',
+                $row['status'] ?? '',
+            ], $plan['rows']),
+        );
     }
 
     /**
@@ -136,14 +119,6 @@ class AcceptancePlanController extends Controller
 
     protected function authorizeView(): void
     {
-        $user = auth()->user();
-
-        $canView = EntityAccess::can($user, 'Feature', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'Scenario', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'FunctionalRequirement', EntityAccess::VIEW);
-
-        if (! $canView) {
-            EntityAccess::authorize($user, 'Feature', EntityAccess::VIEW);
-        }
+        EntityAccess::authorizeViewAny(auth()->user(), ['Feature', 'Scenario', 'FunctionalRequirement']);
     }
 }

@@ -3,20 +3,6 @@ namespace App\Helpers;
 
 class Ui
 {
-
-    public static function varset($key, $defaultValue=null)
-    {
-        if (isset($array[$key])) {
-            return $array[$key];
-        } else {
-            if ($defaultValue != null) {
-                return $defaultValue;
-            } else {
-                return null;
-            }
-        }
-    }
-
     public static function keyset($array, $key, $defaultValue=null)
     {
         if (isset($array[$key])) {
@@ -87,40 +73,6 @@ class Ui
         }
 
         return $key;
-    }
-
-
-    public static function cleanText($string)
-    {
-        $chars = ['.', ',', ';', ':', '-', '_', '#', '(',  ')', '[', ']', "'", '"'];
-        foreach ($chars as $char) {
-            $string = str_replace($char, " ", $string);
-        }
-        return $string;
-    }
-
-
-    public static function toArray($string, $separator)
-    {
-        $array = explode($separator, $string);
-        foreach($array as $i=>$item) {
-            $item = trim($item);
-            if ($item == '') {
-                unset($array[$i]);
-            }
-        }
-        return $array;
-    }
-
-    public static function left($string, $length)
-    {
-        if (strlen($string) > $length) {
-            $newstr = mb_substr($string, 0, $length);
-            //return $string;
-            return $newstr;
-        } else {
-            return $string;
-        }
     }
 
     /**
@@ -453,53 +405,4 @@ class Ui
 
         return 'fa fa-'.$icon;
     }
-
-    public static function ButtonSet($buttons)
-    {
-        $htmlStr = '';
-        foreach ($buttons as $button) {
-            if ($button['type']=='button') {
-                $tag= 'button';
-            } else {
-                $tag= 'a';
-            }
-
-            $htmlStr .='<'.$tag .' class="btn ';
-            if (isset($button["class"])) {
-                $htmlStr .= $button["class"];
-            }
-            $htmlStr .='"';
-            if (isset($button["attrs"])) {
-                foreach ($button["attrs"] as $attribute=>$value) {
-                    $htmlStr .= ' '.$attribute.'='.$value;
-                }
-            }
-            $htmlStr .= '>';
-            if (isset($button["icon"])) {
-                $htmlStr .= '<i class="'.$button["icon"].'"></i>';
-            }
-            if (isset($button["text"])) {
-                $htmlStr .= $button["text"];
-            }
-            $htmlStr .= '</'.$tag.'>';
-
-        }
-        return $htmlStr;
-    }
-
-    public static function linkify($text)
-    {
-        $text = html_entity_decode($text);
-        $text = " ".$text;
-        $text = preg_replace('(((f|ht){1}tp://)[-a-zA-Z0-9@:%_\+.~#?&//=]+)',
-                '<a href="\\1" target=_blank>\\1</a>', $text);
-        $text = preg_replace('(((f|ht){1}tps://)[-a-zA-Z0-9@:%_\+.~#?&//=]+)',
-                '<a href="\\1" target=_blank>\\1</a>', $text);
-        $text = preg_replace('([[:space:]()[{}])(www.[-a-zA-Z0-9@:%_\+.~#?&//=]+)',
-                '\\1<a href="http://\\2" target=_blank>\\2</a>', $text);
-        $text = preg_replace('([_\.0-9a-z-]+@([0-9a-z][0-9a-z-]+\.)+[a-z]{2,3})',
-                '<a href="mailto:\\1" target=_blank>\\1</a>', $text);
-        return $text;
-    }
 }
-?>

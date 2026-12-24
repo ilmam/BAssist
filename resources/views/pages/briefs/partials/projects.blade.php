@@ -1,7 +1,7 @@
 {{-- Projects that came from a brief, with the part of the ask each takes. No rows is a valid outcome. --}}
 @php
     $brief = \App\Models\Brief::query()->with('projects')->find($briefId);
-    $canEdit = $brief !== null && entity_can('Brief', 'update');
+    $canEdit = $brief !== null && entity_can('Brief', 'update') && $brief->canManageLinks();
     $linkedIds = $brief?->projects->pluck('id')->all() ?? [];
     $candidates = $canEdit
         ? \App\Models\Project::query()->where('workspace_id', $brief->workspace_id)->whereNotIn('id', $linkedIds)->orderBy('name')->get(['id', 'name'])

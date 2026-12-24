@@ -43,6 +43,12 @@ class UserController extends Controller
             'role_id' => ['required', 'integer', Rule::exists('roles', 'id')],
         ]);
 
+        if ($user->is_guest && Role::query()->findOrFail($validated['role_id'])->isSuperAdmin()) {
+            return redirect()
+                ->route('admin.users.edit', $user)
+                ->withErrors(['role_id' => 'A guest account cannot be made super admin.']);
+        }
+
         if ($this->isLastSuperAdmin($user) && (int) $validated['role_id'] !== (int) $user->role_id) {
             return redirect()
                 ->route('admin.users.edit', $user)

@@ -66,6 +66,22 @@ class EntityAccess
         return $user?->role?->slug === self::SUPER_ADMIN_SLUG;
     }
 
+    /**
+     * For pages that combine several entities: viewing any one of them is enough.
+     *
+     * @param  non-empty-list<string>  $entities
+     */
+    public static function authorizeViewAny(?User $user, array $entities): void
+    {
+        foreach ($entities as $entity) {
+            if (self::can($user, $entity, self::VIEW)) {
+                return;
+            }
+        }
+
+        self::authorize($user, $entities[0], self::VIEW);
+    }
+
     public static function authorizeSuperAdmin(?User $user): void
     {
         if (! self::isSuperAdmin($user)) {
@@ -134,9 +150,12 @@ class EntityAccess
             return null;
         }
 
+        // "preview" renders what was posted and stores nothing.
+        $ability = self::abilityForRouteAction($action);
+
         return [
             'entity' => $entity,
-            'ability' => self::abilityForRouteAction($action),
+            'ability' => $action === 'preview' ? $ability : self::requireUpdateForWrites($ability, $route->methods()),
         ];
     }
 
@@ -174,6 +193,20 @@ class EntityAccess
             'destroy', 'modaldelete', 'modalshow' => self::DELETE,
             default => self::VIEW,
         };
+    }
+
+    /**
+     * The name maps above default to VIEW. A request that changes data (anything
+     * but GET / HEAD / OPTIONS) needs at least UPDATE, so a new or unlisted write
+     * route is refused to view-only roles until it is mapped.
+     *
+     * @param  list<string>  $httpMethods
+     */
+    public static function requireUpdateForWrites(string $ability, array $httpMethods): string
+    {
+        $reads = array_intersect($httpMethods, ['GET', 'HEAD', 'OPTIONS']) !== [];
+
+        return $ability === self::VIEW && ! $reads ? self::UPDATE : $ability;
     }
 
     public static function abilityForTableAction(string $action): string

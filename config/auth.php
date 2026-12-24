@@ -117,8 +117,9 @@ return [
     | Super Admin Seeder
     |--------------------------------------------------------------------------
     |
-    | Default credentials used by SuperAdminSeeder. Override in .env for each
-    | environment; the seeder uses updateOrCreate so it is safe to re-run.
+    | Credentials used by SuperAdminSeeder. Override in .env for each
+    | environment. The password is applied only when the account is first
+    | created, and the default is refused outside local and testing.
     |
     */
 

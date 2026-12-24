@@ -12,9 +12,12 @@ use App\Support\StrategicBaselineStatus;
 use App\Support\WorkspaceContext;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Http\Controllers\Concerns\ResolvesPageScope;
 
 class StrategyController extends Controller
 {
+    use ResolvesPageScope;
+
     public function __construct(
         protected ProjectContext $projectContext,
         protected WorkspaceContext $workspaceContext,
@@ -149,35 +152,8 @@ class StrategyController extends Controller
         ];
     }
 
-    protected function resolveProjectId(Request $request): ?int
-    {
-        $raw = $request->query('project_id');
-        if ($raw !== null && $raw !== '') {
-            return (int) $raw;
-        }
-
-        return $this->projectContext->id();
-    }
-
-    protected function resolveWorkspaceId(Request $request): ?int
-    {
-        $raw = $request->query('workspace_id');
-        if ($raw !== null && $raw !== '') {
-            return (int) $raw;
-        }
-
-        return $this->workspaceContext->id();
-    }
-
     protected function authorizeView(): void
     {
-        $user = auth()->user();
-
-        $canView = EntityAccess::can($user, 'StrategicBaseline', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'ScopeItem', EntityAccess::VIEW);
-
-        if (! $canView) {
-            EntityAccess::authorize($user, 'StrategicBaseline', EntityAccess::VIEW);
-        }
+        EntityAccess::authorizeViewAny(auth()->user(), ['StrategicBaseline', 'ScopeItem']);
     }
 }

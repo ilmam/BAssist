@@ -15,9 +15,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use App\Http\Controllers\Concerns\ResolvesPageScope;
 
 class SolutionRequirementsController extends Controller
 {
+    use ResolvesPageScope;
+
     public function __construct(
         protected ProjectContext $projectContext,
         protected WorkspaceContext $workspaceContext,
@@ -164,36 +167,8 @@ class SolutionRequirementsController extends Controller
             ->when($projectId !== null, fn ($q) => $q->where('project_id', $projectId));
     }
 
-    protected function resolveProjectId(Request $request): ?int
-    {
-        $raw = $request->query('project_id');
-        if ($raw !== null && $raw !== '') {
-            return (int) $raw;
-        }
-
-        return $this->projectContext->id();
-    }
-
-    protected function resolveWorkspaceId(Request $request): ?int
-    {
-        $raw = $request->query('workspace_id');
-        if ($raw !== null && $raw !== '') {
-            return (int) $raw;
-        }
-
-        return $this->workspaceContext->id();
-    }
-
     protected function authorizeView(): void
     {
-        $user = auth()->user();
-
-        $canView = EntityAccess::can($user, 'Feature', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'FunctionalRequirement', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'NonFunctionalRequirement', EntityAccess::VIEW);
-
-        if (! $canView) {
-            EntityAccess::authorize($user, 'Feature', EntityAccess::VIEW);
-        }
+        EntityAccess::authorizeViewAny(auth()->user(), ['Feature', 'FunctionalRequirement', 'NonFunctionalRequirement']);
     }
 }

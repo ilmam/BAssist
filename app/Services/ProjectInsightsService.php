@@ -65,7 +65,7 @@ class ProjectInsightsService
      */
     public function traceability(Project $project, array $filters = []): array
     {
-        $this->authorizeAnyView(['BusinessNeed', 'BusinessObjective', 'StakeholderNeed', 'Feature', 'FunctionalRequirement']);
+        EntityAccess::authorizeViewAny(auth()->user(), ['BusinessNeed', 'BusinessObjective', 'StakeholderNeed', 'Feature', 'FunctionalRequirement']);
         $this->pin($project);
 
         $result = $this->matrix->build(
@@ -87,7 +87,7 @@ class ProjectInsightsService
      */
     public function acceptancePlan(Project $project, array $filters = []): array
     {
-        $this->authorizeAnyView(['Feature', 'Scenario', 'FunctionalRequirement']);
+        EntityAccess::authorizeViewAny(auth()->user(), ['Feature', 'Scenario', 'FunctionalRequirement']);
         $this->pin($project);
 
         $plan = $this->acceptance->build(
@@ -235,22 +235,6 @@ class ProjectInsightsService
     {
         Tenancy::assertProject($project);
         $this->projectContext->set((int) $project->id);
-    }
-
-    /**
-     * @param  list<string>  $entities
-     */
-    protected function authorizeAnyView(array $entities): void
-    {
-        $user = auth()->user();
-
-        foreach ($entities as $entity) {
-            if (EntityAccess::can($user, $entity, EntityAccess::VIEW)) {
-                return;
-            }
-        }
-
-        EntityAccess::authorize($user, $entities[0], EntityAccess::VIEW);
     }
 
     /**

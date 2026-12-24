@@ -10,12 +10,15 @@ use App\Attributes\Tracked;
 use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\HasAttachments;
 use App\Support\BriefStatus;
+use App\Support\ProjectAccess;
+use App\Support\Tenancy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\Concerns\OwnedThroughWorkspace;
 
 /**
  * The ask, as received. Sits above projects, owned by a workspace.
@@ -29,6 +32,7 @@ use Illuminate\Validation\ValidationException;
 class Brief extends BaseModel
 {
     use BelongsToTenant;
+    use OwnedThroughWorkspace;
     use HasAttachments;
     use HasFactory;
 
@@ -137,35 +141,31 @@ class Brief extends BaseModel
         ));
     }
 
-    /** @return list<int> */
-    public function owningTenantIds(): array
-    {
-        $workspaceIds = array_values(array_unique(array_filter([
-            $this->getAttribute('workspace_id'),
-            $this->getOriginal('workspace_id'),
-        ])));
-
-        return DB::table('workspaces')
-            ->whereIn('id', $workspaceIds)
-            ->pluck('tenant_id')
-            ->map(fn ($id) => (int) $id)
-            ->unique()
-            ->values()
-            ->all();
-    }
-
     /** Briefs belong to no project, so project-level access never applies. */
     public function owningProjectIds(): array
     {
         return [];
     }
 
-    /** A brief is visible when its workspace is (Workspace has its own tenant scope). */
+    /**
+     * A workspace's own tenant sees all of its briefs. A project grant only opens
+     * the briefs linked to the granted projects, not the rest of the workspace.
+     */
     public function applyTenantConstraint(Builder $query, int $tenantId): void
     {
-        $query->whereIn(
-            $this->qualifyColumn('workspace_id'),
-            Workspace::query()->select('id')
-        );
+        $query->where(function (Builder $q) use ($tenantId): void {
+            $q->whereIn($this->qualifyColumn('workspace_id'), Tenancy::workspaceIdsQuery($tenantId))
+                ->orWhereIn($this->qualifyColumn('id'), DB::table('brief_project')
+                    ->select('brief_project.brief_id')
+                    ->join('projects', 'projects.id', '=', 'brief_project.project_id')
+                    ->whereNull('projects.deleted_at')
+                    ->whereIn('projects.id', Tenancy::grantedProjectIdsQuery()));
+        });
+    }
+
+    /** Which projects a brief covers is decided by the workspace's own tenant. */
+    public function canManageLinks(): bool
+    {
+        return ProjectAccess::isOwnTenant($this->owningTenantIds());
     }
 }

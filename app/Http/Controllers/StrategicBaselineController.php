@@ -7,28 +7,11 @@ use App\Repositories\StrategicBaselineRepository;
 use App\Support\EntityAccess;
 use App\Support\Tenancy;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Concerns\RedirectsModalsToPages;
 
 class StrategicBaselineController extends CrudController
 {
-    public function modalCreate()
-    {
-        return redirect()->route(model_route_name($this->modelName, 'create'));
-    }
-
-    public function modalEdit($id)
-    {
-        return redirect()->route(model_route_name($this->modelName, 'edit'), $id);
-    }
-
-    public function modalView($id)
-    {
-        return redirect()->route(model_route_name($this->modelName, 'show'), $id);
-    }
-
-    public function modalQuickCreate()
-    {
-        return redirect()->route(model_route_name($this->modelName, 'create'));
-    }
+    use RedirectsModalsToPages;
 
     /**
      * Open (or create) the single strategic baseline for a project.

@@ -16,7 +16,10 @@ class CrudController extends BaseController
         EntityAccess::authorize(
             auth()->user(),
             $this->modelName,
-            EntityAccess::abilityForControllerMethod($method)
+            EntityAccess::requireUpdateForWrites(
+                EntityAccess::abilityForControllerMethod($method),
+                [request()->method()]
+            )
         );
 
         return parent::callAction($method, $parameters);

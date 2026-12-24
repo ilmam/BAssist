@@ -12,6 +12,9 @@ use Illuminate\Validation\ValidationException;
 
 class ChangeRequestController extends CrudController
 {
+    /** "Request change" on a Stakeholder Need passes both in the query string. */
+    protected array $queryOverrides = ['project_id', 'stakeholder_need_id'];
+
     public function __construct(
         protected ChangeRequestAffectedService $affected,
         protected ChangeRequestTaintService $taint,
@@ -36,44 +39,6 @@ class ChangeRequestController extends CrudController
         }
 
         return $form;
-    }
-
-    public function show($id)
-    {
-        $dto = $this->modelRepository->getById($id);
-        $fields = $dto->getFields(onlyHeaders: false, withPrefix: false, object: $dto);
-        $changeRequest = $this->modelRepository->findModel((int) $id);
-
-        return view(model_page_view($this->modelName, 'details'), [
-            'dto' => $dto,
-            'model' => $this->modelName,
-            'fields' => $fields,
-            'cascade' => $this->affected->cascadeFor($changeRequest),
-            'canApprove' => $this->canApprove($changeRequest),
-            'approveUrl' => route('change_requests.approve-taint', $changeRequest),
-        ]);
-    }
-
-    public function modalView($id)
-    {
-        $dto = $this->modelRepository->getById($id);
-        $fields = $dto->getFields(onlyHeaders: false, withPrefix: false, object: $dto);
-        $changeRequest = $this->modelRepository->findModel((int) $id);
-        $data = [
-            'dto' => $dto,
-            'model' => $this->modelName,
-            'fields' => $fields,
-            'cascade' => $this->affected->cascadeFor($changeRequest),
-            'canApprove' => $this->canApprove($changeRequest),
-            'approveUrl' => route('change_requests.approve-taint', $changeRequest),
-        ];
-
-        return $this->respondModalOrPage(
-            model_modal_view($this->modelName, 'view'),
-            $data,
-            model_page_view($this->modelName, 'details'),
-            $data
-        );
     }
 
     public function approveTaintForm($id)
@@ -126,26 +91,19 @@ class ChangeRequestController extends CrudController
             ->with('status', __('ui.change_request_approved'));
     }
 
-    /**
-     * Prefill create from sticky project plus optional SN query
-     * (e.g. Request change on a Stakeholder Need).
-     */
-    protected function applyStickyContextDefaults(object $dto): object
+    protected function cascadeFor(int $id): mixed
     {
-        $dto = parent::applyStickyContextDefaults($dto);
-        $payload = method_exists($dto, 'toArray') ? $dto->toArray() : [];
+        return $this->affected->cascadeFor($this->modelRepository->findModel($id));
+    }
 
-        $projectId = (int) request()->query('project_id', 0);
-        if ($projectId > 0 && array_key_exists('project_id', $payload)) {
-            $payload['project_id'] = $projectId;
-        }
+    protected function detailsExtras($id): array
+    {
+        $changeRequest = $this->modelRepository->findModel((int) $id);
 
-        $snId = (int) request()->query('stakeholder_need_id', 0);
-        if ($snId > 0) {
-            $payload['stakeholder_need_id'] = $snId;
-        }
-
-        return $dto::from($payload);
+        return [
+            'canApprove' => $this->canApprove($changeRequest),
+            'approveUrl' => route('change_requests.approve-taint', $changeRequest),
+        ];
     }
 
     protected function canApprove(ChangeRequest $changeRequest): bool

@@ -14,9 +14,12 @@ use App\Support\Tenancy;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Http\Controllers\Concerns\RedirectsModalsToPages;
 
 class ArchitectureController extends CrudController
 {
+    use RedirectsModalsToPages;
+
     public function __construct(
         protected C4MermaidGenerator $mermaid,
         protected StructurizrExporter $structurizr,
@@ -41,62 +44,31 @@ class ArchitectureController extends CrudController
         ));
     }
 
-    public function edit($id)
+    protected function formViewData(array $form, string $operation, ?int $id = null): array
     {
-        $form = $this->buildEditForm($id);
+        $data = parent::formViewData($form, $operation, $id);
+
+        if ($id === null) {
+            return [
+                ...$data,
+                'features' => $this->featureOptions((int) ($form['dto']->project_id ?? 0)),
+                'layout' => $this->c4Normalizer->normalizeLayout([]),
+                'mermaidContext' => "C4Context\n",
+                'mermaidContainer' => "C4Container\n",
+                'mermaidComponent' => "C4Component\n",
+                'exportDslUrl' => null,
+                'exportJsonUrl' => null,
+            ];
+        }
+
         /** @var Architecture $architecture */
         $architecture = $this->modelRepository->findModel($id);
 
-        return view(model_page_view($this->modelName, 'form'), array_merge(
-            $this->diagramPayload($architecture),
-            [
-                'dto' => $form['dto'],
-                'model' => $this->modelName,
-                'formFields' => $form['formFields'],
-                'operation' => 'edit',
-                'features' => $this->featureOptions((int) $architecture->project_id),
-            ]
-        ));
-    }
-
-    public function create()
-    {
-        $form = $this->buildCreateForm();
-        $projectId = (int) ($form['dto']->project_id ?? 0);
-
-        return view(model_page_view($this->modelName, 'form'), [
-            'dto' => $form['dto'],
-            'model' => $this->modelName,
-            'formFields' => $form['formFields'],
-            'operation' => 'create',
-            'features' => $this->featureOptions($projectId),
-            'layout' => $this->c4Normalizer->normalizeLayout([]),
-            'mermaidContext' => "C4Context\n",
-            'mermaidContainer' => "C4Container\n",
-            'mermaidComponent' => "C4Component\n",
-            'exportDslUrl' => null,
-            'exportJsonUrl' => null,
-        ]);
-    }
-
-    public function modalCreate()
-    {
-        return redirect()->route('architectures.create');
-    }
-
-    public function modalEdit($id)
-    {
-        return redirect()->route('architectures.edit', $id);
-    }
-
-    public function modalView($id)
-    {
-        return redirect()->route('architectures.show', $id);
-    }
-
-    public function modalQuickCreate()
-    {
-        return redirect()->route('architectures.create');
+        return [
+            ...$this->diagramPayload($architecture),
+            ...$data,
+            'features' => $this->featureOptions((int) $architecture->project_id),
+        ];
     }
 
     /**

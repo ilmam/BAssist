@@ -403,7 +403,7 @@ async function getMermaid() {
             const mermaid = mod.default;
             mermaid.initialize({
                 startOnLoad: false,
-                securityLevel: 'loose',
+                securityLevel: 'strict',
                 theme: 'default',
             });
             return mermaid;

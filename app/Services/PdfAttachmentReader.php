@@ -20,6 +20,12 @@ class PdfAttachmentReader
      */
     public function read(string $pdfBytes): array
     {
+        // Uploads are picked by name and MIME type. Anything else (PostScript, SVG)
+        // must not reach Imagick or Ghostscript, which would interpret it.
+        if (! str_starts_with($pdfBytes, '%PDF-')) {
+            return ['images' => [], 'text' => null, 'pages' => null];
+        }
+
         $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'bassist-pdf-'.bin2hex(random_bytes(6));
         mkdir($dir, 0700, true);
         $pdf = $dir.DIRECTORY_SEPARATOR.'in.pdf';
@@ -76,7 +82,7 @@ class PdfAttachmentReader
         }
         foreach (['gs', 'gswin64c', 'gswin32c'] as $gs) {
             if (($path = $finder->find($gs)) !== null) {
-                $commands[] = [$path, '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=png16m', '-r110', '-dLastPage='.$last, '-sOutputFile='.$dir.DIRECTORY_SEPARATOR.'p-%d.png', $pdf];
+                $commands[] = [$path, '-q', '-dSAFER', '-dNOPAUSE', '-dBATCH', '-sDEVICE=png16m', '-r110', '-dLastPage='.$last, '-sOutputFile='.$dir.DIRECTORY_SEPARATOR.'p-%d.png', $pdf];
                 break;
             }
         }

@@ -67,6 +67,7 @@ class BriefProjectService
     protected function authorize(Brief $brief, Project $project): void
     {
         EntityAccess::authorize(auth()->user(), 'Brief', EntityAccess::UPDATE);
+        ProjectAccess::assertOwnTenant($brief->owningTenantIds());
         ProjectAccess::assertCan([(int) $project->getKey()], ProjectAccessLevel::Edit);
     }
 }

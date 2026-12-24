@@ -4,25 +4,53 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ResolvesListFilters;
 use App\Http\Controllers\Concerns\RespondsWithModal;
-use App\Services\AttachmentService;
 use App\Services\SpineCascadeService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Models\Concerns\HasEntityNumber;
-use App\Support\AttachableSupport;
 use App\Support\DtoMetadata;
 use App\Support\EntityFormBuilder;
-use App\Support\ProjectContext;
 use App\Support\RepositoryResolver;
 use App\Support\Validation\EntityValidator;
-use App\Support\WorkspaceContext;
+use App\Http\Controllers\Concerns\ManagesAttachments;
+use App\Http\Controllers\Concerns\RespondsAfterMutation;
+use App\Support\StickyContext;
 
+/**
+ * The CRUD actions every entity shares. A controller that differs overrides one
+ * of the hooks, not the action:
+ *
+ *  - formViewData()   what a create / edit form receives
+ *  - cascadeFor()     the lineage shown on a details view
+ *  - detailsExtras()  anything else a details view receives
+ *  - $queryOverrides  query-string values that pre-fill a create form
+ */
 class BaseController extends Controller
 {
+    use ManagesAttachments;
     use ResolvesListFilters;
+    use RespondsAfterMutation;
     use RespondsWithModal;
+
+    /** Query-string keys that fill a blank field of a create form. */
+    private const QUERY_PREFILL = [
+        'stakeholder_need_id',
+        'business_objective_id',
+        'primary_business_need_id',
+        'feature_id',
+        'screen_id',
+        'change_request_id',
+    ];
+
     public $modelName = '';
+
     public $modelRepository;
+
+    /**
+     * Query-string keys that replace a create form's value, even a filled one.
+     *
+     * @var list<string>
+     */
+    protected array $queryOverrides = [];
 
     public function index(Request $request)
     {
@@ -41,32 +69,15 @@ class BaseController extends Controller
 
     public function create()
     {
-        $form = $this->buildCreateForm();
-
-        return view(model_page_view($this->modelName, 'form'), [
-            'dto' => $form['dto'],
-            'model' => $this->modelName,
-            'formFields' => $form['formFields'],
-            'operation' => 'create',
-        ]);
+        return view(
+            model_page_view($this->modelName, 'form'),
+            $this->formViewData($this->buildCreateForm(), 'create')
+        );
     }
 
     public function modalCreate()
     {
-        $form = $this->buildCreateForm();
-        $data = [
-            'dto' => $form['dto'],
-            'model' => $this->modelName,
-            'formFields' => $form['formFields'],
-            'operation' => 'create',
-        ];
-
-        return $this->respondModalOrPage(
-            model_modal_view($this->modelName, 'form'),
-            $data,
-            model_page_view($this->modelName, 'form'),
-            $data
-        );
+        return $this->respondFormModal($this->formViewData($this->buildCreateForm(), 'create'));
     }
 
     public function modalQuickCreate()
@@ -86,22 +97,14 @@ class BaseController extends Controller
             model_modal_view($this->modelName, 'quick-create'),
             $data,
             model_page_view($this->modelName, 'form'),
-            [
-                'dto' => $form['dto'],
-                'model' => $this->modelName,
-                'formFields' => $form['formFields'],
-                'operation' => 'create',
-            ]
+            $this->formViewData($form, 'create')
         );
     }
 
     public function store(Request $request)
     {
         $this->mergeStickyContextIntoRequest($request);
-        $data = $this->getData($request);
-        $payload = $data->toArray();
-        $this->modelRepository->assertPayloadInTenant($payload);
-        $created = $this->modelRepository->create($payload);
+        $created = $this->modelRepository->save($this->getData($request)->toArray());
         $this->syncAttachments($request, $created);
 
         return $this->respondAfterMutation($request, $created);
@@ -124,44 +127,6 @@ class BaseController extends Controller
         );
     }
 
-    public function storeAttachment(Request $request, $id)
-    {
-        $this->assertAttachable();
-        $validated = $request->validate([
-            'file' => ['required', 'file'],
-        ]);
-
-        app(AttachmentService::class)->store($this->modelName, (int) $id, $validated['file']);
-
-        return redirect()
-            ->route(model_route_name($this->modelName, 'show'), $id)
-            ->with('status', __('ui.attachments_saved'));
-    }
-
-    public function showAttachment($id, $attachment)
-    {
-        $this->assertAttachable();
-
-        return app(AttachmentService::class)->download($this->modelName, (int) $id, (int) $attachment);
-    }
-
-    public function destroyAttachment($id, $attachment)
-    {
-        $this->assertAttachable();
-        app(AttachmentService::class)->destroy($this->modelName, (int) $id, (int) $attachment);
-
-        return redirect()
-            ->route(model_route_name($this->modelName, 'show'), $id)
-            ->with('status', __('ui.attachments_deleted'));
-    }
-
-    protected function assertAttachable(): void
-    {
-        if (! AttachableSupport::enabled($this->modelName)) {
-            abort(404);
-        }
-    }
-
     /**
      * Shared payload for details pages and view modals.
      *
@@ -177,8 +142,19 @@ class BaseController extends Controller
             'dto' => $dto,
             'model' => $this->modelName,
             'fields' => $fields,
-            'cascade' => app(SpineCascadeService::class)->for($this->modelName, (int) $id),
-        ], $extra);
+            'cascade' => $this->cascadeFor((int) $id),
+        ], $this->detailsExtras($id), $extra);
+    }
+
+    protected function cascadeFor(int $id): mixed
+    {
+        return app(SpineCascadeService::class)->for($this->modelName, $id);
+    }
+
+    /** @return array<string, mixed> */
+    protected function detailsExtras($id): array
+    {
+        return [];
     }
 
     public function modalShow($id)
@@ -202,14 +178,35 @@ class BaseController extends Controller
 
     public function modalEdit($id)
     {
-        $form = $this->buildEditForm($id);
-        $data = [
+        return $this->respondFormModal($this->formViewData($this->buildEditForm($id), 'edit', (int) $id));
+    }
+
+    public function edit($id)
+    {
+        return view(
+            model_page_view($this->modelName, 'form'),
+            $this->formViewData($this->buildEditForm($id), 'edit', (int) $id)
+        );
+    }
+
+    /**
+     * @param  array{dto: object, formFields: array<string, mixed>}  $form
+     * @param  int|null  $id  The record being edited; null on create.
+     * @return array<string, mixed>
+     */
+    protected function formViewData(array $form, string $operation, ?int $id = null): array
+    {
+        return [
             'dto' => $form['dto'],
             'model' => $this->modelName,
             'formFields' => $form['formFields'],
-            'operation' => 'edit',
+            'operation' => $operation,
         ];
+    }
 
+    /** @param  array<string, mixed>  $data */
+    protected function respondFormModal(array $data)
+    {
         return $this->respondModalOrPage(
             model_modal_view($this->modelName, 'form'),
             $data,
@@ -218,30 +215,10 @@ class BaseController extends Controller
         );
     }
 
-    public function edit($id)
-    {
-        $form = $this->buildEditForm($id);
-
-        return view(model_page_view($this->modelName, 'form'), [
-            'dto' => $form['dto'],
-            'model' => $this->modelName,
-            'formFields' => $form['formFields'],
-            'operation' => 'edit',
-        ]);
-    }
-
     public function update(Request $request, $id)
     {
         $this->mergeStickyContextIntoRequest($request);
-        $data = $this->getData($request);
-        $payload = $data->toArray();
-        $this->modelRepository->assertPayloadInTenant($payload);
-        $updated = $this->modelRepository->update($id, $payload);
-
-        // BaseRepository::update returns affected row count; some repos return the model.
-        if (! is_object($updated)) {
-            $updated = $this->modelRepository->editById($id);
-        }
+        $updated = $this->modelRepository->save($this->getData($request)->toArray(), $id);
 
         $this->syncAttachments($request, $updated, (int) $id);
 
@@ -253,104 +230,6 @@ class BaseController extends Controller
         $this->modelRepository->delete($id);
 
         return $this->respondAfterMutation(request());
-    }
-
-    protected function respondAfterMutation(Request $request, mixed $record = null)
-    {
-        if ($request->ajax() || $request->wantsJson()) {
-            $payload = ['success' => true];
-
-            if ($record !== null) {
-                $payload['record'] = $this->mutationRecordPayload($record);
-            }
-
-            return response()->json($payload);
-        }
-
-        $id = $this->mutationRecordId($record);
-
-        // Full-page create/update: stay on the edit form for continued work.
-        // Modal saves use AJAX above and keep their close/reload flow.
-        // Destroy (no record) falls through to the list.
-        if ($id !== null) {
-            return redirect()
-                ->route(model_route_name($this->modelName, 'edit'), $id)
-                ->with('status', __('ui.record_saved'));
-        }
-
-        return redirect()->route(model_route_name($this->modelName, 'index'));
-    }
-
-    protected function mutationRecordId(mixed $record): ?int
-    {
-        if (is_object($record) && isset($record->id) && is_numeric($record->id)) {
-            $id = (int) $record->id;
-
-            return $id > 0 ? $id : null;
-        }
-
-        if (is_array($record) && isset($record['id']) && is_numeric($record['id'])) {
-            $id = (int) $record['id'];
-
-            return $id > 0 ? $id : null;
-        }
-
-        return null;
-    }
-
-    /**
-     * @return array{id: mixed, label: string, values: array<string, mixed>}
-     */
-    protected function mutationRecordPayload(mixed $record): array
-    {
-        // Save-in-place (Alt+S) needs these so a create form can turn itself
-        // into an edit form instead of inserting again on the next save.
-        if (is_object($record) && method_exists($record, 'toArray')) {
-            $values = $record->toArray();
-        } elseif (is_array($record)) {
-            $values = $record;
-        } else {
-            $values = ['id' => $record];
-        }
-
-        $label = $values['title']
-            ?? $values['name']
-            ?? $values['code']
-            ?? ('#'.($values['id'] ?? ''));
-
-        if (! empty($values['code']) && ! empty($values['title'])) {
-            $label = $values['code'].' — '.$values['title'];
-        } elseif (! empty($values['code']) && empty($values['title']) && empty($values['name'])) {
-            $label = (string) $values['code'];
-        }
-
-        return array_merge([
-            'id' => $values['id'] ?? null,
-            'label' => (string) $label,
-            'values' => $values,
-        ], $this->mutationRecordUrls($values['id'] ?? null));
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function mutationRecordUrls(mixed $id): array
-    {
-        if ($id === null || $id === '' || $this->modelName === '') {
-            return [];
-        }
-
-        $urls = [];
-
-        foreach (['update', 'edit'] as $action) {
-            $name = model_route_name($this->modelName, $action);
-
-            if (Route::has($name)) {
-                $urls[$action.'_url'] = route($name, $id);
-            }
-        }
-
-        return $urls;
     }
 
     /**
@@ -408,58 +287,6 @@ class BaseController extends Controller
         );
     }
 
-    /**
-     * @return list<string>
-     */
-    protected function attachmentRequestKeys(): array
-    {
-        $keys = [];
-
-        foreach ($this->attachmentFieldNames() as $name) {
-            $keys[] = $name;
-            $keys[] = 'remove_'.$name;
-        }
-
-        return $keys;
-    }
-
-    /**
-     * @return list<string>
-     */
-    protected function attachmentFieldNames(): array
-    {
-        $names = [];
-        $dtoClass = $this->modelRepository->editDto ?? '';
-        if (! is_string($dtoClass) || $dtoClass === '' || ! class_exists($dtoClass)) {
-            return $names;
-        }
-
-        foreach (DtoMetadata::for($dtoClass)->formFields() as $name => $args) {
-            if (($args[0] ?? '') === 'attachments') {
-                $names[] = $name;
-            }
-        }
-
-        return $names;
-    }
-
-    protected function syncAttachments(Request $request, mixed $record, ?int $id = null): void
-    {
-        if (! AttachableSupport::enabled($this->modelName)) {
-            return;
-        }
-
-        $id ??= $this->mutationRecordId($record);
-        if ($id === null) {
-            return;
-        }
-
-        $service = app(AttachmentService::class);
-        foreach ($this->attachmentFieldNames() as $field) {
-            $service->syncFromRequest($this->modelName, $id, $request, $field);
-        }
-    }
-
     protected function buildCreateForm(bool $forQuickCreate = false): array
     {
         $dtoClass = $this->modelRepository->editDto;
@@ -477,39 +304,29 @@ class BaseController extends Controller
     }
 
     /**
-     * Prefill create forms from sticky workspace/project when those fields exist.
+     * Prefill create forms from sticky workspace/project when those fields exist,
+     * then from the query string.
      */
     protected function applyStickyContextDefaults(object $dto): object
     {
         $payload = method_exists($dto, 'toArray') ? $dto->toArray() : [];
 
-        if (array_key_exists('project_id', $payload)) {
-            $projectId = app(ProjectContext::class)->id();
-            if ($projectId !== null && empty($payload['project_id'])) {
-                $payload['project_id'] = $projectId;
+        foreach (app(StickyContext::class)->values() as $key => $id) {
+            if (array_key_exists($key, $payload) && empty($payload[$key])) {
+                $payload[$key] = $id;
             }
         }
 
-        if (array_key_exists('workspace_id', $payload)) {
-            $workspaceId = app(WorkspaceContext::class)->id();
-            if ($workspaceId !== null && empty($payload['workspace_id'])) {
-                $payload['workspace_id'] = $workspaceId;
-            }
-        }
-
-        foreach ([
-            'stakeholder_need_id',
-            'business_objective_id',
-            'primary_business_need_id',
-            'feature_id',
-            'screen_id',
-            'change_request_id',
-        ] as $key) {
-            if (! array_key_exists($key, $payload)) {
-                continue;
-            }
+        foreach (self::QUERY_PREFILL as $key) {
             $value = (int) request()->query($key, 0);
-            if ($value > 0 && empty($payload[$key])) {
+            if ($value > 0 && array_key_exists($key, $payload) && empty($payload[$key])) {
+                $payload[$key] = $value;
+            }
+        }
+
+        foreach ($this->queryOverrides as $key) {
+            $value = (int) request()->query($key, 0);
+            if ($value > 0 && array_key_exists($key, $payload)) {
                 $payload[$key] = $value;
             }
         }
@@ -523,17 +340,9 @@ class BaseController extends Controller
      */
     protected function mergeStickyContextIntoRequest(Request $request): void
     {
-        if (! $request->filled('project_id')) {
-            $projectId = app(ProjectContext::class)->id();
-            if ($projectId !== null) {
-                $request->merge(['project_id' => $projectId]);
-            }
-        }
-
-        if (! $request->filled('workspace_id')) {
-            $workspaceId = app(WorkspaceContext::class)->id();
-            if ($workspaceId !== null) {
-                $request->merge(['workspace_id' => $workspaceId]);
+        foreach (app(StickyContext::class)->values() as $key => $id) {
+            if (! $request->filled($key)) {
+                $request->merge([$key => $id]);
             }
         }
     }

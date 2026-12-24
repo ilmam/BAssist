@@ -168,6 +168,27 @@ class BaseRepository
         $this->findModel($Id)->delete();
     }
 
+    /**
+     * The one write path for validated user input: the tenant check, then create
+     * or update. Controllers, Livewire and MCP all save through here.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return mixed The saved record.
+     */
+    public function save(array $payload, int|string|null $id = null): mixed
+    {
+        $this->assertPayloadInTenant($payload);
+
+        if ($id === null) {
+            return $this->create($payload);
+        }
+
+        // update() returns a row count, except where a repository returns the model.
+        $updated = $this->update($id, $payload);
+
+        return is_object($updated) ? $updated : $this->editById($id);
+    }
+
     public function create(array $data)
     {
         return $this->model::create($this->filterFillable($data));

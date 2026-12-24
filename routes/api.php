@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 // Signed in by browser session or by personal API token (docs/api-platform.md).
 // api.ability confines a token to what it was issued for (read / write).
-Route::middleware(['auth:sanctum', 'api.ability'])->group(function (): void {
+Route::middleware(['auth:sanctum', 'api.ability', 'throttle:300,1'])->group(function (): void {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });

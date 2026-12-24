@@ -120,7 +120,7 @@ async function renderExportDiagrams() {
         const mermaid = (await import('mermaid')).default;
         mermaid.initialize({
             startOnLoad: false,
-            securityLevel: 'loose',
+            securityLevel: 'strict',
             theme: 'base',
             fontFamily: 'system-ui, sans-serif',
             flowchart: {

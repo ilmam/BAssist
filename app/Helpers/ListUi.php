@@ -163,7 +163,7 @@ class ListUi
             $found = [];
 
             foreach ($row as $key => $value) {
-                if (is_string($key) && str_ends_with($key, '_cell')) {
+                if (is_string($key) && str_ends_with($key, '_cell') && ! str_contains($key, '.')) {
                     $found[] = $key;
                 }
             }

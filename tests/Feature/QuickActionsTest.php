@@ -66,6 +66,20 @@ class QuickActionsTest extends TestCase
             ->assertJsonFragment(['title' => 'Create ticket']);
     }
 
+    public function test_search_treats_like_wildcards_as_plain_text(): void
+    {
+        $this->actingAs($this->user(EntityAccess::SUPER_ADMIN_SLUG));
+        $this->fr->update(['title' => 'Apply 50% discount']);
+
+        $this->getJson(route('quick.search', ['q' => '50%']))
+            ->assertOk()
+            ->assertJsonFragment(['title' => 'Apply 50% discount']);
+
+        $this->getJson(route('quick.search', ['q' => 'Attach_files']))
+            ->assertOk()
+            ->assertJsonMissing(['title' => 'Attach files']);
+    }
+
     public function test_inline_update_changes_only_the_status_and_keeps_links(): void
     {
         $this->actingAs($this->user(EntityAccess::SUPER_ADMIN_SLUG));

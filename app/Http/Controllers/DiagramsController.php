@@ -12,9 +12,12 @@ use App\Support\WorkspaceContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use App\Http\Controllers\Concerns\ResolvesPageScope;
 
 class DiagramsController extends Controller
 {
+    use ResolvesPageScope;
+
     public function __construct(
         protected ProjectContext $projectContext,
         protected WorkspaceContext $workspaceContext,
@@ -175,36 +178,8 @@ class DiagramsController extends Controller
         ];
     }
 
-    protected function resolveProjectId(Request $request): ?int
-    {
-        $raw = $request->query('project_id');
-        if ($raw !== null && $raw !== '') {
-            return (int) $raw;
-        }
-
-        return $this->projectContext->id();
-    }
-
-    protected function resolveWorkspaceId(Request $request): ?int
-    {
-        $raw = $request->query('workspace_id');
-        if ($raw !== null && $raw !== '') {
-            return (int) $raw;
-        }
-
-        return $this->workspaceContext->id();
-    }
-
     protected function authorizeView(): void
     {
-        $user = auth()->user();
-
-        $canView = EntityAccess::can($user, 'Architecture', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'StateFlow', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'SwimlaneFlow', EntityAccess::VIEW);
-
-        if (! $canView) {
-            EntityAccess::authorize($user, 'StateFlow', EntityAccess::VIEW);
-        }
+        EntityAccess::authorizeViewAny(auth()->user(), ['StateFlow', 'Architecture', 'SwimlaneFlow']);
     }
 }

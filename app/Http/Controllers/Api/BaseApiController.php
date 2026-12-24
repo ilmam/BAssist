@@ -34,10 +34,7 @@ class BaseApiController extends \App\Http\Controllers\Controller
 
     public function store(Request $request)
     {
-        $data = $this->getData($request);
-        $payload = $data->toArray();
-        $this->modelRepository->assertPayloadInTenant($payload);
-        $newModel = $this->modelRepository->create($payload);
+        $newModel = $this->modelRepository->save($this->getData($request)->toArray());
 
         return response()->json($newModel, 201);
     }
@@ -51,10 +48,7 @@ class BaseApiController extends \App\Http\Controllers\Controller
 
     public function update(Request $request, $id)
     {
-        $data = $this->getData($request);
-        $payload = $data->toArray();
-        $this->modelRepository->assertPayloadInTenant($payload);
-        $this->modelRepository->update($id, $payload);
+        $this->modelRepository->save($this->getData($request)->toArray(), $id);
 
         return response()->json(['success' => true]);
     }

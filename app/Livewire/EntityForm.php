@@ -7,13 +7,12 @@ use App\Support\CrudEntityRegistry;
 use App\Support\EntityAccess;
 use App\Support\EntityFormBuilder;
 use App\Support\LivewireSwitch;
-use App\Support\ProjectContext;
-use App\Support\WorkspaceContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use App\Support\Validation\EntityValidator;
+use App\Support\StickyContext;
 
 /**
  * Create / edit form of any CRUD entity, as a Livewire component.
@@ -131,16 +130,8 @@ class EntityForm extends Component
         $repository = $this->repository();
         $payload = EntityValidator::validate($this->dtoClass(), array_merge($this->withStickyContext($values), ['id' => $this->recordId]))->toArray();
 
-        // Same tenant guard as BaseController::store() / update().
-        $repository->assertPayloadInTenant($payload);
-
-        if ($this->recordId !== null) {
-            $repository->update($this->recordId, $payload);
-            $record = $repository->editById($this->recordId);
-        } else {
-            $record = $repository->create($payload);
-            $this->recordId = $this->recordIdOf($record);
-        }
+        $record = $repository->save($payload, $this->recordId);
+        $this->recordId ??= $this->recordIdOf($record);
 
         if ($this->inModal) {
             $this->dispatch('entity-saved', model: $this->model, id: $this->recordId);
@@ -196,17 +187,11 @@ class EntityForm extends Component
      */
     protected function withStickyContext(array $values): array
     {
-        if (array_key_exists('project_id', $this->fields()) && blank($values['project_id'] ?? null)) {
-            $projectId = app(ProjectContext::class)->id();
-            if ($projectId !== null) {
-                $values['project_id'] = $projectId;
-            }
-        }
+        $fields = $this->fields();
 
-        if (array_key_exists('workspace_id', $this->fields()) && blank($values['workspace_id'] ?? null)) {
-            $workspaceId = app(WorkspaceContext::class)->id();
-            if ($workspaceId !== null) {
-                $values['workspace_id'] = $workspaceId;
+        foreach (app(StickyContext::class)->values() as $key => $id) {
+            if (array_key_exists($key, $fields) && blank($values[$key] ?? null)) {
+                $values[$key] = $id;
             }
         }
 

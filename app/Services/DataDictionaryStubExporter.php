@@ -88,7 +88,7 @@ class DataDictionaryStubExporter
                 $fillable[] = $field['name'];
                 $cast = $this->phpCast($field['type'] ?? null);
                 if ($cast !== null) {
-                    $casts[] = "        '".$field['name']."' => '".$cast."',";
+                    $casts[] = '        '.$this->phpString($field['name'])." => '".$cast."',";
                 }
             }
 
@@ -96,7 +96,7 @@ class DataDictionaryStubExporter
             $chunks[] = '{';
             $chunks[] = '    protected $fillable = [';
             foreach ($fillable as $name) {
-                $chunks[] = "        '".$name."',";
+                $chunks[] = '        '.$this->phpString($name).',';
             }
             $chunks[] = '    ];';
 
@@ -195,6 +195,12 @@ class DataDictionaryStubExporter
             'bool' => 'boolean',
             default => null,
         };
+    }
+
+    /** A single-quoted PHP literal that the value cannot break out of. */
+    protected function phpString(string $value): string
+    {
+        return "'".addcslashes($value, "'\\")."'";
     }
 
     protected function pascal(string $name): string

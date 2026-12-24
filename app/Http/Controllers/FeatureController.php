@@ -20,40 +20,6 @@ class FeatureController extends CrudController
     ) {
     }
 
-    public function show($id)
-    {
-        $feature = $this->modelRepository->findForDocument((int) $id);
-
-        return view(model_page_view($this->modelName, 'details'), $this->detailsViewData($id, [
-            'feature' => $feature,
-            'assembledGherkin' => $this->assembler->assembleFeature($feature),
-            'tagList' => $this->assembler->featureDisplayTags($feature),
-            'exportUrl' => route('features.export', $feature->id),
-            'printUrl' => route('features.print', $feature->id),
-            'importUrl' => route('features.import', $feature->id),
-        ]));
-    }
-
-    public function modalView($id)
-    {
-        $feature = $this->modelRepository->findForDocument((int) $id);
-        $data = $this->detailsViewData($id, [
-            'feature' => $feature,
-            'assembledGherkin' => $this->assembler->assembleFeature($feature),
-            'tagList' => $this->assembler->featureDisplayTags($feature),
-            'exportUrl' => route('features.export', $feature->id),
-            'printUrl' => route('features.print', $feature->id),
-            'importUrl' => route('features.import', $feature->id),
-        ]);
-
-        return $this->respondModalOrPage(
-            model_modal_view($this->modelName, 'view'),
-            $data,
-            model_page_view($this->modelName, 'details'),
-            $data
-        );
-    }
-
     /**
      * Lightweight modal with assembled .feature content (list "View raw" action).
      */
@@ -69,48 +35,32 @@ class FeatureController extends CrudController
         ]);
     }
 
-    public function edit($id)
+    protected function detailsExtras($id): array
     {
-        $form = $this->buildEditForm($id);
+        $feature = $this->modelRepository->findForDocument((int) $id);
 
-        return view(model_page_view($this->modelName, 'form'), $this->featureFormViewData($form, 'edit', (int) $id));
-    }
-
-    public function modalEdit($id)
-    {
-        $form = $this->buildEditForm($id);
-        $data = $this->featureFormViewData($form, 'edit', (int) $id);
-
-        return $this->respondModalOrPage(
-            model_modal_view($this->modelName, 'form'),
-            $data,
-            model_page_view($this->modelName, 'form'),
-            $data
-        );
-    }
-
-    /**
-     * @param  array{dto: object, formFields: array<string, mixed>}  $form
-     * @return array<string, mixed>
-     */
-    protected function featureFormViewData(array $form, string $operation, ?int $featureId = null): array
-    {
-        $data = [
-            'dto' => $form['dto'],
-            'model' => $this->modelName,
-            'formFields' => $form['formFields'],
-            'operation' => $operation,
-            'feature' => null,
-            'scenarios' => collect(),
+        return [
+            'feature' => $feature,
+            'assembledGherkin' => $this->assembler->assembleFeature($feature),
+            'tagList' => $this->assembler->featureDisplayTags($feature),
+            'exportUrl' => route('features.export', $feature->id),
+            'printUrl' => route('features.print', $feature->id),
+            'importUrl' => route('features.import', $feature->id),
         ];
+    }
 
-        if ($featureId !== null && $featureId > 0) {
-            $feature = $this->modelRepository->findForDocument($featureId);
-            $data['feature'] = $feature;
-            $data['scenarios'] = $feature->scenarios;
+    /** The edit form also lists the feature's scenarios. */
+    protected function formViewData(array $form, string $operation, ?int $id = null): array
+    {
+        $data = parent::formViewData($form, $operation, $id);
+
+        if ($id === null) {
+            return $data;
         }
 
-        return $data;
+        $feature = $this->modelRepository->findForDocument($id);
+
+        return [...$data, 'feature' => $feature, 'scenarios' => $feature->scenarios];
     }
 
     public function importForm($id): View

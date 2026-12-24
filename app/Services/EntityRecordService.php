@@ -186,7 +186,7 @@ class EntityRecordService
 
         $repository = CrudEntityRegistry::repository($model);
         $payload = $this->validated($repository, $data);
-        $created = $repository->create($payload);
+        $created = $repository->save($payload);
 
         return $this->reference($model, $created);
     }
@@ -206,7 +206,7 @@ class EntityRecordService
         $current = $this->toArray($repository->editById($id));
         unset($data['id']);
 
-        $repository->update($id, $this->validated($repository, array_merge($current, $data)));
+        $repository->save($this->validated($repository, array_merge($current, $data)), $id);
 
         return $this->reference($model, $repository->findModel($id));
     }
@@ -249,10 +249,7 @@ class EntityRecordService
      */
     protected function validated(BaseRepository $repository, array $data): array
     {
-        $payload = EntityValidator::validate($repository->editDto, $data)->toArray();
-        $repository->assertPayloadInTenant($payload);
-
-        return $payload;
+        return EntityValidator::validate($repository->editDto, $data)->toArray();
     }
 
     /**

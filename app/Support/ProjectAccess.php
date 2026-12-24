@@ -128,17 +128,29 @@ class ProjectAccess
      */
     public static function assertOwnTenant(array $tenantIds): void
     {
+        if (! self::isOwnTenant($tenantIds)) {
+            throw new AuthorizationException('This action is unauthorized.');
+        }
+    }
+
+    /**
+     * @param  list<int>  $tenantIds
+     */
+    public static function isOwnTenant(array $tenantIds): bool
+    {
         $user = auth()->user();
 
         if ($user === null || ! Tenancy::enforced()) {
-            return;
+            return true;
         }
 
         foreach ($tenantIds as $tenantId) {
             if ($user->tenant_id === null || (int) $user->tenant_id !== $tenantId) {
-                throw new AuthorizationException('This action is unauthorized.');
+                return false;
             }
         }
+
+        return true;
     }
 
     public static function canManageMembers(User $user, Project $project): bool

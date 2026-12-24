@@ -8,13 +8,11 @@ namespace App\Http\Controllers;
  */
 class ScreenController extends CrudController
 {
-    public function show($id)
+    protected function detailsExtras($id): array
     {
-        $screen = $this->modelRepository->findModel($id, ['functionalRequirements', 'screenElements.functionalRequirement']);
-
-        return view(model_page_view($this->modelName, 'details'), $this->detailsViewData($id, [
-            'screen' => $screen,
-        ]));
+        return [
+            'screen' => $this->modelRepository->findModel($id, ['functionalRequirements', 'screenElements.functionalRequirement']),
+        ];
     }
 
     public function modalView($id)

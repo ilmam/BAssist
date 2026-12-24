@@ -19,6 +19,7 @@ use App\Models\StakeholderNeed;
 use App\Models\Status;
 use App\Support\CrudEntityRegistry;
 use App\Support\EntityAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -85,11 +86,10 @@ class QuickActionsController extends Controller
             } elseif ($codeMatch && $prefix !== null) {
                 continue;
             } else {
-                $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $query).'%';
-                $builder->where(function ($q) use ($like, $titleColumn, $model): void {
-                    $q->where($titleColumn, 'like', $like);
+                $builder->where(function ($q) use ($query, $titleColumn, $model): void {
+                    $this->orWhereContains($q, $titleColumn, $query);
                     if ($model === 'Project') {
-                        $q->orWhere('code', 'like', $like);
+                        $this->orWhereContains($q, 'code', $query);
                     }
                 });
             }
@@ -181,6 +181,18 @@ class QuickActionsController extends Controller
         $class = 'App\\Models\\'.$model;
 
         return class_exists($class) && is_subclass_of($class, Model::class) ? $class : null;
+    }
+
+    /**
+     * "Contains", with % and _ typed by the user matched literally. The escape
+     * character is named because SQLite has no default one.
+     */
+    protected function orWhereContains(Builder $query, string $column, string $term): void
+    {
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+        $wrapped = $query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column));
+
+        $query->orWhereRaw($wrapped." like ? escape '!'", [$like]);
     }
 
     /**

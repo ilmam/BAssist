@@ -126,7 +126,6 @@ return [
     'aliases' => Illuminate\Support\Facades\Facade::defaultAliases()->merge([
         'Form' => App\Facades\Form::class,
         'Ui' => App\Helpers\Ui::class,
-        'ArrayHelper' => App\Helpers\ArrayHelper::class,
     ])->toArray(),
 
 ];

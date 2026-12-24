@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\TraceabilityGraphService;
 
 use App\Services\TraceabilityMatrixService;
+use App\Support\CsvDownload;
 use App\Support\EntityAccess;
 use App\Support\DataVersion;
 use Illuminate\Http\Request;
@@ -46,10 +47,9 @@ class TraceabilityController extends Controller
         $matrix = $this->cachedMatrix($request);
         $filename = 'traceability-matrix-'.now()->format('Y-m-d-His').'.csv';
 
-        return response()->streamDownload(function () use ($matrix): void {
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, [
+        return CsvDownload::make(
+            $filename,
+            [
                 'Project',
                 'Project Code',
                 'Need Code',
@@ -69,10 +69,8 @@ class TraceabilityController extends Controller
                 'Swimlane Flow',
                 'Stakeholders',
                 'Gaps',
-            ]);
-
-            foreach ($matrix['rows'] as $row) {
-                fputcsv($handle, [
+            ],
+            array_map(static fn (array $row): array => [
                     $row['project_name'] ?? '',
                     $row['project_code'] ?? '',
                     $row['need_code'] ?? '',
@@ -92,13 +90,8 @@ class TraceabilityController extends Controller
                     $row['process_step_flow_title'] ?? $row['design_artifact_flow_title'] ?? '',
                     implode('; ', $row['stakeholder_names'] ?? []),
                     implode('; ', $row['gaps'] ?? []),
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+            ], $matrix['rows']),
+        );
     }
 
     /**
@@ -118,16 +111,6 @@ class TraceabilityController extends Controller
 
     protected function authorizeView(): void
     {
-        $user = auth()->user();
-
-        $canView = EntityAccess::can($user, 'BusinessNeed', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'BusinessObjective', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'StakeholderNeed', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'Feature', EntityAccess::VIEW)
-            || EntityAccess::can($user, 'FunctionalRequirement', EntityAccess::VIEW);
-
-        if (! $canView) {
-            EntityAccess::authorize($user, 'BusinessNeed', EntityAccess::VIEW);
-        }
+        EntityAccess::authorizeViewAny(auth()->user(), ['BusinessNeed', 'BusinessObjective', 'StakeholderNeed', 'Feature', 'FunctionalRequirement']);
     }
 }
