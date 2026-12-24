@@ -250,11 +250,11 @@ class ScreenFlowTest extends TestCase
 
         $this->actingAs($this->user)->get(route('projects.export', $this->project))
             ->assertOk()
-            ->assertSee('LONG ONLY screen description')
+            ->assertDontSee('LONG ONLY screen description')
             ->assertSee($map, false)
             ->assertSee($chart, false);
 
-        // Short: the journey map and the screens stay; the description and the screen-flow chart go.
+        // Short: the journey map and the screens stay; the screen-flow chart goes. Screen descriptions are never printed.
         $this->actingAs($this->user)->get(route('projects.export', [$this->project, 'version' => 'short']))
             ->assertOk()
             ->assertDontSee('LONG ONLY screen description')

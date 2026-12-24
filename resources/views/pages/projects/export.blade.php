@@ -528,9 +528,6 @@
                         <span><strong>{{ __('ui.status') }}</strong>{{ $flow->status?->name ?: '—' }}</span>
                     </div>
                 </div>
-                @if ($flow->description)
-                    <p class="prose">{{ $flow->description }}</p>
-                @endif
                 @if ($hasDiagram)
                     <div
                         class="diagram"
@@ -560,9 +557,6 @@
                         <span><strong>{{ __('ui.status') }}</strong>{{ $flow->status?->name ?: '—' }}</span>
                     </div>
                 </div>
-                @if ($flow->description)
-                    <p class="prose">{{ $flow->description }}</p>
-                @endif
                 @if ($hasDiagram)
                     <div
                         class="diagram"
@@ -595,9 +589,6 @@
                         @endif
                     </div>
                 </div>
-                @if ($sequence->description)
-                    <p class="prose">{{ $sequence->description }}</p>
-                @endif
                 @if ($hasDiagram)
                     <div
                         class="diagram"
@@ -897,9 +888,6 @@
                             <span><strong>{{ __('ui.status') }}</strong>{{ $dictionary->status?->name ?: '—' }}</span>
                         </div>
                     </div>
-                    @if (filled($dictionary->description))
-                        <p class="prose">{{ $dictionary->description }}</p>
-                    @endif
                     {{-- Only the design ERD (with fields); the conceptual one adds nothing in print. --}}
                     {{-- A single entity has no relationships to draw; its field table below says it all. --}}
                     @if (count($item['entities']) > 1 && trim($item['design']) !== 'erDiagram')

@@ -121,6 +121,46 @@ return [
             ],
         ],
 
+        'sequence-diagrams' => [
+            'title' => 'ui.pack_sequences',
+            'menu_title' => 'ui.pack_sequences',
+            'babok' => 'Technique 10.42 — Sequence Diagrams',
+            'purpose' => 'ui.pack_sequences_help',
+            'landscape' => true,
+            'reader_package' => true,
+            'detailed' => true,
+            'sections' => [
+                ['key' => 'sequence-diagrams', 'heading' => 'ui.sequence_diagrams', 'babok' => 'Technique 10.42', 'partial' => 'pack-sequences'],
+            ],
+        ],
+
+        'journeys' => [
+            'title' => 'ui.pack_journeys',
+            'menu_title' => 'ui.pack_journeys',
+            'babok' => 'Technique 10.36 — Prototyping · User Flows',
+            'purpose' => 'ui.pack_journeys_help',
+            'landscape' => true,
+            'reader_package' => true,
+            'detailed' => true,
+            'sections' => [
+                ['key' => 'journeys', 'heading' => 'ui.journeys', 'babok' => 'Technique 10.36', 'partial' => 'pack-journeys'],
+            ],
+        ],
+
+        'design-pack' => [
+            'title' => 'ui.pack_design_only',
+            'menu_title' => 'ui.pack_design_only',
+            'babok' => 'Technique 10.36 Prototyping · Technique 10.42 Sequence Diagrams',
+            'purpose' => 'ui.pack_design_only_help',
+            'landscape' => true,
+            'reader_package' => true,
+            'detailed' => true,
+            'sections' => [
+                ['key' => 'screens', 'heading' => 'ui.pack_screen_flows_and_screens', 'babok' => 'Technique 10.36 Prototyping', 'partial' => 'pack-screens'],
+                ['key' => 'sequence-diagrams', 'heading' => 'ui.sequence_diagrams', 'babok' => 'Technique 10.42', 'partial' => 'pack-sequences'],
+            ],
+        ],
+
         /*
          | Reader packages: each is complete on its own for one kind of reader, so shared parts
          | (diagrams, requirements, rules, vocabulary) are printed in both.

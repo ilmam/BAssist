@@ -132,6 +132,15 @@ class RaciPackTest extends TestCase
         $this->open()->assertSee('size: A4 landscape', false);
     }
 
+    public function test_the_matrix_is_kept_together_on_one_printed_page(): void
+    {
+        $this->item('Wash', ['Washer' => 'R']);
+
+        $this->open()
+            ->assertSee('table.matrix.raci-grid { break-inside: avoid', false)
+            ->assertSee('class="raci-legend"', false);
+    }
+
     public function test_a_project_with_no_raci_says_so(): void
     {
         $this->open()->assertSee(__('ui.export_none', ['items' => __('ui.pack_raci_activities')]));

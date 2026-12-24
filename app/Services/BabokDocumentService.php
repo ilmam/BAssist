@@ -275,6 +275,8 @@ class BabokDocumentService
                 // A builder reads the unconfirmed assumptions with the rules.
                 + (($pack['detailed'] ?? false) ? $pack['assumptions']->where('status', AssumptionStatus::OPEN)->count() : 0),
             'screens' => count($pack['screens']),
+            'journeys' => count($pack['journeys']),
+            'sequence-diagrams' => count($pack['sequence_diagrams']),
             'system-design' => count($pack['data_dictionaries'])
                 + count($pack['architecture']['views'] ?? [])
                 + count($pack['sequence_diagrams']),

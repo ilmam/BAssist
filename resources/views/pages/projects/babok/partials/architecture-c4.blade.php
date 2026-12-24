@@ -16,9 +16,6 @@
                     <span><strong>{{ __('ui.status') }}</strong>{{ $architectureModel->status?->name ?: '—' }}</span>
                 </div>
             </div>
-            @if ($architectureModel->description)
-                <p class="prose">{{ $architectureModel->description }}</p>
-            @endif
         </article>
     @endif
     @foreach ($architectureViews as $view)

@@ -11,7 +11,20 @@ async function drawSequenceDiagrams() {
 
     try {
         const mermaid = (await import('mermaid')).default;
-        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base' });
+        mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'strict',
+            theme: 'base',
+            themeVariables: {
+                // alt / opt / loop frames: a clear coloured label tab and border.
+                labelBoxBkgColor: '#ede9fe',
+                labelBoxBorderColor: '#6d28d9',
+                labelTextColor: '#3b0764',
+                loopTextColor: '#3b0764',
+            },
+            // The frame lines (alt / opt / loop / par) are thin and dashed by default.
+            themeCSS: '.loopLine { stroke: #6d28d9 !important; stroke-width: 2.5px !important; stroke-dasharray: 6,4 !important; }',
+        });
         await mermaid.run({ nodes });
 
         // Mermaid caps the drawing at its natural width; fill the container instead.

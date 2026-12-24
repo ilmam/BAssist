@@ -371,6 +371,21 @@
                 margin-inline: auto;
             }
 
+            /* Sequence diagrams are full of small text: full page width, never shrunk to fit one page height. */
+            .diagram svg[aria-roledescription="sequence"] {
+                width: 100% !important;
+                max-height: none !important;
+                break-inside: auto;
+                page-break-inside: auto;
+            }
+
+            .diagram:has(svg[aria-roledescription="sequence"]),
+            .diagram:has(svg[aria-roledescription="sequence"]) .bassist-mermaid {
+                break-inside: auto;
+                page-break-inside: auto;
+                overflow: visible;
+            }
+
             .artifact--compact-diagram {
                 break-inside: avoid;
                 page-break-inside: avoid;

@@ -812,10 +812,23 @@ function inlineForeignObjectLabels(clone, sourceSvg) {
         // baseline to the optical middle of the cap height.
         const firstBaseline = height / 2 - ((lines.length - 1) * lineHeight) / 2 + fontSize * 0.35;
 
+        // An SVG rasterised through <img> cannot load the page's web fonts, so
+        // it falls back to a wider face and overflows the box. Measure each
+        // line with the live (loaded) font and pin the exported text to it.
+        const measureContext = document.createElement('canvas').getContext('2d');
+        if (measureContext && computed) {
+            measureContext.font = `${computed.fontStyle} ${computed.fontWeight} ${fontSize}px ${computed.fontFamily}`;
+        }
+
         lines.forEach((line, lineIndex) => {
             const tspan = document.createElementNS(SVG_NS, 'tspan');
             tspan.setAttribute('x', String(width / 2));
             tspan.setAttribute('y', String(firstBaseline + lineIndex * lineHeight));
+            const measured = measureContext && computed ? measureContext.measureText(line).width : 0;
+            if (measured > 0) {
+                tspan.setAttribute('textLength', String(measured));
+                tspan.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+            }
             tspan.textContent = line;
             text.appendChild(tspan);
         });

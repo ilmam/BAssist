@@ -55,7 +55,8 @@ class ScreenDesignTest extends TestCase
             ->assertSee('id="section-design"', false)
             ->assertSee('href="#section-design"', false)
             ->assertSee('Dealer inquiry form')
-            ->assertSee('Where a dealer asks about a part')
+            // A screen's description is not printed; the mockup is the design.
+            ->assertDontSee('Where a dealer asks about a part')
             ->assertSee('data-salt-draw', false)
             ->assertSee('data-salt-source', false)
             ->assertSee('js/salt-wireframe.js', false);

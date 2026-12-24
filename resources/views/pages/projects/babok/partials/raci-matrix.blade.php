@@ -25,17 +25,15 @@
     <p class="empty">{{ __('ui.export_none', ['items' => __('ui.pack_raci_activities')]) }}</p>
 @else
     <h3 class="item-title">{{ __('ui.pack_raci_legend') }}</h3>
-    <table class="matrix raci-legend">
-        <tbody>
-            @foreach (RaciRole::values() as $role)
-                <tr>
-                    <td class="raci-cell raci-cell--{{ strtolower($role) }}">{{ $role }}</td>
-                    <td><strong>{{ RaciRole::label($role) }}</strong></td>
-                    <td>{{ __('ui.raci_meaning_'.strtolower($role)) }}</td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
+    <ul class="raci-legend">
+        @foreach (RaciRole::values() as $role)
+            <li>
+                <span class="raci-legend__letter raci-cell--{{ strtolower($role) }}">{{ $role }}</span>
+                <strong>{{ RaciRole::label($role) }}</strong>
+                {{ __('ui.raci_meaning_'.strtolower($role)) }}
+            </li>
+        @endforeach
+    </ul>
 
     <table class="matrix raci-grid">
         <thead>
@@ -85,7 +83,9 @@
 
 @push('styles')
     <style>
-        table.matrix.raci-legend { width: auto; margin: 0.5rem 0 1.25rem; }
+        .raci-legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; list-style: none; margin: 0.5rem 0 1rem; padding: 0; font: 12px/1.4 system-ui, sans-serif; }
+        .raci-legend li { padding: 0.4rem 0.6rem; border: 1px solid var(--line); }
+        .raci-legend__letter { display: inline-block; min-width: 1.4rem; margin-right: 0.3rem; text-align: center; font-weight: 700; }
         table.matrix .raci-cell { text-align: center; vertical-align: middle; }
         table.matrix td.raci-cell { font-weight: 700; }
         .raci-grid__activity { width: 22%; }
@@ -99,11 +99,16 @@
         .raci-notes dt { font-weight: 600; margin-top: 0.6rem; break-after: avoid; }
         .raci-notes dd { margin: 0.15rem 0 0; white-space: pre-line; }
         @media print {
-            .raci-legend, .raci-grid__step, .raci-cell--a, .raci-cell--r {
+            .raci-legend__letter, .raci-grid__step, .raci-cell--a, .raci-cell--r {
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
-            .raci-legend { break-inside: avoid; }
+            .raci-legend { break-inside: avoid; margin: 0.3rem 0 0.6rem; }
+            /* One page: the matrix is never split, and its rows are kept slim so it fits. */
+            table.matrix.raci-grid { break-inside: avoid; page-break-inside: avoid; font-size: 9.5px; }
+            .raci-grid th, .raci-grid td { padding: 0.15rem 0.35rem; }
+            .raci-grid td.raci-grid__sub { padding-left: 1rem; }
+            .raci-grid th.raci-cell { font-size: 9px; }
         }
     </style>
 @endpush

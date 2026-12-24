@@ -36,6 +36,8 @@ async function drawJourneyDiagrams() {
                 width: 190,
                 height: 76,
                 taskMargin: 18,
+                // A section box over several tasks is sized with this margin between them; keep it equal to taskMargin or sections overlap.
+                diagramMarginX: 18,
                 // No legend column on the left: the chart uses the full width (the actor is shown under it).
                 leftMargin: 20,
             },

@@ -260,6 +260,12 @@
         <style>
             @page { size: A4 landscape; margin: 12mm; }
             .print-pack:not(.has-comment-margin) { max-width: 1200px; }
+            @media print {
+                .cover { padding-bottom: 0.5rem; margin-bottom: 0.75rem; }
+                .cover h1 { font-size: 1.5rem; margin-bottom: 0.2rem; }
+                .cover__description, .cover__meta { margin-top: 0.4rem; }
+                h2.section-title { margin: 0.6rem 0 0.4rem; }
+            }
         </style>
     @endpush
 @endif

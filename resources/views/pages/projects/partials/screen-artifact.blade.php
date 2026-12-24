@@ -1,4 +1,4 @@
-{{-- One screen of the Design section: title, status, requirements, description, mockup (drawn in the browser from the Salt text) and comments. --}}
+{{-- One screen of the Design section: title, status, requirements, mockup (drawn in the browser from the Salt text) and comments. Its description is not printed. --}}
 @php
     $screen = $item['model'];
     // The heading above already names the screen, so the drawn frame does not repeat it as its own title line.
@@ -12,9 +12,6 @@
             <span><strong>{{ __('ui.screen_realizes') }}</strong>{{ $item['requirements'] === [] ? __('ui.screen_realizes_none') : implode('; ', $item['requirements']) }}</span>
         </div>
     </div>
-    @if (filled($screen->description) && ! ($short ?? false))
-        <p class="prose">{{ $screen->description }}</p>
-    @endif
     <div class="ui-screen__draw" data-salt-draw></div>
     <pre hidden data-salt-source>{{ $drawnSalt }}</pre>
     {{-- Comments of a design sit below it, never beside it: the design uses the whole page width. --}}

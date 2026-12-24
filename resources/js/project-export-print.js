@@ -32,6 +32,31 @@ function viewBoxSize(svg) {
     return null;
 }
 
+/**
+ * Mermaid sizes a journey before our wider task boxes and long title are laid out, so its viewBox
+ * can stop short: the title is cut off and the last box loses its right edge. Size it from what
+ * was really drawn, with a margin.
+ */
+function fitJourneyViewBox(svg) {
+    if (svg.getAttribute('aria-roledescription') !== 'journey' || svg.hasAttribute('data-fitted')) {
+        return;
+    }
+
+    try {
+        const bbox = svg.getBBox();
+        if (bbox.width > 0 && bbox.height > 0) {
+            const margin = 24;
+            svg.setAttribute(
+                'viewBox',
+                `${bbox.x - margin} ${bbox.y - margin} ${bbox.width + margin * 2} ${bbox.height + margin * 2}`
+            );
+            svg.setAttribute('data-fitted', '');
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
+
 function ensureViewBox(svg) {
     if (svg.getAttribute('viewBox')) {
         return viewBoxSize(svg);
@@ -59,6 +84,7 @@ function mmToPx(mm) {
  * figure-sized instead of filling the page; wide graphs still use the column.
  */
 function fitExportSvg(svg, forPrint = false) {
+    fitJourneyViewBox(svg);
     const size = ensureViewBox(svg);
     const host = svg.closest('.diagram');
     svg.removeAttribute('width');
@@ -94,6 +120,12 @@ function fitExportSvg(svg, forPrint = false) {
     } else {
         svg.style.setProperty('width', 'auto', 'important');
         svg.style.setProperty('height', 'auto', 'important');
+    }
+
+    if (forPrint && isSequence) {
+        // Full width wins over fitting on one page; a tall diagram runs on to the next page.
+        svg.style.setProperty('max-height', 'none', 'important');
+        return;
     }
 
     if (forPrint) {
@@ -157,6 +189,8 @@ async function renderExportDiagrams() {
                 width: 190,
                 height: 76,
                 taskMargin: 18,
+                // A section box over several tasks is sized with this margin between them; keep it equal to taskMargin or sections overlap.
+                diagramMarginX: 18,
                 // No legend column on the left: the chart uses the full width (the actor is shown under it).
                 leftMargin: 20,
             },
@@ -174,7 +208,13 @@ async function renderExportDiagrams() {
                 secondaryColor: '#ffffff',
                 tertiaryColor: '#ffffff',
                 fontSize: '16px',
+                // Sequence alt / opt / loop frames: clear coloured label tab and border.
+                labelBoxBkgColor: '#ede9fe',
+                labelBoxBorderColor: '#6d28d9',
+                labelTextColor: '#3b0764',
+                loopTextColor: '#3b0764',
             },
+            themeCSS: '.loopLine { stroke: #6d28d9 !important; stroke-width: 2.5px !important; stroke-dasharray: 6,4 !important; }',
         });
 
         for (const host of diagrams) {
@@ -195,14 +235,14 @@ async function renderExportDiagrams() {
                     fitExportSvg(svg, false);
                 }
             } catch (error) {
-                node.textContent = `Unable to render diagram.\n\n${text}`;
+                // Never print the Mermaid source in an export; say the diagram could not be drawn.
+                node.textContent = 'Unable to render diagram.';
                 console.error(error);
             }
         }
     } catch (error) {
         diagrams.forEach((host) => {
-            const text = decodeMermaidSource(host.getAttribute('data-mermaid') ?? '');
-            host.textContent = `Unable to render diagram.\n\n${text}`;
+            host.textContent = 'Unable to render diagram.';
         });
         console.error(error);
     }

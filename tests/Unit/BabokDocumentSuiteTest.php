@@ -11,7 +11,7 @@ class BabokDocumentSuiteTest extends TestCase
     {
         $documents = config('babok_documents.documents');
 
-        $this->assertCount(6, $documents);
+        $this->assertCount(9, $documents);
         $this->assertEqualsCanonicalizing([
             'strategy-analysis',
             'requirements-design',
@@ -19,6 +19,9 @@ class BabokDocumentSuiteTest extends TestCase
             'requirements-validation',
             'solution-requirements-designs',
             'raci-matrix',
+            'design-pack',
+            'sequence-diagrams',
+            'journeys',
         ], array_keys($documents));
     }
 
